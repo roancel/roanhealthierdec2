@@ -1,0 +1,281 @@
+import type { mountReticleControls } from "./controls";
+
+type Dials = ReturnType<typeof mountReticleControls>;
+type Value = number | boolean | string;
+/** The panels an instance holds: everything about the orbs. Each is reset to its defaults first, so an instance looks the same whichever came before. */
+const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day"] as const;
+type Panel = (typeof PANELS)[number];
+
+export interface Instance {
+  name: string;
+  set: Partial<Record<Panel, Record<string, Value>>>;
+  /** Saved from the panels here, rather than made in code. */
+  saved?: boolean;
+  /** Kept in the archive, out of the bar. */
+  archived?: boolean;
+}
+
+const GRADIENT_PRISM = {
+  kind: "Gradient",
+  gradientProfile: "Bands",
+  gradientScale: 330,
+  gradientDispersion: 0.085,
+  gradientIridescence: 0.12,
+  gradientRim: 0.3,
+};
+
+const HERO_DOTS_BACKDROP = {
+  ...GRADIENT_PRISM,
+  gradientProfile: "Horizon",
+  gradientScale: 900,
+  gradientBottom: "#5c98ff",
+  horizonGroundFar: "#a3c5ff",
+  band: "#fff0f6",
+  // A soft horizon, and delicate fringes, so the color runs smooth.
+  bandWidth: 0.06,
+  bandGlow: 0.9,
+  // Ground 260px of each 900px stripe: the blue as it was, and the white sky longer.
+  horizonSplit: 0.289,
+  // The white holds, then turns to blue more sharply.
+  horizonHold: 0.45,
+  gradientRefract: 0.75,
+  gradientDispersion: 0.05,
+  gradientIridescence: 0.03,
+};
+
+/** The orb setups we are working on, tabbed through in the bar at the bottom. Only what differs from the panels' defaults. */
+export const INSTANCES: Instance[] = [
+  // Blue gradient's color, lying still under the orbs, with the prism's color bending: its edges fringe, a thin film's rainbow at the rim, the edge white.
+  // Every orb with a bright line and blue crossing it, wherever it is: the look of the best spot, everywhere.
+  // Its backdrop the same as Hero dots: level stripes of blue ground, a soft horizon, and a long white sky.
+  // Stripes scaled to its smaller orbs (121 to the hero orb's 330), so the stripes sit against each orb exactly as on Hero dots.
+  { name: "Gradient prism", set: { backdrop: { ...HERO_DOTS_BACKDROP, gradientScale: Math.round((900 * 121) / 330) } } },
+  // Gradient prism with the reticle started again: a dash at each end of the x, y and z axes, and nothing else.
+  { name: "Axes", set: { filament: { style: "Axes" }, backdrop: GRADIENT_PRISM } },
+  { name: "Six circles", set: { filament: { style: "Six circles", poles: false }, backdrop: GRADIENT_PRISM } },
+  // No phone: one great orb in its place, rolling on the spot over the gradient prism.
+  { name: "Hero orb", set: { heroOrb: { show: true }, backdrop: GRADIENT_PRISM } },
+  // The hero orb moving a stretch at a time, snapping, and holding; no research behind it.
+  { name: "Hero snap", set: { heroOrb: { show: true, motion: "Snap" }, backdrop: GRADIENT_PRISM, field: { research: false } } },
+  // Hero snap over a dramatic horizon, as in the glass-icon reference, in our colors and never dark: a light sky, a hard bright band, a deep blue ground.
+  {
+    name: "Hero horizon",
+    set: {
+      heroOrb: { show: true, motion: "Snap" },
+      field: { research: false },
+      // The cross gone from the middle: only a dash at each end of the axes, by the ring, gliding in toward one another and back.
+      filament: { cross: "End dashes", crossTravel: 0.25 },
+      backdrop: {
+        ...GRADIENT_PRISM,
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientBottom: "#5c98ff",
+        horizonGroundFar: "#a3c5ff",
+        band: "#fff0f6",
+        // A soft horizon, and delicate fringes, so the color runs smooth.
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        // Ground 260px of each 900px stripe: the blue as it was, and the white sky longer.
+        horizonSplit: 0.289,
+        // The white holds, then turns to blue more sharply.
+        horizonHold: 0.45,
+        gradientRefract: 0.75,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+      },
+    },
+  },
+  // Hero horizon with the end dashes held still, two dots coming out of each one's inner end and fading away.
+  {
+    name: "Hero dots",
+    set: {
+      heroOrb: { show: true, motion: "Snap" },
+      field: { research: false },
+      // The end dashes gliding in toward the middle and back out together, the dots coming out of them.
+      filament: { cross: "End dashes", dots: true, crossTravel: 0.25 },
+      backdrop: {
+        ...GRADIENT_PRISM,
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientBottom: "#5c98ff",
+        horizonGroundFar: "#a3c5ff",
+        band: "#fff0f6",
+        // A soft horizon, and delicate fringes, so the color runs smooth.
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        // Ground 260px of each 900px stripe: the blue as it was, and the white sky longer.
+        horizonSplit: 0.289,
+        // The white holds, then turns to blue more sharply.
+        horizonHold: 0.45,
+        gradientRefract: 0.75,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+      },
+    },
+  },
+  // Hero dots with only the gradient's color changed: violet ground, lilac sky, a warm horizon.
+  {
+    name: "Hero dots violet",
+    set: {
+      heroOrb: { show: true, motion: "Snap" },
+      field: { research: false },
+      // The end dashes gliding in toward the middle and back out together, the dots coming out of them.
+      filament: { cross: "End dashes", dots: true, crossTravel: 0.25 },
+      // Dialed in the Backdrop panel: a deep navy ground fading to pale lavender-white, a pale blue sky, a warm horizon.
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+  },
+  // Hero viz: a ring of dashes round the hero orb that pulses as it lands on a spot in the research, and callouts with what it found.
+  {
+    name: "Hero viz",
+    set: {
+      // It spins, sliding the research under it, lands on a spot and holds: the dash ring pulses and the callouts say what it found.
+      heroOrb: { show: true, motion: "Snap", size: 245, snapHold: 3.2, viz: true },
+      // The whole field of research, faint and a little blurred on the page; sharp under the orb.
+      field: { research: true, pageResearch: 0.22, pageBlur: 6 },
+      // Our reticle inside: the end dashes gliding in and out, the dots coming out of them.
+      filament: { cross: "End dashes", dots: true, crossTravel: 0.25 },
+      // Dialed in the Backdrop panel: a deep navy ground fading to pale lavender-white, a pale blue sky, a warm horizon.
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+  },
+  // Hero dots with the six glass circles inside instead of the reticle.
+  {
+    name: "Hero circles",
+    set: {
+      heroOrb: { show: true, motion: "Snap" },
+      field: { research: false },
+      // The rings bend the light more strongly, and a touch thicker and more frosted, so they read in the big orb.
+      filament: { style: "Six circles", poles: false, hexBend: 0.36, hexTube: 0.046, hexFrost: 0.06 },
+      backdrop: {
+        ...GRADIENT_PRISM,
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientBottom: "#5c98ff",
+        horizonGroundFar: "#a3c5ff",
+        band: "#fff0f6",
+        // A soft horizon, and delicate fringes, so the color runs smooth.
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        // Ground 260px of each 900px stripe: the blue as it was, and the white sky longer.
+        horizonSplit: 0.289,
+        // The white holds, then turns to blue more sharply.
+        horizonHold: 0.45,
+        gradientRefract: 0.75,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+      },
+    },
+  },
+  // Hero circles with flat glass disks, like coins, in place of the rings.
+  {
+    name: "Hero disks",
+    set: {
+      heroOrb: { show: true, motion: "Snap" },
+      field: { research: false },
+      // The rings bend the light more strongly, and a touch thicker and more frosted, so they read in the big orb.
+      filament: { style: "Six circles", poles: false, hexShape: "Disks", hexBend: 0.36, hexTube: 0.06, hexFrost: 0.06 },
+      backdrop: {
+        ...GRADIENT_PRISM,
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientBottom: "#5c98ff",
+        horizonGroundFar: "#a3c5ff",
+        band: "#fff0f6",
+        // A soft horizon, and delicate fringes, so the color runs smooth.
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        // Ground 260px of each 900px stripe: the blue as it was, and the white sky longer.
+        horizonSplit: 0.289,
+        // The white holds, then turns to blue more sharply.
+        horizonHold: 0.45,
+        gradientRefract: 0.75,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+      },
+    },
+  },
+  // Earlier looks, kept in the archive.
+  { name: "Stripes", set: { backdrop: { kind: "Stripes" } }, archived: true },
+  { name: "Blue gradient", set: { backdrop: { kind: "Gradient" } }, archived: true },
+  { name: "Prism glass", set: { backdrop: { kind: "Prism" } }, archived: true },
+];
+
+export function applyInstance(dials: Dials, instance: Instance) {
+  for (const panel of PANELS) {
+    const kit = dials[panel];
+    kit.resetValues();
+    const values = instance.set[panel];
+    // Only what the panel still has: a saved instance may hold settings since taken out.
+    if (values) for (const [key, value] of Object.entries(values)) if (key in kit.values) kit.setValue(key, value);
+  }
+}
+
+/** What the panels are set to now, as an instance. */
+export function captureInstance(dials: Dials, name: string): Instance {
+  const set: Instance["set"] = {};
+  for (const panel of PANELS) {
+    const values: Record<string, Value> = {};
+    for (const [key, value] of Object.entries(dials[panel].values)) {
+      if (typeof value === "number" || typeof value === "boolean" || typeof value === "string") values[key] = value;
+    }
+    set[panel] = values;
+  }
+  return { name, set, saved: true, archived: true };
+}
+
+const STORAGE_KEY = "healthier:reticle-filament:instances:v1";
+
+export function loadSavedInstances(): Instance[] {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
+    // Saved ones live in the archive, including any saved before there was one.
+    return Array.isArray(parsed) ? parsed.filter((i) => i && typeof i.name === "string" && i.set).map((i) => ({ ...i, saved: true, archived: true })) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function storeSavedInstances(list: Instance[]) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    // Private browsing or full: they last until the page is left.
+  }
+}

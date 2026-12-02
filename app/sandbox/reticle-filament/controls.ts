@@ -1,0 +1,338 @@
+import { createDialKit } from "dialkit/vanilla";
+import { createSettingsKit } from "../settings-kit";
+import { MAX_ORBS } from "./orbit";
+
+type Dial = [number, number, number, number];
+
+/** The filaments that can be held in the glass. */
+export const FILAMENTS = ["Reticle", "Six circles", "Axes", "Dial"] as const;
+
+/** Backdrops only the orbs see. */
+export const BACKDROPS = ["Stripes", "Gradient", "Prism"] as const;
+
+/** Lengths are for a phone 768 pixels tall, and follow its size. */
+export function mountReticleControls(onReplay: () => void) {
+  // Kept from one visit to the next, as the others are not.
+  const appearance = createDialKit("Appearance", {
+    lightMode: true,
+    resetToDefaults: { type: "action" as const, label: "Reset to Defaults" },
+  }, {
+    id: "reticle-filament-appearance",
+    persist: true,
+    onAction: (action) => {
+      if (action === "resetToDefaults") appearance.resetValues();
+    },
+  });
+  const roll = createSettingsKit("Roll", {
+    moving: true,
+    count: [3, 1, MAX_ORBS, 1] as Dial,
+    size: [121, 30, 240, 1] as Dial,
+    /** Pixels a second, rolling, for a phone 768 tall: one even pace. */
+    speed: [200, 20, 800, 5] as Dial,
+    /** Seconds it stays over a finding. */
+    rest: [3.6, 0.2, 10, 0.1] as Dial,
+    /** How far apart they stop, in sizes. */
+    apart: [2.8, 2, 6, 0.1] as Dial,
+    /** Comes to rest with the star square to the reader: a plus. */
+    lock: true,
+    /** Moves with the research on the phone: at each step, off to something new. Off, on a timer of its own. */
+    follow: true,
+    /** One after another: how far along its way each is before the next sets off. */
+    stagger: [0.4, 0, 1, 0.05] as Dial,
+    /** Seconds of roaming it does on the way somewhere new, at its even pace; 0 goes straight there. */
+    roam: [2.1, 0, 4, 0.1] as Dial,
+  }, "reticle-filament-roll-6");
+  /** The reticle from the December 1st glass Spheros: a ring of hash marks that splits into two arcs and closes again, a cross with dashes at its ends, and a dash at each pole, held inside the glass and turning as it rolls. */
+  const filament = createSettingsKit("Filament", {
+    show: true,
+    /** The Dec 1 reticle, or six circles around one. */
+    style: { type: "select" as const, options: [...FILAMENTS], default: "Reticle" },
+    color: "#000000",
+    /** The ring, as a share of the ball. */
+    size: [0.62, 0.2, 0.9, 0.01] as Dial,
+    /** How thick its lines are. */
+    weight: [1, 0.3, 4, 0.05] as Dial,
+    hashMarks: [72, 0, 180, 1] as Dial,
+    hashLength: [0.05, 0, 0.2, 0.005] as Dial,
+    poles: true,
+    /** The ring splits into two arcs, which grow until they close, then part again somewhere new. */
+    animate: true,
+    cycle: [7, 1, 12, 0.1] as Dial,
+    /** Degrees each arc keeps while apart. */
+    arcLength: [30, 5, 175, 1] as Dial,
+    /** How far the hash marks draw in while the ring is in two. */
+    dashPulse: [0.85, 0, 1, 0.01] as Dial,
+    /** Reticle: a cross through the middle with dash groups at its ends, or only a dash at each end of the axes, out by the ring. */
+    cross: { type: "select" as const, options: ["Cross", "End dashes"], default: "Cross" },
+    /** End dashes: where each starts and ends, as a share of the ring's radius. */
+    crossFrom: [0.7, 0, 0.98, 0.01] as Dial,
+    crossTo: [0.88, 0.02, 1, 0.01] as Dial,
+    /** End dashes: how far in they glide toward one another (a share of the ring's radius) and back, and in how many seconds. */
+    crossTravel: [0, 0, 0.6, 0.01] as Dial,
+    crossCycle: [3.2, 0.5, 12, 0.1] as Dial,
+    /** End dashes: two dots the dashes' width out of each one's inner end, evenly spaced like a dotted line; seconds a round takes, and the space from one to the next (a share of the ring's radius). */
+    dots: false,
+    dotCycle: [2.4, 0.4, 8, 0.1] as Dial,
+    dotTravel: [0.07, 0.02, 0.3, 0.005] as Dial,
+    /** Dial (the Figma motion frame): the indicator and check disc's color, the check's ink, and how heavy its lines are. */
+    dialAccent: "#e7fe55",
+    dialInk: "#05070b",
+    dialWeight: [1, 0.3, 3, 0.05] as Dial,
+    /** Axes: where each of the six dashes starts and ends, along its axis, as a share of the ball's radius. */
+    axisFrom: [0.72, 0, 0.98, 0.01] as Dial,
+    axisTo: [0.9, 0.02, 1, 0.01] as Dial,
+    /** Six circles: the middle one's size as a share of the whole, how far it grows and shrinks either way, and in how many seconds it goes out and back. */
+    hexCenter: [0.333, 0.05, 0.9, 0.005] as Dial,
+    hexBreath: [0.12, 0, 0.4, 0.005] as Dial,
+    hexCycle: [4.5, 0.5, 15, 0.1] as Dial,
+    /** The clear space between the rings' edges, as a share of the whole: none touch. */
+    hexGap: [0.14, 0, 0.4, 0.005] as Dial,
+    /** Seconds each snap takes, out and in, holding between. */
+    hexSnap: [0.32, 0.05, 2, 0.01] as Dial,
+    /** Six circles, in glass: rings, or flat glass disks, like coins, flat on both faces. */
+    hexShape: { type: "select" as const, options: ["Rings", "Disks"], default: "Rings" },
+    /** The six circles in glass, bending what is behind them, rather than drawn in a line. */
+    hexGlass: true,
+    /** How thick a glass ring is (its tube's radius), or a disk (either side of its middle), in radii of the ball. */
+    hexTube: [0.04, 0.01, 0.15, 0.001] as Dial,
+    /** How far a ring bends what is behind it. */
+    hexBend: [0.2, 0, 0.6, 0.005] as Dial,
+    /** How much each ring catches the light, and how dark it turns where it curves away: both 0, seen only by how it bends what is behind. */
+    hexShine: [0, 0, 1, 0.01] as Dial,
+    hexEdge: [0, 0, 1, 0.01] as Dial,
+    /** A faint white frost in the rings' glass. */
+    hexFrost: [0.04, 0, 0.3, 0.005] as Dial,
+    /** Degrees a second the six turn about the middle. */
+    hexSpin: [0, -90, 90, 1] as Dial,
+    /** How much the glass bends it: 0 seen straight, as on Dec 1. */
+    bend: [0, 0, 1, 0.01] as Dial,
+    /** Comes to rest facing the reader, the cross a plus. */
+    faceOn: true,
+    /** Degrees it rests tipped off square, so it is never quite flat and the ball reads as round. */
+    askew: [18, 0, 45, 1] as Dial,
+  }, "reticle-filament-filament");
+  /** Stripes only the orbs see, as on Dec 1: bent through the glass and caught in its shine, never on the page itself. */
+  const backdrop = createSettingsKit("Backdrop (orbs only)", {
+    kind: { type: "select" as const, options: [...BACKDROPS], default: "Stripes" },
+    light: "#ffffff",
+    dark: "#4e3f3f",
+    /** Stripes: how much of it is seen through the glass. */
+    refract: [0.18, 0, 1, 0.01] as Dial,
+    /** How much of it is in the shine. */
+    reflect: [0.35, 0, 2, 0.01] as Dial,
+    /** Pixels from one light stripe to the next, for a phone 768 tall. */
+    period: [150, 20, 600, 1] as Dial,
+    /** How narrow the light stripes are. */
+    sharpness: [2.5, 0.5, 12, 0.1] as Dial,
+    /** Degrees: 0 upright. */
+    angle: [0, -90, 90, 1] as Dial,
+    /** How far behind the orbs, in radii: further, the stripes squeeze tighter. */
+    depth: [2, 0, 8, 0.05] as Dial,
+    /** How far apart the colors bend, at its stripes' edges. */
+    dispersion: [0.03, 0, 0.15, 0.001] as Dial,
+    /** Stripes a second, sliding by. */
+    drift: [0, -1, 1, 0.01] as Dial,
+    /** Gradient: blue and white in long waves lying still under the orbs, so each shows what is under it and changes as it rolls; its shine still white above, blue below. */
+    gradientTop: "#ffffff",
+    /** Pixels from one blue to the next, for a phone 768 tall. */
+    gradientScale: [900, 100, 3000, 10] as Dial,
+    /** Waves: blue and white alike. Bands: mostly white, a bright line with blue just past it, about an orb apart. */
+    gradientProfile: { type: "select" as const, options: ["Waves", "Bands", "Horizon"], default: "Waves" },
+    /** Horizon: the sky away from the horizon, the ground away from it (by the horizon they are the top and bottom colors above), and how much of each stripe is ground (the rest is sky). */
+    horizonSkyFar: "#9fb7e8",
+    horizonGroundFar: "#5d93f2",
+    horizonSplit: [0.45, 0.1, 0.9, 0.01] as Dial,
+    /** How much of the sky stays white before it turns blue-grey: higher, a sharper turn. */
+    horizonHold: [0, 0, 0.85, 0.01] as Dial,
+    /** Bands: how far the blue reaches past each line (a share of the way to the next), and how blue. */
+    gradientShoulder: [0.28, 0.02, 1, 0.01] as Dial,
+    gradientBlue: [0.85, 0, 1, 0.01] as Dial,
+    gradientBottom: "#1f6fe5",
+    /** How gently the one turns into the other. */
+    gradientSoftness: [0.45, 0.02, 1.5, 0.01] as Dial,
+    /** A bright band where they meet: where, how wide, how bright. Its hard edges are what fringe with color. */
+    band: "#ffffff",
+    bandAt: [0.05, -0.9, 0.9, 0.01] as Dial,
+    bandWidth: [0.03, 0.005, 0.3, 0.005] as Dial,
+    bandGlow: [0.9, 0, 1, 0.01] as Dial,
+    /** The gradient's own strengths: through the glass, in its shine, and how far its colors bend apart. */
+    gradientRefract: [0.45, 0, 1, 0.01] as Dial,
+    gradientReflect: [0.6, 0, 2, 0.01] as Dial,
+    gradientDispersion: [0.06, 0, 0.15, 0.001] as Dial,
+    /** A thin film's rainbow at the rim, and how white the edge is, as on the prism. */
+    gradientIridescence: [0, 0, 1, 0.01] as Dial,
+    gradientRim: [0, 0, 1, 0.01] as Dial,
+    /** Prism: lying still under the orbs, so each shows what is under it. Pale blue and white in broad waves, the same lightness anywhere on the page, patches of blue glow, and a few fine bright lines that fringe with color through the glass. */
+    prismLow: "#7fa5ea",
+    prismHigh: "#f6f9ff",
+    /** A soft blue glow in the backdrop, behind the glass. */
+    prismGlow: "#5f9dff",
+    prismGlowAmount: [0.38, 0, 1, 0.01] as Dial,
+    /** How white its edge is. */
+    prismRim: [0.45, 0, 1, 0.01] as Dial,
+    /** How bright the lines are, how far apart (pixels, for a phone 768 tall), and how fine. */
+    prismStreaks: [0.6, 0, 1.5, 0.01] as Dial,
+    prismSpacing: [300, 40, 1200, 5] as Dial,
+    prismSharpness: [30, 1, 80, 0.5] as Dial,
+    /** The prism's own strengths: through the glass, in its shine, how far its colors bend apart, and a thin film's rainbow at the rim. */
+    prismRefract: [0.6, 0, 1, 0.01] as Dial,
+    prismReflect: [0.5, 0, 2, 0.01] as Dial,
+    prismDispersion: [0.075, 0, 0.3, 0.001] as Dial,
+    prismIridescence: [0.1, 0, 1, 0.01] as Dial,
+  }, "reticle-filament-backdrop");
+  /** The page: the research is only seen through the orbs, which reveal it; a light grid behind the phone instead. */
+  const field = createSettingsKit("Field", {
+    /** A flat look at the backdrop under the orb, in the bottom-left corner, the orb's place marked. */
+    preview: true,
+    /** The research at all; off, only the grid and the backdrop. */
+    research: true,
+    /** The research only through the orbs. */
+    onlyInOrbs: true,
+    /** With it kept for the orbs, how much of it still shows on the page, and how blurred. */
+    pageResearch: [0, 0, 1, 0.01] as Dial,
+    pageBlur: [6, 0, 30, 0.5] as Dial,
+    grid: true,
+    gridOpacity: [0.05, 0, 0.3, 0.005] as Dial,
+    /** Pixels between lines, for a phone 768 tall. */
+    gridSize: [44, 8, 160, 1] as Dial,
+    gridWeight: [1, 0.5, 3, 0.1] as Dial,
+  }, "reticle-filament-field");
+  /** One great orb where the phone was, the phone gone: it rolls on the spot while the world slides under it, as on a treadmill, so what is seen through it keeps changing. */
+  const heroOrb = createSettingsKit("Hero orb", {
+    show: false,
+    /** Its radius, in pixels for a phone 768 tall. */
+    size: [330, 80, 600, 1] as Dial,
+    /** Pixels a second the world slides under it. */
+    speed: [90, 0, 600, 1] as Dial,
+    /** Degrees: the way it rolls (-90 up the page); the world slides the other way. */
+    direction: [-90, -180, 180, 1] as Dial,
+    /** Hero viz: a ring of dashes round it that pulses as it lands, and callouts with what it found. Snap only. */
+    viz: false,
+    /** A very faint glow on the page around it, in the color of the backdrop under it. */
+    glow: [0.08, 0, 0.6, 0.005] as Dial,
+    /** Roll: at one even pace. Snap: a stretch at a time, quickly, a little past and back, then held. */
+    motion: { type: "select" as const, options: ["Roll", "Snap"], default: "Roll" },
+    /** Snap: how much of a full turn each move spins the orb, seconds it takes, seconds held, and how far past it goes before settling. */
+    snapTurns: [0.8, 0.05, 3, 0.01] as Dial,
+    snapTime: [1, 0.1, 3, 0.05] as Dial,
+    snapHold: [1.1, 0, 5, 0.05] as Dial,
+    snapOvershoot: [0.7, 0, 3, 0.05] as Dial,
+    /** Each move a new way, rather than always the direction above. */
+    snapVary: true,
+  }, "reticle-filament-hero-orb");
+  const cube = createSettingsKit("Cross", {
+    show: false,
+    color: "#1a85ff",
+    /** How far its arms reach, as a share of the ball. */
+    size: [0.3, 0.05, 0.9, 0.01] as Dial,
+  }, "reticle-filament-cross-7");
+  /** Through the glass the page turns the blue of the mark, as if seen on a screen. */
+  const screen = createSettingsKit("Screen", {
+    on: true,
+    /** The print seen through the glass. */
+    rolling: "#161616",
+    /** How much of the print's color the paper takes, under it. */
+    tint: [0.1, 0, 1, 0.01] as Dial,
+    /** The light gathered in the lower half of the glass. */
+    gradient: false,
+  }, "reticle-filament-screen-2");
+  const lamp = createSettingsKit("Lamp", {
+    color: "#fff1da",
+    /** Where it hangs, from the middle of the phone: right, down and toward the reader. */
+    x: [110, -900, 900, 5] as Dial,
+    y: [-640, -1200, 1200, 5] as Dial,
+    z: [330, -600, 900, 5] as Dial,
+    strength: [1.25, 0, 2, 0.01] as Dial,
+    /** How soon it is dimmer further off. */
+    falloff: [1, 0, 3, 0.01] as Dial,
+    /** The air and the phone near it. */
+    haze: [0.05, 0, 0.3, 0.005] as Dial,
+    /** What the orbs throw onto the page and the phone, and onto one another. */
+    spill: [0.5, 0, 2, 0.01] as Dial,
+    bounce: [0.7, 0, 3, 0.01] as Dial,
+    shadow: [0.5, 0, 1, 0.01] as Dial,
+  }, "reticle-filament-lamp");
+  const glass = createSettingsKit("Glass", {
+    body: "#a3906c",
+    /** How solid its color is against what is behind it. */
+    solid: [0.72, 0, 1, 0.01] as Dial,
+    /** How bright it is where the lamp does not reach. */
+    ambient: [0.27, 0, 1, 0.01] as Dial,
+    reflection: [1, 0, 3, 0.01] as Dial,
+    magnify: [1.5, 0.6, 4, 0.05] as Dial,
+    refraction: [1.32, 1.05, 1.8, 0.01] as Dial,
+    dispersion: [0.003, 0, 0.1, 0.001] as Dial,
+    ink: [0.66, 0, 1, 0.01] as Dial,
+    chartInk: "#16140d",
+    /** How much of what has faded from the page is seen through the glass. */
+    reveal: [0.7, 0, 1, 0.01] as Dial,
+    /** How far they fade into the page, as the charts do. */
+    fade: [0, 0, 1, 0.01] as Dial,
+  }, "reticle-filament-glass-lit-2");
+  const pool = createSettingsKit("Pool of light", {
+    height: [0.1, -0.7, 0.8, 0.01] as Dial,
+    bow: [0.3, -0.5, 1, 0.01] as Dial,
+    reach: [0.95, 0.6, 1, 0.005] as Dial,
+    softness: [1.8, 0.3, 4, 0.01] as Dial,
+    /** How gradually it gathers toward its far side. */
+    gather: [0.6, 0, 1, 0.01] as Dial,
+    fringe: [1.05, 0, 3, 0.01] as Dial,
+    band: [0.7, 0, 1, 0.01] as Dial,
+  }, "reticle-filament-pool");
+  const reticle = createSettingsKit("Reticle", {
+    /** At each stop the glass gives way to an outline. */
+    show: false,
+    color: "#000000",
+    /** Shares of the radius. */
+    weight: [0.007, 0.002, 0.04, 0.0005] as Dial,
+    size: [1, 0.5, 1.3, 0.01] as Dial,
+  }, "reticle-filament-reticle-4");
+  const page = createSettingsKit("Page", {
+    page: "#0d0d0d",
+    phone: "#161616",
+    charts: "#eceae4",
+    accent: "#f0a81c",
+    opacity: [0.62, 0, 1, 0.01] as Dial,
+    size: [1, 0.6, 1.8, 0.01] as Dial,
+    /** Where across the page the charts begin to show, and where they are at full strength. */
+    fadeFrom: [0.44, 0, 1, 0.005] as Dial,
+    fadeTo: [0.9, 0.05, 1.3, 0.005] as Dial,
+    /** How deep the fade at the top and bottom is. */
+    edges: [0.35, 0.01, 1, 0.01] as Dial,
+  }, "reticle-filament-page-right");
+  /** What daylight changes; everything else is shared with the dark. */
+  const day = createSettingsKit("Light mode", {
+    page: "#f7f7f5",
+    phone: "#fdfdfb",
+    charts: "#22221e",
+    accent: "#b96d00",
+    opacity: [0.6, 0, 1, 0.01] as Dial,
+    lamp: "#fffaf0",
+    strength: [1.2, 0, 2, 0.01] as Dial,
+    haze: [0.03, 0, 0.3, 0.005] as Dial,
+    /** The light thrown through the glass, and the shadow around it. */
+    spill: [0.55, 0, 2, 0.01] as Dial,
+    shadow: [0.36, 0, 1, 0.01] as Dial,
+    bounce: [0.5, 0, 3, 0.01] as Dial,
+    body: "#b09c78",
+    solid: [0.7, 0, 1, 0.01] as Dial,
+    ambient: [0.46, 0, 1, 0.01] as Dial,
+    reflection: [0.8, 0, 3, 0.01] as Dial,
+    gather: [0.3, 0, 1, 0.01] as Dial,
+    softness: [1.6, 0.3, 4, 0.01] as Dial,
+    fringe: [0.85, 0, 3, 0.01] as Dial,
+    band: [0.6, 0, 1, 0.01] as Dial,
+  }, "reticle-filament-day-2");
+  const entrance = createSettingsKit("Entrance", {
+    replay: { type: "action" as const, label: "Replay" },
+    startSize: [0.6, 0.1, 1.5, 0.01] as Dial,
+    hold: [0, 0, 6, 0.05] as Dial,
+    seconds: [3, 0.3, 8, 0.05] as Dial,
+    quick: [26, 1, 40, 0.5] as Dial,
+    slow: [0.22, 0, 1, 0.01] as Dial,
+    fadeIn: [0.15, 0.05, 6, 0.05] as Dial,
+  }, "reticle-filament-entrance", false, (action) => {
+    if (action === "replay") onReplay();
+  });
+  return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance };
+}

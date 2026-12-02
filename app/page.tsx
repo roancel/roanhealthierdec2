@@ -30,6 +30,7 @@ const groups = [
   {
     title: "Hero studies",
     links: [
+      { label: "Reticles · Filament", href: "/sandbox/reticle-filament" },
       { label: "Reticles", href: "/sandbox/reticle-orbs" },
       { label: "Glass ring · Threads", href: "/sandbox/glass-ring-threads" },
       { label: "Glass ring · Metadata (working)", href: "/sandbox/glass-ring-metadata" },

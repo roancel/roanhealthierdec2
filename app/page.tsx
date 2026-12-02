@@ -19,6 +19,7 @@ const groups = [
   {
     title: "Saved versions",
     links: [
+      { label: "Reticles · Line transition", href: "/sandbox/reticle-transition-saved" },
       { label: "Reticles · Phone", href: "/sandbox/reticle-orbs-saved" },
       { label: "Research field", href: "/sandbox/research-field-saved" },
       { label: "Case lenses (ugly)", href: "/sandbox/case-lenses-saved" },

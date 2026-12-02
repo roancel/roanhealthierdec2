@@ -16,7 +16,7 @@ export const fragment = /* glsl */ `
   uniform sampler2D uSheet;
   uniform vec2 uPage, uFade, uPhoneAt, uPhoneHalf, uPan;
   uniform float uPhoneRound, uUnit;
-  uniform float uDay, uRatio, uScale, uVeil, uOpacity, uEdges, uReveal;
+  uniform float uDay, uRatio, uScale, uVeil, uOpacity, uEdges, uReveal, uBackdrop;
   uniform vec3 uPaper, uPhone, uCharts, uAccent, uBody, uInk, uLine;
   uniform vec3 uLamp, uLampColor;
   uniform float uStrength, uFalloff, uHaze, uSpill, uBounce, uShadow, uAmbient, uSolid, uReflect;
@@ -36,6 +36,8 @@ export const fragment = /* glsl */ `
   uniform vec3 uRollColor;
   uniform vec3 uCubeColor;
   uniform float uScreen, uScreenTint, uScreenGlow;
+  uniform float uFrosting, uGlowing, uGlowReach, uRim, uPoolSize;
+  uniform vec3 uFrost, uPoolColor, uGlow;
   uniform vec3 uScreenColor;
 
   /** Where light going straight in, this far from the middle of a ball of glass, lands on the page under it. */
@@ -154,7 +156,9 @@ export const fragment = /* glsl */ `
     spilt.a = mix(spilt.a, sqrt(spilt.a), uDay);
     vec3 air = haze(at, back);
     vec3 print_ = mix(uCharts, uAccent, ink.y / max(ink.x, 1e-3));
-    vec3 ground = uPaper + air + spilt.rgb * uLampColor * 0.10;
+    // At dusk the page is darker above and paler below.
+    vec3 sky = uPaper * mix(1.0, 0.8 + 0.42 * clamp(at.y / uPage.y + 0.5, 0.0, 1.0), 1.0 - uDay);
+    vec3 ground = sky + air + spilt.rgb * uLampColor * 0.10;
     vec3 dark = mix(ground, print_ * min(vec3(1.35), vec3(0.92) + air * 3.0 + spilt.rgb * 0.45), ink.x * uOpacity);
     if (uDay <= 0.0) return dark;
     vec2 away = -normalize(uLamp.xy - uPhoneAt) * 46.0 * uUnit;
@@ -237,6 +241,8 @@ export const fragment = /* glsl */ `
   }
 
   vec3 orb(vec2 p, float r, int self) {
+    // On the screen the glass is clear, so its colors are the screen's own; otherwise it is the color of the glass.
+    vec3 glass = uScreen > 0.5 ? vec3(0.9, 0.91, 0.92) : uBody;
     vec4 o = uOrbs[self];
     vec2 along = p / max(length(p), 1e-4), across = vec2(-along.y, along.x);
     vec3 n = vec3(along * r, sqrt(max(0.0, 1.0 - r * r)));
@@ -263,7 +269,7 @@ export const fragment = /* glsl */ `
     if (o.w > 0.0) irradiance *= 1.0 - 0.4 * close * facing;
     // By day the pale page lights it from all around, and most at its edge.
     irradiance += uDay * 0.10 * vec3(1.0, 0.99, 0.95) * (0.4 + 0.6 * r * r);
-    vec3 base = uBody * irradiance;
+    vec3 base = glass * irradiance;
 
     // The lamp, upside down on the far side of the ball; the more it is in front, the nearer the middle.
     float low = length(l.xy);
@@ -278,20 +284,27 @@ export const fragment = /* glsl */ `
     float full = mix(1.0, depth * (0.35 + 0.65 * depth) * 1.12, uGather);
     float edgeSoft = mix(1.0, uSoft, 1.0 - smoothstep(0.35, 0.95, q.y));
     float glowAt = 0.0;
+    // At rest the gradient wipes up over it from below, and away again before it goes on; rolling, it is clear glass.
+    float sweep = mix(1.25, -1.25, uBlue[self]);
+    float wiped = smoothstep(sweep - 0.16, sweep + 0.16, q.y);
+    // The light the glass gathers below: all of it, or on the screen without the gradient, some.
+    float focused = uScreen > 0.5 ? mix(0.4, 1.0, uScreenGlow) : 1.0;
+    // On the screen, what comes through is all in one color: black and white as it rolls, blue once it has stopped on something.
+    vec3 hue = mix(uRollColor, uScreenColor, uBlue[self]);
     vec3 color;
     for (int c = 0; c < 3; c++) {
       float d = pool(q * (1.0 + spread[c]), height);
-      float light = 1.0 - smoothstep(-0.14 * edgeSoft, 0.02 * edgeSoft, d);
+      float light = (1.0 - smoothstep(-0.14 * edgeSoft, 0.02 * edgeSoft, d)) * wiped;
       float around = smoothstep(starts[c], starts[c] + rise[c] * edgeSoft, d);
-      around = mix(1.0, around, min(1.0, uBand * e));
+      around = mix(1.0, around, min(1.0, uBand * e) * wiped);
       // What the pool does not fill is still the glass.
-      color[c] = mix(base[c] * mix(around, 1.0, light * (1.0 - uBand * 0.4)), min(1.0, lampLight[c] * 0.92), clamp(light * full, 0.0, 1.0));
+      color[c] = mix(base[c] * mix(around, 1.0, light * (1.0 - uBand * 0.4)), min(1.0, lampLight[c] * 0.92), clamp(light * full * focused, 0.0, 1.0));
       if (c == 1) glowAt = clamp(light * full, 0.0, 1.0);
     }
 
     float px = 1.0 / uRatio;
     float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    vec3 ink = mix(uBody * (0.35 + irradiance) * 0.9, uInk, smoothstep(0.13, 0.27, lum));
+    vec3 ink = mix(glass * (0.35 + irradiance) * 0.9, uInk, smoothstep(0.13, 0.27, lum));
     vec3 marked = mix(uAccent * 0.8, vec3(0.52, 0.12, 0.0), smoothstep(0.13, 0.27, lum));
     float solid = mix(uSolid, 1.0, clamp(lum * 1.1 - 0.2, 0.0, 1.0));
     for (int i = 0; i < 3; i++) {
@@ -308,22 +321,38 @@ export const fragment = /* glsl */ `
       float edge = o.w > 0.0 ? 1.0 - smoothstep(0.0, 1.2 * uUnit + soft, abs(d)) : 0.0;
       vec3 behind = mix(uPaper, uPhone * 1.5, on) + haze(foot, 0.0) * 1.6;
             // A pale page comes through the glass in the color of the glass.
-      behind = mix(behind, min(vec3(1.0), behind) * mix(uBody, vec3(1.0), 0.25), uDay);
+      behind = mix(behind, min(vec3(1.0), behind) * mix(glass, vec3(1.0), 0.25), uDay);
+      if (uScreen > 0.5) behind = mix(behind, hue * (0.6 + 0.4 * min(vec3(1.0), behind)), uScreenTint);
       color[i] = mix(behind[i] * mix(1.0, 0.62, uDay) + color[i] * mix(0.45, 0.4, uDay), color[i], solid);
       color[i] *= mix(1.0, mix(0.8, 0.97, uDay), on * (1.0 - smoothstep(0.5, 0.9, lum)));
       // Squeezed past reading at the rim.
       float readable = 1.0 - smoothstep(0.9, 0.975, r);
-      color[i] = mix(color[i], mix(ink[i], marked[i], there.y / max(there.x, 1e-3)), there.x * uInkAmount * readable);
-      color[i] = mix(color[i], ink[i], edge * 0.5 * readable);
-      if (uScreen > 0.5) {
-        // Through the glass the page is all in one blue, as on a screen: the print in full, the paper faintly.
-        float inked = clamp((there.x + edge * 0.5) * readable, 0.0, 1.0);
-        // Black and white as it rolls; blue once it has stopped on something.
-        vec3 hue = mix(uRollColor, uScreenColor, uBlue[self]);
-        color[i] = mix(mix(uPaper[i], hue[i], uScreenTint), hue[i], inked);
-        // And the light gathered in it, if wanted.
-        color[i] = mix(color[i], min(1.0, lampLight[i] * 0.92), glowAt * uScreenGlow * 0.6);
+      // The print, lit as the glass is lit where it is seen.
+      float inkHere = uScreen > 0.5 ? hue[i] * mix(0.78, 1.08, smoothstep(0.1, 0.55, lum)) : ink[i];
+      float markHere = uScreen > 0.5 ? inkHere : marked[i];
+      float printed = uScreen > 0.5 ? 1.0 : uInkAmount;
+      color[i] = mix(color[i], mix(inkHere, markHere, there.y / max(there.x, 1e-3)), there.x * printed * readable);
+      color[i] = mix(color[i], inkHere, edge * 0.5 * readable);
+    }
+
+    // The globe: frosted glass, the research faint through it, paler toward its edge; at rest a dark pool fills its lower part, glowing above and colored at its edge, wiped up over it from below.
+    if (uScreen < 0.5) {
+      vec3 frosted = mix(color, uFrost * (1.0 + 0.22 * pow(r, 4.0)), uFrosting);
+      vec3 globe;
+      vec2 centre = vec2(0.0, 0.43);
+      vec2 size = vec2(0.66, 0.5) * uPoolSize;
+      for (int c = 0; c < 3; c++) {
+        // Each color a little larger or smaller than the next, so its edge comes apart.
+        vec2 off = (p - centre) / (size * (1.0 + spread[c] * 2.2));
+        float e = length(off) - 1.0;
+        // Soft where it meets the glow above, crisp below.
+        float soft = mix(0.42, 0.035, smoothstep(-0.7, 0.35, off.y / max(length(off), 1e-3)));
+        float inside = 1.0 - smoothstep(-soft, 0.015, e);
+        float glow = exp(-max(0.0, e) * uGlowReach) * (1.0 - inside) * smoothstep(1.0, 0.2, -off.y + 0.6);
+        globe[c] = mix(mix(frosted[c], uGlow[c], clamp(glow * uGlowing, 0.0, 1.0)), uPoolColor[c] * (0.7 + 0.3 * clamp(-off.y, 0.0, 1.0)), inside);
       }
+      float rise = mix(1.25, -1.25, uBlue[self]);
+      color = mix(frosted, globe, smoothstep(rise - 0.18, rise + 0.18, p.y));
     }
 
     // The star held inside, seen through the front of the glass, turned as the ball has rolled.
@@ -338,9 +367,8 @@ export const fragment = /* glsl */ `
         float lit = max(0.0, dot(fw, l));
         // The faces toward the reader take the room; the rest take the glass around them.
         float up = 0.5 + 0.5 * fw.z;
-        vec3 shade = uCubeColor * (vec3(0.16 + 0.42 * up) * mix(vec3(1.0), uBody * 1.25, 0.35) + lampLight * 0.85 * lit);
-        // On the screen, flat in its own color.
-        if (uScreen > 0.5) shade = mix(uRollColor, uCubeColor, uBlue[self]) * (0.82 + 0.18 * up + 0.12 * lit);
+        vec3 cubeColor = uScreen > 0.5 ? mix(uRollColor, uCubeColor, uBlue[self]) : uCubeColor;
+        vec3 shade = cubeColor * (vec3(0.16 + 0.42 * up) * mix(vec3(1.0), glass * 1.25, 0.35) + lampLight * 0.85 * lit);
         shade += lampLight * 0.8 * (0.5 * pow(max(0.0, dot(reflect(into, fw), l)), 28.0) + 0.06 * pow(1.0 - abs(dot(fw, into)), 3.0));
         float cover = clamp(through * o.z / (2.2 * px), 0.0, 1.0) * (1.0 - smoothstep(0.9, 0.98, r));
         color = mix(color, shade, cover * 0.94);
@@ -363,11 +391,13 @@ export const fragment = /* glsl */ `
       vec3 c = uOrbs[j].xyw - at;
       float b = dot(c, m);
       float miss = sqrt(max(0.0, dot(c, c) - b * b)) / uOrbs[j].z;
-      if (b > 0.0) room = mix(room, uBody * 0.8 * reaches(uOrbs[j].xyw), 1.0 - smoothstep(0.85, 1.05, miss));
+      if (b > 0.0) room = mix(room, glass * 0.8 * reaches(uOrbs[j].xyw), 1.0 - smoothstep(0.85, 1.05, miss));
     }
     float rimDark = 0.5 * smoothstep(0.86, 1.0, r) + 0.25 * smoothstep(0.97, 1.0, r);
-    color *= 1.0 - rimDark * mix(1.0, 0.45, wrap) * mix(1.0, 0.6, uDay);
+    color *= 1.0 - rimDark * mix(1.0, 0.45, wrap) * mix(1.0, 0.6, uDay) * (uScreen < 0.5 ? 0.15 : 1.0);
     color += room * fres * uReflect;
+    // A fine bright line at its edge.
+    if (uScreen < 0.5) color = mix(color, vec3(1.0), uRim * (0.35 * smoothstep(0.82, 0.985, r) + 0.65 * smoothstep(0.965, 0.993, r)));
 
     float half_ = max(uWeight * 0.5 * o.z, 0.55);
     float off = reticle(p / uReticle, uArcs[self]) * uReticle * o.z - half_;
@@ -408,7 +438,8 @@ export const fragment = /* glsl */ `
       if (inPhone > 0.0) color += device(at, d) * inPhone * left;
       left *= 1.0 - inPhone;
     }
-    if (left > 0.0) color += paper(at, charts(at, vec2(px, 0.0), vec2(0.0, px), 0.0)) * left;
+    // The research shows only through the orbs; the open page, as much as asked, by default none.
+    if (left > 0.0) color += paper(at, charts(at, vec2(px, 0.0), vec2(0.0, px), 0.0) * uBackdrop) * left;
     // Any orb at rest drawn in outline, over everything near it.
     for (int i = 0; i < uCount; i++) {
       float k = uLook[i];

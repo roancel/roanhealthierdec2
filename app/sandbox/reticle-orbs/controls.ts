@@ -8,10 +8,10 @@ type Dial = [number, number, number, number];
 export function mountReticleControls(onReplay: () => void) {
   // Kept from one visit to the next, as the others are not.
   const appearance = createDialKit("Appearance", {
-    lightMode: true,
+    lightMode: false,
     resetToDefaults: { type: "action" as const, label: "Reset to Defaults" },
   }, {
-    id: "reticle-orbs-appearance-2",
+    id: "reticle-orbs-appearance-3",
     persist: true,
     onAction: (action) => {
       if (action === "resetToDefaults") appearance.resetValues();
@@ -20,32 +20,34 @@ export function mountReticleControls(onReplay: () => void) {
   const roll = createSettingsKit("Roll", {
     moving: true,
     count: [3, 1, MAX_ORBS, 1] as Dial,
-    size: [96, 30, 240, 1] as Dial,
+    size: [165, 30, 300, 1] as Dial,
     /** Seconds a move takes, for one of about five sizes; a little more for further. */
-    seconds: [1.15, 0.3, 3, 0.05] as Dial,
+    seconds: [1.5, 0.3, 3, 0.05] as Dial,
     /** How slowly it gathers pace, and how sharply it comes in: the cubic-bezier it rolls along. */
     easeIn: [0.75, 0, 1, 0.01] as Dial,
     easeOut: [0.05, 0, 1, 0.01] as Dial,
     /** Seconds it stays over a finding. */
     rest: [3.6, 0.2, 10, 0.1] as Dial,
     /** How far apart they stop, in sizes. */
-    apart: [2.8, 2, 6, 0.1] as Dial,
+    apart: [2.3, 2, 6, 0.1] as Dial,
     /** Comes to rest with the star square to the reader: a plus. */
     lock: true,
+    /** How often, of the times it comes to rest, it squares up into a plus; otherwise it rests as it rolled. */
+    plusShare: [0.35, 0, 1, 0.05] as Dial,
     /** Moves with the research on the phone: at each step, off to something new. Off, on a timer of its own. */
     follow: true,
     /** Seconds between one setting off and the next. */
     stagger: [0.12, 0, 1, 0.01] as Dial,
-  }, "reticle-orbs-roll-7");
+  }, "reticle-orbs-roll-12");
   const cube = createSettingsKit("Cross", {
     show: true,
-    color: "#1a85ff",
+    color: "#eef1f8",
     /** How far its arms reach, as a share of the ball. */
     size: [0.3, 0.05, 0.9, 0.01] as Dial,
-  }, "reticle-orbs-cross-7");
+  }, "reticle-orbs-cross-8");
   /** Through the glass the page turns the blue of the mark, as if seen on a screen. */
   const screen = createSettingsKit("Screen", {
-    on: true,
+    on: false,
     color: "#1a85ff",
     /** Black and white as they roll, turning blue where they stop on something. Off, always blue. */
     blueAtRest: true,
@@ -54,7 +56,12 @@ export function mountReticleControls(onReplay: () => void) {
     tint: [0.1, 0, 1, 0.01] as Dial,
     /** The light gathered in the lower half of the glass. */
     gradient: false,
-  }, "reticle-orbs-screen-2");
+    /** Seconds the blue takes to bleed in, and to go again. */
+    blueSeconds: [1.1, 0.1, 3, 0.05] as Dial,
+    greySeconds: [0.6, 0.1, 3, 0.05] as Dial,
+    /** How early, as a share of its last move, it starts to turn: as it snaps into place. */
+    bleedEarly: [0.2, 0, 0.6, 0.01] as Dial,
+  }, "reticle-orbs-screen-7");
   const lamp = createSettingsKit("Lamp", {
     color: "#fff1da",
     /** Where it hangs, from the middle of the phone: right, down and toward the reader. */
@@ -107,8 +114,8 @@ export function mountReticleControls(onReplay: () => void) {
     size: [1, 0.5, 1.3, 0.01] as Dial,
   }, "reticle-orbs-reticle-4");
   const page = createSettingsKit("Page", {
-    page: "#0d0d0d",
-    phone: "#161616",
+    page: "#4b5373",
+    phone: "#fdfdfb",
     charts: "#eceae4",
     accent: "#f0a81c",
     opacity: [0.62, 0, 1, 0.01] as Dial,
@@ -118,7 +125,9 @@ export function mountReticleControls(onReplay: () => void) {
     fadeTo: [0.9, 0.05, 1.3, 0.005] as Dial,
     /** How deep the fade at the top and bottom is. */
     edges: [0.35, 0.01, 1, 0.01] as Dial,
-  }, "reticle-orbs-page-right");
+    /** How much of the research shows on the open page, outside the orbs. */
+    backdrop: [0, 0, 1, 0.01] as Dial,
+  }, "reticle-orbs-page-right-3");
   /** What daylight changes; everything else is shared with the dark. */
   const day = createSettingsKit("Light mode", {
     page: "#f7f7f5",
@@ -153,5 +162,20 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-orbs-entrance", false, (action) => {
     if (action === "replay") onReplay();
   });
-  return { appearance, roll, cube, screen, lamp, glass, pool, reticle, page, day, entrance };
+  /** The globe: frosted glass, and the gradient that wipes up over it from below at rest. */
+  const globe = createSettingsKit("Globe", {
+    frost: "#6a7699",
+    /** How much the frost hides what is seen through it. */
+    frosting: [0.6, 0, 1, 0.01] as Dial,
+    /** The dark pool below, and the glow above it. */
+    pool: "#0d0e17",
+    poolSize: [1, 0.5, 1.4, 0.01] as Dial,
+    glow: "#f2dfe6",
+    glowing: [0.9, 0, 1.5, 0.01] as Dial,
+    /** How wide the glow reaches up from the pool. */
+    reach: [3.2, 0.5, 15, 0.1] as Dial,
+    /** The bright line at its edge. */
+    rim: [0.55, 0, 1, 0.01] as Dial,
+  }, "reticle-orbs-globe-2");
+  return { appearance, roll, cube, screen, lamp, glass, pool, reticle, page, day, entrance, globe };
 }

@@ -1,0 +1,158 @@
+/* Lengths are drawn at 1728 by 1117 and follow the window, by --u. */
+.txTrack {
+  position: relative;
+  background: #fff;
+}
+
+.txPin {
+  --u: 1;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+  color: #1e1e1e;
+  font-family: "ABC Diatype", system-ui, sans-serif;
+  font-weight: 500;
+}
+
+.txLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.txNext {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.txNext b {
+  font-weight: 500;
+  color: #1a85ff;
+}
+
+.txTabs {
+  position: absolute;
+  left: calc(181px * var(--u));
+  top: calc(178px * var(--u));
+  display: flex;
+  gap: calc(5px * var(--u));
+  font-size: max(13px, calc(18px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.txTabs span {
+  display: flex;
+  align-items: center;
+  gap: calc(7px * var(--u));
+  width: calc(135px * var(--u));
+  height: calc(47px * var(--u));
+  padding-left: calc(20px * var(--u));
+  border-radius: 40px;
+  opacity: 0.45;
+}
+
+.txTabs span b {
+  color: inherit;
+}
+
+.txTabs span[data-on] {
+  opacity: 1;
+}
+
+.txTabs span[data-on] b {
+  color: #1a85ff;
+}
+
+.txCopy {
+  position: absolute;
+  left: calc(174px * var(--u));
+  top: calc(417px * var(--u));
+  width: calc(616px * var(--u));
+}
+
+.txCopy h2 {
+  margin: 0;
+  font-size: max(30px, calc(48px * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy p {
+  margin: calc(34px * var(--u)) 0 0 calc(2px * var(--u));
+  width: calc(541px * var(--u));
+  font-size: max(15px, calc(22px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  opacity: 0.7;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy ul {
+  margin: calc(42px * var(--u)) 0 0 calc(2px * var(--u));
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: calc(38px * var(--u));
+}
+
+.txCopy li {
+  display: flex;
+  gap: calc(44px * var(--u));
+  font-size: max(15px, calc(22px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.txCopy li > b {
+  width: calc(29px * var(--u));
+  font-size: max(28px, calc(44px * var(--u)));
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy li > span {
+  display: grid;
+  gap: calc(12px * var(--u));
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy li small {
+  font-size: inherit;
+  opacity: 0.4;
+  text-box: trim-both cap alphabetic;
+}
+
+.txPhone {
+  position: absolute;
+  left: calc(970px * var(--u));
+  top: calc(121px * var(--u));
+  width: calc(418px * var(--u));
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .txTabs,
+  .txPhone {
+    display: none;
+  }
+
+  .txCopy {
+    left: 24px;
+    right: 24px;
+    top: 30%;
+    width: auto;
+  }
+
+  .txCopy p {
+    width: auto;
+  }
+}

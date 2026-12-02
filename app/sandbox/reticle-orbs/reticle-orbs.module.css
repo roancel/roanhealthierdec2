@@ -321,11 +321,11 @@
 }
 
 .top {
-  top: 48px;
-  inset-inline: 7.755vw;
+  top: calc(50 * var(--u));
+  inset-inline: 5.903vw;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .top a {
@@ -334,23 +334,34 @@
 }
 
 .name {
-  font-size: 24px;
+  font-size: max(15px, calc(20 * var(--u)));
   font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .top nav {
   display: flex;
-  gap: min(96px, 5.56vw);
-  font-size: 21px;
-  letter-spacing: 0;
+  align-items: center;
+  gap: calc(64 * var(--u));
+  font-size: max(15px, calc(20 * var(--u)));
+  letter-spacing: -0.02em;
+}
+
+/* The one call to act, as a button. */
+.top nav a[data-strong] {
+  padding: calc(20 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #0d0d0d;
+  color: #fff;
 }
 
 .top nav a:not([data-strong]) {
-  opacity: 0.4;
+  opacity: 0.6;
 }
 
 .hero {
-  left: 7.755vw;
+  left: 5.903vw;
+  width: min(705px, 44vw);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -362,6 +373,7 @@
 
 .headline {
   margin: 32px 0 0;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -370,13 +382,15 @@
   letter-spacing: -0.03em;
 }
 
-.headline span:first-child,
-.note {
-  opacity: 0.3;
-}
-
 .note {
   margin: 62px 0 0;
+  line-height: 1.4;
+}
+
+/* What Healthier does, after its name. */
+.note span {
+  display: inline !important;
+  opacity: 0.6;
 }
 
 .actions {
@@ -387,6 +401,7 @@
 
 .actions a {
   box-sizing: border-box;
+  border-radius: 12px;
   width: min(240px, 14vw);
   padding: 20px 0;
   background: color-mix(in srgb, var(--fg) 4%, transparent);
@@ -413,6 +428,10 @@
   .top nav {
     gap: 20px;
     font-size: 16px;
+  }
+  .top nav a[data-strong] {
+    padding: 12px 18px;
+    border-radius: 10px;
   }
   .name {
     font-size: 20px;
@@ -448,12 +467,8 @@
   --fg: #11110f;
 }
 
-.stage[data-theme="light"] :is(.headline span:first-child, .note) {
-  opacity: 0.42;
-}
-
 .stage[data-theme="light"] .top nav a:not([data-strong]) {
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -551,7 +566,7 @@
 
 .compliance {
   position: absolute;
-  left: 7.755vw;
+  left: 5.903vw;
   bottom: 48px;
   display: flex;
   align-items: center;
@@ -560,11 +575,11 @@
 
 .compliance {
   opacity: 0;
-  transition: opacity 400ms ease;
+  transition: opacity 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 500ms;
 }
 
-/* Only once both have come, so neither shows half done. */
-.compliance[data-shown] {
+/* Only once both have come, so neither shows half done, and only once the page has started to come in: a slow fade, never a flash. */
+.stage[data-ready] > .compliance[data-shown] {
   opacity: 1;
 }
 
@@ -949,4 +964,303 @@
   height: 5px;
   border-radius: 3px;
   background: var(--ink);
+}
+
+/* ——— The phone as a chat: one question, and the research done to answer it. ——— */
+.chatTop {
+  position: absolute;
+  left: 20px;
+  right: 24px;
+  top: 70px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chatTop img {
+  display: block;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f2f2f2;
+}
+
+.chatTitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 17px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Sent by the person asking. */
+.sent {
+  position: absolute;
+  right: 20px;
+  top: 140px;
+  max-width: 272px;
+  padding: 13px 17px 14px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--blue);
+  color: #fff;
+  font: 500 17px/1.3 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: 100% 100%;
+  transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.1);
+}
+
+.sent[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.thinking {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 238px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 14px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: rgb(30 30 30 / 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.thinking[data-in] {
+  opacity: 1;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: chat-pulse 1.2s ease-in-out infinite;
+}
+
+.pulse[data-done] {
+  animation: none;
+}
+
+@keyframes chat-pulse {
+  50% { opacity: 0.25; transform: scale(0.7); }
+}
+
+.timer {
+  margin-left: auto;
+  font-family: "ABC Diatype Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The trace: each piece of research as it is done, the newest at the foot. */
+.trace {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 262px;
+  bottom: 106px;
+  overflow: hidden;
+}
+
+.trace[data-scrolled] {
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+
+.trace ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.trace[data-answered] li {
+  color: rgb(30 30 30 / 0.4);
+}
+
+.trace li {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+  font: 500 19px/1.2 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.015em;
+  animation: chat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.trace li:last-child {
+  padding-bottom: 0;
+}
+
+/* The thread from one to the next. */
+.trace li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 10.5px;
+  top: 27px;
+  bottom: 5px;
+  width: 1px;
+  background: #e2e2e2;
+}
+
+.trace li[data-done] {
+  color: rgb(30 30 30 / 0.5);
+}
+
+.trace i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  border: 2px solid var(--blue);
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: screen-spin 0.9s linear infinite;
+}
+
+.trace li[data-done] i {
+  border: 0;
+  animation: chat-check 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 3 6-6.6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.trace small {
+  display: block;
+  margin-top: 6px;
+  font: 400 14px/1.2 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace li[data-done] small {
+  color: rgb(30 30 30 / 0.8);
+}
+
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes chat-check {
+  from { transform: scale(0.4); }
+}
+
+.answer {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s 0.25s, transform 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.answer[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.answer p {
+  font: 500 21px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.answer span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font: 500 16px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+/* Where a follow-up would be typed, on glass. */
+.composer {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 30px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 20px;
+  border-radius: 27px;
+  box-sizing: border-box;
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(14px) saturate(1.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.1), inset 0 0 0 0.5px rgb(255 255 255 / 0.9), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  font: 400 16px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: rgb(30 30 30 / 0.4);
+}
+
+.composer i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+}
+
+/* The next question, typed in, and sent. */
+.composer[data-typing] {
+  color: var(--ink);
+}
+
+/* A longer question takes another line, and the box grows up to hold it. */
+.composer[data-typing] {
+  height: auto;
+  min-height: 54px;
+  align-items: flex-end;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.composer[data-typing] span {
+  max-width: 280px;
+  padding: 10px 0;
+  line-height: 1.3;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 19px;
+  margin-left: 1px;
+  vertical-align: -4px;
+  background: var(--blue);
+  animation: chat-caret 0.9s steps(1) infinite;
+}
+
+@keyframes chat-caret {
+  50% { opacity: 0; }
+}
+
+.composer i {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+
+.composer[data-sending] i {
+  transform: scale(0.82);
 }

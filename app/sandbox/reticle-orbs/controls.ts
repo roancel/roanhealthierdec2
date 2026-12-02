@@ -21,21 +21,39 @@ export function mountReticleControls(onReplay: () => void) {
     moving: true,
     count: [3, 1, MAX_ORBS, 1] as Dial,
     size: [96, 30, 240, 1] as Dial,
-    /** Pixels a second at its fastest, more or less. */
-    speed: [170, 20, 800, 5] as Dial,
+    /** Pixels a second, rolling, for a phone 768 tall: one even pace. */
+    speed: [200, 20, 800, 5] as Dial,
     /** Seconds it stays over a finding. */
     rest: [3.6, 0.2, 10, 0.1] as Dial,
     /** How far apart they stop, in sizes. */
     apart: [2.8, 2, 6, 0.1] as Dial,
     /** Comes to rest with the star square to the reader: a plus. */
     lock: true,
-  }, "reticle-orbs-roll-2");
+    /** Moves with the research on the phone: at each step, off to something new. Off, on a timer of its own. */
+    follow: true,
+    /** One after another: how far along its way each is before the next sets off. */
+    stagger: [0.4, 0, 1, 0.05] as Dial,
+    /** Seconds of roaming it does on the way somewhere new, at its even pace; 0 goes straight there. */
+    roam: [2.1, 0, 4, 0.1] as Dial,
+  }, "reticle-orbs-roll-6");
   const cube = createSettingsKit("Cross", {
     show: true,
-    color: "#1c1a16",
+    color: "#1a85ff",
     /** How far its arms reach, as a share of the ball. */
     size: [0.3, 0.05, 0.9, 0.01] as Dial,
-  }, "reticle-orbs-cross-2");
+  }, "reticle-orbs-cross-7");
+  /** Through the glass the page turns the blue of the mark, as if seen on a screen. */
+  const screen = createSettingsKit("Screen", {
+    on: true,
+    color: "#1a85ff",
+    /** Black and white as they roll, turning blue where they stop on something. Off, always blue. */
+    blueAtRest: true,
+    rolling: "#161616",
+    /** How blue the paper is, under the print. */
+    tint: [0.1, 0, 1, 0.01] as Dial,
+    /** The light gathered in the lower half of the glass. */
+    gradient: false,
+  }, "reticle-orbs-screen-2");
   const lamp = createSettingsKit("Lamp", {
     color: "#fff1da",
     /** Where it hangs, from the middle of the phone: right, down and toward the reader. */
@@ -134,5 +152,5 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-orbs-entrance", false, (action) => {
     if (action === "replay") onReplay();
   });
-  return { appearance, roll, cube, lamp, glass, pool, reticle, page, day, entrance };
+  return { appearance, roll, cube, screen, lamp, glass, pool, reticle, page, day, entrance };
 }

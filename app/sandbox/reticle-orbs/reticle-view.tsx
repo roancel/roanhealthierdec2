@@ -28,6 +28,14 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const deviceRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // Where the phone has got to, for the orbs, whenever they are ready.
+  const orbsRef = useRef<ReturnType<typeof createOrbs>>(null);
+  const stepRef = useRef<[number, number]>([-1, 1]);
+  const onStep = (step: number, steps: number) => {
+    stepRef.current = [step, steps];
+    orbsRef.current?.cue(step, steps);
+  };
 
   const [theme, setTheme] = useState<Theme>("dark");
   const themeRef = useRef<Theme>("dark");
@@ -57,7 +65,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       run(plane, entranceFrames(e), 0, total, "linear");
       run(plane, [{ opacity: 0 }, { opacity: shades().opacity }], 0, Math.min(e.fadeIn, total), "ease-out");
       run(fadeRef.current!, [{ opacity: 0 }, { opacity: 1 }], e.hold + e.seconds * 0.04, e.seconds * 0.3, "ease-in-out");
-      [...heroRef.current!.children, qrRef.current!].forEach((child) => {
+      [...heroRef.current!.children].forEach((child) => {
         const opacity = getComputedStyle(child).opacity;
         run(child, [{ opacity: 0 }, { opacity }], e.hold + e.seconds * 0.14, e.seconds * 0.35, "cubic-bezier(0.2, 0.7, 0.2, 1)");
       });
@@ -103,7 +111,9 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (!live) return;
       ready = true;
       arrange();
-      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current! }, dials, isDay);
+      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current! }, dials, isDay);
+      orbsRef.current = orbs;
+      orbs?.cue(...stepRef.current);
       // The scene draws the sheet; without one, the page shows its own.
       floorRef.current!.style.visibility = orbs ? "hidden" : "";
       orbs?.print();
@@ -114,6 +124,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       live = false;
       for (const animation of running) animation.cancel();
       orbs?.destroy();
+      orbsRef.current = null;
       observer.disconnect();
       for (const unsubscribe of subscriptions) unsubscribe();
       for (const kit of Object.values(dials)) kit.destroy();
@@ -129,25 +140,26 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       <div ref={fadeRef} className={styles.fade} />
       <div ref={deviceRef} className={styles.device} aria-hidden="true" />
       <canvas ref={canvasRef} className={styles.orbs} aria-hidden="true" />
-      <PhoneScreen ref={screenRef} />
-      <header className={styles.top}>
+      <PhoneScreen ref={screenRef} onStep={onStep} hold={() => !(orbsRef.current?.settled() ?? true)} />
+      <header ref={navRef} className={styles.top}>
         <Link href="/" className={styles.name}><span>Healthier</span></Link>
         <nav aria-label="Main">
-          <a href="/landing"><span>About</span></a>
-          <a href="/landing"><span>Lorem</span></a>
-          <a href="/landing" data-strong="true"><span>Ipsum →</span></a>
+          <a href="/landing"><span>How it works</span></a>
+          <a href="/landing"><span>What you get</span></a>
+          <a href="/landing"><span>FAQ</span></a>
+          <a href="/landing#case" data-strong="true"><span>Sign Up</span></a>
         </nav>
       </header>
       <div ref={heroRef} className={styles.hero}>
         <Link href="/" aria-label="Healthier home" className={styles.mark}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={theme === "light" ? "/logos/healthier-glass-ring-mark.svg" : "/logos/healthier-mark-dark.svg"} width="36.36" height="21" alt="" />
+          <img src="/logos/healthier-mark-blue.svg" width="36.36" height="21" alt="" />
         </Link>
         <h1 className={styles.headline}>
-          <span>The entire world of clinical research.</span>
-          <span>Put it to work on your case.</span>
+          <span>The entire world of clinical research,</span>
+          <span>Put to work on your case.</span>
         </h1>
-        <p className={styles.note}>Just a few minutes to get started.</p>
+        <p className={styles.note}>Healthier <span>finds the latest answers about your case, relevant clinical trials, and surfaces questions for your upcoming appointments.</span></p>
         <div className={styles.actions}>
           <a href="/landing#case"><span>Get started</span></a>
           <a href="/landing"><span>Learn more</span></a>

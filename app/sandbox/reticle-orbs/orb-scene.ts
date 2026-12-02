@@ -15,11 +15,12 @@ export function createOrbScene(canvas: HTMLCanvasElement) {
   const looks = new Array<number>(MAX_ORBS).fill(0);
   const seeks = new Array<number>(MAX_ORBS).fill(0);
   const founds = new Array<number>(MAX_ORBS).fill(0);
+  const blues = new Array<number>(MAX_ORBS).fill(0);
   const spins = Array.from({ length: MAX_ORBS }, () => new THREE.Matrix3());
   const page = new THREE.Vector2();
-  const uniforms: Record<string, { value: unknown }> = { uSheet: { value: null }, uPage: { value: page }, uOrbs: { value: orbs }, uArcs: { value: arcs }, uSpin: { value: spins }, uLook: { value: looks }, uSeek: { value: seeks }, uFound: { value: founds }, uPhoneAt: { value: new THREE.Vector2() }, uPhoneHalf: { value: new THREE.Vector2() }, uCount: { value: 0 }, uRatio: { value: 1 }, uFade: { value: new THREE.Vector2() } };
-  for (const name of ["uDay", "uScale", "uVeil", "uOpacity", "uEdges", "uReveal", "uPhoneRound", "uUnit", "uStrength", "uFalloff", "uHaze", "uSpill", "uBounce", "uShadow", "uAmbient", "uSolid", "uReflect", "uMagnify", "uIor", "uDispersion", "uInkAmount", "uHeight", "uBow", "uReach", "uSoft", "uGather", "uFringe", "uBand", "uShowLine", "uWeight", "uReticle", "uCubeOn", "uCubeSize", "uOrbFade", "uTime"]) uniforms[name] = { value: 1 };
-  for (const name of ["uPaper", "uPhone", "uCharts", "uAccent", "uBody", "uInk", "uLine", "uLamp", "uLampColor", "uCubeColor"]) uniforms[name] = { value: new THREE.Vector3() };
+  const uniforms: Record<string, { value: unknown }> = { uSheet: { value: null }, uPage: { value: page }, uOrbs: { value: orbs }, uArcs: { value: arcs }, uSpin: { value: spins }, uLook: { value: looks }, uSeek: { value: seeks }, uFound: { value: founds }, uBlue: { value: blues }, uPhoneAt: { value: new THREE.Vector2() }, uPhoneHalf: { value: new THREE.Vector2() }, uCount: { value: 0 }, uRatio: { value: 1 }, uFade: { value: new THREE.Vector2() }, uPan: { value: new THREE.Vector2() } };
+  for (const name of ["uDay", "uScale", "uVeil", "uOpacity", "uEdges", "uReveal", "uPhoneRound", "uUnit", "uStrength", "uFalloff", "uHaze", "uSpill", "uBounce", "uShadow", "uAmbient", "uSolid", "uReflect", "uMagnify", "uIor", "uDispersion", "uInkAmount", "uHeight", "uBow", "uReach", "uSoft", "uGather", "uFringe", "uBand", "uShowLine", "uWeight", "uReticle", "uCubeOn", "uCubeSize", "uOrbFade", "uTime", "uScreen", "uScreenTint", "uScreenGlow"]) uniforms[name] = { value: 1 };
+  for (const name of ["uPaper", "uPhone", "uCharts", "uAccent", "uBody", "uInk", "uLine", "uLamp", "uLampColor", "uCubeColor", "uScreenColor", "uRollColor"]) uniforms[name] = { value: new THREE.Vector3() };
   const material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms, depthTest: false });
   const geometry = new THREE.PlaneGeometry(2, 2);
   const mesh = new THREE.Mesh(geometry, material);
@@ -40,6 +41,10 @@ export function createOrbScene(canvas: HTMLCanvasElement) {
       sheet.minFilter = THREE.LinearMipmapLinearFilter;
       sheet.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       uniforms.uSheet.value = sheet;
+    },
+    /** How far the research has slid, in pixels. */
+    setPan(x: number, y: number) {
+      (uniforms.uPan.value as THREE.Vector2).set(x, y);
     },
     draw(list: Placed[], phone: Phone, width: number, height: number, fade: [number, number], numbers: Record<string, number>, colors: Record<string, number[]>) {
       if (!sheet) return;
@@ -73,6 +78,7 @@ export function createOrbScene(canvas: HTMLCanvasElement) {
         looks[i] = orb.look;
         seeks[i] = orb.seek;
         founds[i] = orb.found;
+        blues[i] = orb.blue;
       });
       renderer.render(scene, eye);
     },

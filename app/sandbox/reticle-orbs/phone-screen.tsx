@@ -1,27 +1,102 @@
-import type { Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import styles from "./reticle-orbs.module.css";
 
+/** What it does to answer, one thing after another: what it says while at it, and what it found. Figures are placeholders. */
 const STEPS = [
-  { label: "Getting your records ready", done: true },
-  { label: "Reading studies, guidelines and trial registries", note: "123 sources read", done: true },
-  { label: "Checking what we found against your records", active: true },
-  { label: "Writing your report" },
+  { label: "Reading your records", doing: (n: number) => `Page ${n.toLocaleString("en-US")} of 2,481`, of: 2481, found: "2,481 pages, 2012 to now", seconds: 4.4 },
+  { label: "Finding what makes your myeloma high-risk", doing: (n: number) => `Report ${n} of 38`, of: 38, found: "2 high-risk markers, in 3 reports", seconds: 4.4 },
+  { label: "Searching trial registries", doing: (n: number) => `${n} trials so far`, of: 312, found: "312 trials, 41 still enrolling", seconds: 4.4 },
+  { label: "Reading the studies that matter", doing: (n: number) => `Study ${n} of 46`, of: 46, found: "46 studies read in full", seconds: 4.4 },
+  { label: "Reading treatment guidelines", doing: (n: number) => `Guideline ${n} of 3`, of: 3, found: "3 guidelines, all current", seconds: 4.4 },
+  { label: "Checking each option against your labs", doing: () => "Kidneys, blood counts, heart", of: 1, found: "Your labs fit 2 options", seconds: 4.4 },
+  { label: "Weighing the side effects for you", doing: () => "Against your history", of: 1, found: "Your heart history matters most", seconds: 4.4 },
+  { label: "Writing your answer", doing: (n: number) => `Citing ${n} sources`, of: 23, found: "23 sources cited", seconds: 4.4 },
 ];
-
-const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-
-/** Floating glass tabs, as iOS draws them now: the page runs on underneath. */
-const TABS = [
-  { label: "Brief", selected: true, icon: <><path d="M7 3.5h7l4 4v13H7z" {...line} /><path d="M14 3.5v4h4M10 12h5M10 15.5h5" {...line} /></> },
-  { label: "Research", icon: <><path d="M3.5 5.5c3-1 5.8-.6 8.5 1.2v13c-2.7-1.8-5.5-2.2-8.5-1.2z" {...line} /><path d="M20.5 5.5c-3-1-5.8-.6-8.5 1.2v13c2.7-1.8 5.5-2.2 8.5-1.2z" {...line} /></> },
-  { label: "Records", icon: <><path d="M3.5 7.5v11.5h17V9.5h-8.5l-2-2.5h-6.5z" {...line} /></> },
-  { label: "Pulse", icon: <><path d="M3 12h4l2-5 3 10 2.5-7 1.5 2h5" {...line} /></> },
+const TOTAL = STEPS.reduce((sum, step) => sum + step.seconds, 0);
+/** The questions asked, one after another, each with what the chat is called and the start of its answer. Placeholders. */
+const QUESTIONS = [
+  { asked: "Which CAR-T option suits my high-risk myeloma best?", title: "CAR-T options", answer: "Two approved CAR-T options fit your case. With your heart history, one is likely the safer start." },
+  { asked: "Am I eligible for any trials near me?", title: "Trials near you", answer: "Three enrolling trials within 40 miles fit your records. One is taking patients this month." },
+  { asked: "What should I ask Dr. Okafor on Thursday?", title: "Your appointment", answer: "Three questions matter most this week, starting with your latest kidney results." },
 ];
+/** Before the research starts; the answer on its own; the next question being typed; and sent. */
+const [BEFORE, SHOW, TYPE, SEND] = [1.2, 3.2, 2.6, 0.5];
+const CYCLE = BEFORE + TOTAL + SHOW + TYPE + SEND;
 
-/** What the phone shows: drawn at the size of the phone in the sketch, 402 by 874, and scaled to fit. Names and figures are placeholders. */
-export default function PhoneScreen({ ref }: { ref: Ref<HTMLDivElement> }) {
+/** How far the trace moves up to make room for the answer. */
+const ANSWER_ROOM = 172;
+
+const ease = (u: number) => 1 - (1 - u) ** 2;
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+/** The phone answering one question, as a chat: the question sent, and the research it does for it, checked off as it goes. Drawn at 402 by 874 and scaled to fit. */
+/** The longest it waits on the page at the end of a step, in seconds, whatever happens there. */
+const MOST_HELD = 6;
+
+export default function PhoneScreen({ ref, onStep, hold }: { ref: Ref<HTMLDivElement>; onStep?: (step: number, steps: number) => void; /** True while what is on the page has yet to catch up: each step waits for it before the next. */ hold?: () => boolean }) {
+  const [t, setT] = useState(0);
+  const holdRef = useRef(hold);
+  useEffect(() => {
+    holdRef.current = hold;
+  });
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+setT(BEFORE + TOTAL + 1);
+      return;
+    }
+    // Its own clock, which stops at the end of each step of the research until the page has caught up.
+    let [now, last, held] = [0, performance.now(), 0];
+    const id = setInterval(() => {
+      const at = performance.now();
+      const dt = Math.min(0.25, (at - last) / 1000);
+      last = at;
+      let next = now + dt;
+      const cycle = Math.floor(now / CYCLE);
+      const into = now - cycle * CYCLE - BEFORE;
+      if (into >= 0 && into < TOTAL) {
+        let end = 0;
+        for (const step of STEPS) if ((end += step.seconds) > into) break;
+        const boundary = cycle * CYCLE + BEFORE + end;
+        if (next >= boundary && held < MOST_HELD && holdRef.current?.()) {
+          held += dt;
+          next = Math.min(next, boundary - 0.001);
+        } else if (next >= boundary) held = 0;
+      }
+      now = Math.max(now, next);
+      setT(now);
+    }, 50);
+    return () => clearInterval(id);
+  }, []);
+
+  // The trace starts under the question and, once it is longer than there is room for, keeps its newest in view.
+  const traceRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(0);
+  useLayoutEffect(() => {
+    const box = traceRef.current;
+    const list = box?.firstElementChild as HTMLElement | null;
+    if (box && list) setScrolled(Math.max(0, list.offsetHeight - box.clientHeight));
+  });
+
+  // One question after another: each asked, researched, answered, and the next typed in.
+  const cycle = Math.floor(t / CYCLE);
+  const within = t - cycle * CYCLE;
+  const question = QUESTIONS[cycle % QUESTIONS.length];
+  const next = QUESTIONS[(cycle + 1) % QUESTIONS.length].asked;
+  const typing = within - (BEFORE + TOTAL + SHOW);
+  const typed = typing > 0 ? next.slice(0, Math.round(next.length * Math.min(1, typing / TYPE))) : "";
+  const into = within - BEFORE;
+
+  let at = 0;
+  let left = into;
+  while (at < STEPS.length && left >= STEPS[at].seconds) left -= STEPS[at++].seconds;
+  const answered = at >= STEPS.length;
+  const thinking = Math.max(0, Math.min(into, TOTAL));
+  // Tells the orbs on the page behind where it has got to: each step sends them after something new.
+  const step = into < 0 ? -1 : at;
+  useEffect(() => onStep?.(step, STEPS.length), [step, onStep]);
+
   return (
-    <div ref={ref} className={`${styles.device} ${styles.screen}`} aria-label="The Healthier app" role="img">
+    <div ref={ref} className={`${styles.device} ${styles.screen}`} aria-label="The Healthier app, answering a question" role="img">
       <div className={styles.app}>
         <div className={styles.status}>
           <span>5:19</span>
@@ -32,49 +107,55 @@ export default function PhoneScreen({ ref }: { ref: Ref<HTMLDivElement> }) {
             <i className={styles.battery} />
           </span>
         </div>
-        <div className={styles.appTop}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/healthier-mark-blue.svg" width="54.54" height="31.5" alt="" />
-          <span className={styles.avatar}>LM</span>
-        </div>
-        <div className={styles.brief}>
-          <p className={styles.date}>Tuesday, Nov 10</p>
-          <h2 className={styles.ready}><span>Lauren, </span>your research brief is ready.</h2>
-          <p className={styles.prepared}>Prepared from <b>2,481 pages</b> of your records, checked against research through <b>Nov 7.</b></p>
-        </div>
-        <div className={styles.cardLine}>
-          <span className={styles.count}>3</span>
-          <p>Questions ready for Dr. Okafor<small>Your appointment is Thursday at 10:30.</small></p>
-        </div>
-        <div className={styles.cardFill}>
-          <p className={styles.question}>“Which CAR-T option suits my high-risk myeloma best?”</p>
-          <ul className={styles.steps}>
-            {STEPS.map(({ label, note, done, active }) => (
-              <li key={label} data-done={done || undefined} data-active={active || undefined}>
-                <i />
-                <span>{label}{note && <small>{note}</small>}</span>
-              </li>
-            ))}
-          </ul>
-          <i className={styles.stepsFade} />
-          <div className={styles.buttons}>
-            <span className={styles.primary}>Read your research brief</span>
-            <span className={styles.secondary}>See how it was read</span>
-          </div>
-        </div>
-        <nav className={styles.tabs}>
-          <div className={styles.tabBar}>
-            {TABS.map(({ label, icon, selected }) => (
-              <span key={label} className={styles.tab} data-selected={selected || undefined}>
-                <svg viewBox="0 0 24 24" width="26" height="26">{icon}</svg>
-                {label}
-              </span>
-            ))}
-          </div>
-          <span className={styles.ask} aria-label="Ask Healthier">
-            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3.5c.6 4.4 2.6 6.9 7.5 8.5-4.9 1.6-6.9 4.1-7.5 8.5-.6-4.4-2.6-6.9-7.5-8.5 4.9-1.6 6.9-4.1 7.5-8.5Z" {...line} /></svg>
+
+        <div className={styles.chatTop}>
+          <span className={styles.round}>
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
-        </nav>
+          <span className={styles.chatTitle}>{question.title}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/healthier-mark-blue.svg" width="38" height="22" alt="" />
+        </div>
+
+        <p key={cycle} className={styles.sent} data-in={into > -0.9 || undefined}>{question.asked}</p>
+
+        <div className={styles.thinking} data-in={into > -0.3 || undefined}>
+          <span className={styles.pulse} data-done={answered || undefined} />
+          <span>{answered ? "Researched" : "Researching your question"}</span>
+          <span className={styles.timer}>{clock(thinking * 7.5)}</span>
+        </div>
+
+        <div ref={traceRef} className={styles.trace} data-answered={answered || undefined} data-scrolled={scrolled > 0 || answered || undefined}>
+        <ol style={{ transform: `translateY(${-scrolled - (answered ? ANSWER_ROOM : 0)}px)` }}>
+          {STEPS.map((step, i) => {
+            if (i > at || into < 0) return null;
+            const done = i < at;
+            const n = Math.max(1, Math.round(step.of * ease(Math.min(1, left / (step.seconds * 0.85)))));
+            return (
+              <li key={`${cycle}-${step.label}`} data-done={done || undefined}>
+                <i />
+                <span>
+                  {step.label}
+                  <small>{done ? step.found : step.doing(n)}</small>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        </div>
+
+        <div className={styles.answer} data-in={answered || undefined}>
+          <p>{question.answer}</p>
+          <span>Read the full answer</span>
+        </div>
+
+        <div className={styles.composer} data-typing={typed || undefined} data-sending={typing > TYPE || undefined}>
+          <span>{typed ? <>{typed}<b className={styles.caret} /></> : "Ask a follow-up"}</span>
+          <i>
+
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 18.5v-13M6.5 11 12 5.5l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </i>
+        </div>
         <i className={styles.home} />
       </div>
     </div>

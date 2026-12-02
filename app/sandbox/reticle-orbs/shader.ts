@@ -14,7 +14,7 @@ export const fragment = /* glsl */ `
   precision highp int;
   out vec4 outColor;
   uniform sampler2D uSheet;
-  uniform vec2 uPage, uFade, uPhoneAt, uPhoneHalf;
+  uniform vec2 uPage, uFade, uPhoneAt, uPhoneHalf, uPan;
   uniform float uPhoneRound, uUnit;
   uniform float uDay, uRatio, uScale, uVeil, uOpacity, uEdges, uReveal;
   uniform vec3 uPaper, uPhone, uCharts, uAccent, uBody, uInk, uLine;
@@ -32,7 +32,11 @@ export const fragment = /* glsl */ `
   uniform float uLook[${MAX_ORBS}];
   uniform float uSeek[${MAX_ORBS}];
   uniform float uFound[${MAX_ORBS}];
+  uniform float uBlue[${MAX_ORBS}];
+  uniform vec3 uRollColor;
   uniform vec3 uCubeColor;
+  uniform float uScreen, uScreenTint, uScreenGlow;
+  uniform vec3 uScreenColor;
 
   /** Where light going straight in, this far from the middle of a ball of glass, lands on the page under it. */
   float lands(float r, float ior) {
@@ -123,7 +127,7 @@ export const fragment = /* glsl */ `
   /** How much ink there is in a place, and how much of it is marked. */
   vec2 charts(vec2 at, vec2 dx, vec2 dy, float reveal) {
     vec2 k = 1.0 / (uScale * vec2(${num(SHEET.width)}, ${num(SHEET.height)}));
-    vec2 uv = at * k + 0.5;
+    vec2 uv = (at + uPan) * k + 0.5;
     uv.y += floor(uv.x) * ${num(SHIFT)};
     vec2 ink = textureGrad(uSheet, uv, dx * k, dy * k).rg;
     float shown = smoothstep(uFade.x, uFade.y, at.x / uPage.x + 0.5);
@@ -273,6 +277,7 @@ export const fragment = /* glsl */ `
     float depth = smoothstep(height - 0.1, 0.92, q.y);
     float full = mix(1.0, depth * (0.35 + 0.65 * depth) * 1.12, uGather);
     float edgeSoft = mix(1.0, uSoft, 1.0 - smoothstep(0.35, 0.95, q.y));
+    float glowAt = 0.0;
     vec3 color;
     for (int c = 0; c < 3; c++) {
       float d = pool(q * (1.0 + spread[c]), height);
@@ -281,6 +286,7 @@ export const fragment = /* glsl */ `
       around = mix(1.0, around, min(1.0, uBand * e));
       // What the pool does not fill is still the glass.
       color[c] = mix(base[c] * mix(around, 1.0, light * (1.0 - uBand * 0.4)), min(1.0, lampLight[c] * 0.92), clamp(light * full, 0.0, 1.0));
+      if (c == 1) glowAt = clamp(light * full, 0.0, 1.0);
     }
 
     float px = 1.0 / uRatio;
@@ -309,6 +315,15 @@ export const fragment = /* glsl */ `
       float readable = 1.0 - smoothstep(0.9, 0.975, r);
       color[i] = mix(color[i], mix(ink[i], marked[i], there.y / max(there.x, 1e-3)), there.x * uInkAmount * readable);
       color[i] = mix(color[i], ink[i], edge * 0.5 * readable);
+      if (uScreen > 0.5) {
+        // Through the glass the page is all in one blue, as on a screen: the print in full, the paper faintly.
+        float inked = clamp((there.x + edge * 0.5) * readable, 0.0, 1.0);
+        // Black and white as it rolls; blue once it has stopped on something.
+        vec3 hue = mix(uRollColor, uScreenColor, uBlue[self]);
+        color[i] = mix(mix(uPaper[i], hue[i], uScreenTint), hue[i], inked);
+        // And the light gathered in it, if wanted.
+        color[i] = mix(color[i], min(1.0, lampLight[i] * 0.92), glowAt * uScreenGlow * 0.6);
+      }
     }
 
     // The star held inside, seen through the front of the glass, turned as the ball has rolled.
@@ -324,6 +339,8 @@ export const fragment = /* glsl */ `
         // The faces toward the reader take the room; the rest take the glass around them.
         float up = 0.5 + 0.5 * fw.z;
         vec3 shade = uCubeColor * (vec3(0.16 + 0.42 * up) * mix(vec3(1.0), uBody * 1.25, 0.35) + lampLight * 0.85 * lit);
+        // On the screen, flat in its own color.
+        if (uScreen > 0.5) shade = mix(uRollColor, uCubeColor, uBlue[self]) * (0.82 + 0.18 * up + 0.12 * lit);
         shade += lampLight * 0.8 * (0.5 * pow(max(0.0, dot(reflect(into, fw), l)), 28.0) + 0.06 * pow(1.0 - abs(dot(fw, into)), 3.0));
         float cover = clamp(through * o.z / (2.2 * px), 0.0, 1.0) * (1.0 - smoothstep(0.9, 0.98, r));
         color = mix(color, shade, cover * 0.94);

@@ -16,8 +16,6 @@ const WORTH = "svg, svg text, svg circle, tr, article, dl > div, header, p, cite
 /** Seconds to turn from glass to outline, and back. */
 const TURN = 0.9;
 const LEAVE = 0.6;
-/** In slowly, and slowly to its end: how the blue bleeds in and out. */
-const soft = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 /** Seconds the research takes to slide to somewhere new, for a new question. */
 const PAN_SECONDS = 2.6;
 
@@ -130,21 +128,21 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   };
   /** The whole way there, never near the headline. */
   const clear = (radius: number) => (a: Spot, b: Spot) => {
-    for (let i = 0; i <= 16; i++) if (fromWords({ x: a.x + ((b.x - a.x) * i) / 16, y: a.y + ((b.y - a.y) * i) / 16 }) < radius * 1.1) return false;
+    for (let i = 0; i <= 16; i++) if (fromWords({ x: a.x + ((b.x - a.x) * i) / 16, y: a.y + ((b.y - a.y) * i) / 16 }) < radius * 2) return false;
     return true;
   };
 
   /** Where the page shows, away from the headline, and the phone is not in front. */
   const inSight = (radius: number) => (s: Spot) => {
     const { width, height } = size;
-    if (fromWords(s) < radius * 1.2) return false;
+    if (fromWords(s) < radius * 2) return false;
     const c = dials.page.values;
-    if (s.x < radius || s.x > width - radius * 0.9 || s.y < radius * 0.85 || s.y > height - radius * 0.85) return false;
+    if (s.x < radius || s.x > width - radius * 1.05 || s.y < radius * 1.05 || s.y > height - radius * 1.05) return false;
     if (width <= 800) {
       if (s.y < height * 0.56) return false;
     } else if (s.x < width * (c.fadeFrom + (c.fadeTo - c.fadeFrom) * 0.15)) return false;
     if (Math.abs(s.y - height / 2) > height * 0.5 * (1 - c.edges * 0.3)) return false;
-    return !(Math.abs(s.x - phone.x) < phone.width / 2 && Math.abs(s.y - phone.y) < phone.height / 2);
+    return !(Math.abs(s.x - phone.x) < phone.width / 2 + radius * 0.6 && Math.abs(s.y - phone.y) < phone.height / 2 + radius * 0.6);
   };
 
   /** Where they come on from and go off to: the right, the top and the bottom, a different one for each, turned round each time. */
@@ -194,13 +192,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         rollers.forEach((roller, i) => {
           const resting = rollOn(roller, dt);
           // Blue while it rests on something, and back to black and white a little before it goes on.
-          // It starts to bleed in as it snaps into place, not once it has stopped.
-          const trip = roller.trip;
-          const landing = !!trip && !roller.away && o.follow && mode === "search" && trip.t / trip.seconds > 1 - dials.screen.values.bleedEarly;
-          const stay = (landing || (resting && roller.rest > 0.4)) && !roller.leaving && !(o.follow && mode === "idle");
-          // How far through its change it is; it is drawn along a curve.
-          const s = dials.screen.values;
-          roller.blue = Math.min(1, Math.max(0, (roller.blue ?? 0) + (stay ? dt / Math.max(0.05, s.blueSeconds) : -dt / Math.max(0.05, s.greySeconds))));
+          const stay = resting && roller.rest > 0.4 && !roller.leaving && !(o.follow && mode === "idle");
+          roller.blue = Math.min(1, Math.max(0, (roller.blue ?? 0) + (stay ? dt / 0.45 : -dt / 0.35)));
           if (!resting) return;
           // Off the page, it waits for the research to finish sliding to somewhere new before it comes back on.
           if (roller.away && !roller.trip && pan.t < 0.85) return;
@@ -223,8 +216,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           found ??= spots();
           // One left somewhere it should not be, by a change of window, goes wherever it can.
           const lost = !inSight(radius)(roller);
-          // Somewhere free; failing that, nearer the others, but never over one of them.
-          const to = nextSpot(i, rollers, found, radius, o.apart, inSight(radius), clear(radius), lost) ?? nextSpot(i, rollers, found, radius, Math.max(2.3, o.apart * 0.85), inSight(radius), clear(radius), true) ?? nextSpot(i, rollers, found, radius, 2.3, inSight(radius), clear(radius), true);
+          const to = nextSpot(i, rollers, found, radius, o.apart, inSight(radius), clear(radius), lost);
           if (!to) {
             roller.rest = 0.3;
             return;
@@ -233,7 +225,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           // Straight there, decisively: slow to start, a rush, and in, as if snapping into place. A little longer for further, not much.
           const far = Math.hypot(to.x - roller.x, to.y - roller.y);
           const curve: Curve = [o.easeIn, 0, o.easeOut, 1];
-          setOff(roller, to, radius, o.seconds * Math.min(1.4, Math.max(0.75, Math.sqrt(far / (radius * 5)))), o.lock && Math.random() < o.plusShare, curve);
+          setOff(roller, to, radius, o.seconds * Math.min(1.4, Math.max(0.75, Math.sqrt(far / (radius * 5)))), o.lock, curve);
           Object.assign(roller, { leaving: false, waiting: false, since: 0, from: Math.random(), turns: 1.1 + Math.random() * 0.9 });
           roller.rest = o.follow ? Infinity : o.rest * (0.7 + Math.random() * 0.7);
         });
@@ -262,19 +254,19 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       flat.setFromMatrix4(spin.makeRotationFromQuaternion(roller.turn.clone().normalize()));
 
       // Resting on the page, behind the phone.
-      return { x: roller.x, y: roller.y, z: (-PAGE_DEPTH + o.size) * unit, radius, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: dials.screen.values.blueAtRest ? soft(roller.blue ?? 0) : 1 };
+      return { x: roller.x, y: roller.y, z: (-PAGE_DEPTH + o.size) * unit, radius, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: dials.screen.values.blueAtRest ? roller.blue ?? 0 : 1 };
     }).filter((orb) => orb.radius > 0.5);
     scene.draw(list, phone, width, height, [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)], {
-      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: g.reveal, uBackdrop: c.backdrop, uUnit: unit, uPhoneRound: phone.round,
+      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: g.reveal, uUnit: unit, uPhoneRound: phone.round,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
       uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uIor: g.refraction, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
       uShowLine: 0, uWeight: r.weight, uReticle: r.size, uTime: now / 1000,
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
-      uScreen: dials.screen.values.on ? 1 : 0, uScreenTint: dials.screen.values.tint, uScreenGlow: dials.screen.values.gradient ? 1 : 0, uFrosting: dials.globe.values.frosting, uGlowing: dials.globe.values.glowing, uGlowReach: dials.globe.values.reach, uRim: dials.globe.values.rim, uPoolSize: dials.globe.values.poolSize,
+      uScreen: dials.screen.values.on ? 1 : 0, uScreenTint: dials.screen.values.tint, uScreenGlow: dials.screen.values.gradient ? 1 : 0,
     }, {
       uLamp: [phone.x - width / 2 + a.x * unit, phone.y - height / 2 + a.y * unit, a.z * unit], uLampColor: tone(a.color, d.lamp),
-      uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.color), uRollColor: channels(dials.screen.values.rolling), uFrost: channels(dials.globe.values.frost), uPoolColor: channels(dials.globe.values.pool), uGlow: channels(dials.globe.values.glow),
+      uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.color), uRollColor: channels(dials.screen.values.rolling),
     });
   };
   let id = requestAnimationFrame(frame);

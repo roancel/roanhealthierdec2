@@ -2,68 +2,64 @@ import Image from "next/image";
 import { cloudStudies } from "./sandbox/cloud-studies/catalog";
 import styles from "./explorations.module.css";
 
-export const metadata = { title: "Explorations · Healthier" };
+export const metadata = { title: "Roan's Explorations · Healthier" };
 
 const tower = "/sandbox/hospital";
-const latestTower = tower + "/gradient";
-const latestSpheres = "/sandbox/glowing-spheres/sky";
+const gradientTower = tower + "/gradient";
 
+/** Newest first, by the day each was made; the first batch came in together, so it keeps its topics. */
 const groups = [
   {
-    title: "Latest",
+    title: "December 2",
     links: [
-      { label: "Glowing spheres · Sky", href: latestSpheres },
-      { label: "Baked cumulus tower", href: latestTower },
+      { label: "Reticles · Line transition (saved)", href: "/sandbox/reticle-transition-saved" },
     ],
   },
   {
-    title: "Saved versions",
+    title: "December 1",
     links: [
-      { label: "Reticles · Line transition", href: "/sandbox/reticle-transition-saved" },
-      { label: "Reticles · Phone", href: "/sandbox/reticle-orbs-saved" },
-      { label: "Research field", href: "/sandbox/research-field-saved" },
-      { label: "Case lenses (ugly)", href: "/sandbox/case-lenses-saved" },
-      { label: "Glass ring · Metadata", href: "/sandbox/glass-ring-metadata-saved" },
-      { label: "Glass ring · Color", href: "/sandbox/glass-ring-color" },
-      { label: "Sphero orbits", href: "/sandbox/glowing-spheres/orbits" },
-    ],
-  },
-  {
-    title: "Hero studies",
-    links: [
+      { label: "Reticles · Phone (saved)", href: "/sandbox/reticle-orbs-saved" },
       { label: "Reticles", href: "/sandbox/reticle-orbs" },
-      { label: "Glass ring · Threads", href: "/sandbox/glass-ring-threads" },
-      { label: "Glass ring · Metadata (working)", href: "/sandbox/glass-ring-metadata" },
-      { label: "Glass ring", href: "/sandbox/glass-ring" },
-      { label: "Glass ring · Black", href: "/sandbox/glass-ring-mono" },
-      { label: "Glass ring · Flat", href: "/sandbox/glass-ring-flat" },
+      { label: "Research field (saved)", href: "/sandbox/research-field-saved" },
     ],
   },
   {
-    title: "Type studies",
+    title: "November 30",
     links: [
+      { label: "Glass ring · Threads", href: "/sandbox/glass-ring-threads" },
+      { label: "Case lenses (ugly)", href: "/sandbox/case-lenses-saved" },
       { label: "Case lenses (working)", href: "/sandbox/case-lenses" },
       { label: "Case type", href: "/sandbox/case-type" },
+      { label: "Glass ring · Metadata (saved)", href: "/sandbox/glass-ring-metadata-saved" },
+      { label: "Glass ring · Metadata (working)", href: "/sandbox/glass-ring-metadata" },
+      { label: "Glass ring · Color (saved)", href: "/sandbox/glass-ring-color" },
+      { label: "Glass ring · Black", href: "/sandbox/glass-ring-mono" },
+      { label: "Glass ring · Flat", href: "/sandbox/glass-ring-flat" },
+      { label: "Glass ring", href: "/sandbox/glass-ring" },
+      { label: "Sphero lanes", href: "/sandbox/glowing-spheres/lanes" },
+      { label: "Sphero orbits (saved)", href: "/sandbox/glowing-spheres/orbits" },
+      { label: "Sphero machine", href: "/sandbox/glowing-spheres/machine" },
+      { label: "Gradient Spheros", href: "/sandbox/glowing-spheres/gradient" },
     ],
   },
   {
-    title: "Hospital towers",
+    title: "Earlier · Hospital towers",
     links: [
-      { label: "Baked cumulus tower", href: latestTower },
-      { label: "Projected glass tower", href: latestTower + "/next" },
-      { label: "Original gradient tower", href: latestTower + "/original" },
+      { label: "Baked cumulus tower", href: gradientTower },
+      { label: "Projected glass tower", href: gradientTower + "/next" },
+      { label: "Original gradient tower", href: gradientTower + "/original" },
       { label: "Waterfront tower", href: tower },
     ],
   },
   {
-    title: "Sky studies",
+    title: "Earlier · Sky studies",
     links: [
       { label: "Cloud study gallery", href: "/sandbox/cloud-studies" },
-      ...cloudStudies.map(({ id, title }) => ({ label: title, href: latestTower + "/clouds/" + id })),
+      ...cloudStudies.map(({ id, title }) => ({ label: title, href: gradientTower + "/clouds/" + id })),
     ],
   },
   {
-    title: "Hospital elevations",
+    title: "Earlier · Hospital elevations",
     links: [
       { label: "Side elevation", href: tower + "/elevation" },
       { label: "One-point perspective", href: tower + "/perspective" },
@@ -73,13 +69,10 @@ const groups = [
     ],
   },
   {
-    title: "Sphero and identity",
+    title: "Earlier · Sphero and identity",
     links: [
-      { label: "Glowing spheres · Sky", href: latestSpheres },
+      { label: "Glowing spheres · Sky", href: "/sandbox/glowing-spheres/sky" },
       { label: "Glowing spheres · Studio", href: "/sandbox/glowing-spheres" },
-      { label: "Sphero lanes", href: "/sandbox/glowing-spheres/lanes" },
-      { label: "Sphero machine", href: "/sandbox/glowing-spheres/machine" },
-      { label: "Gradient Spheros", href: "/sandbox/glowing-spheres/gradient" },
       { label: "Sphero landing page", href: "/landing" },
       { label: "Sphero material sandbox", href: "/sandbox" },
       { label: "Two hospital plus logos", href: "/sandbox/two-hospital-plus-logos" },
@@ -92,7 +85,7 @@ export default function ExplorationsPage() {
     <main className={styles.page}>
       <header>
         <Image src="/logos/healthier-rounded.svg" unoptimized width={37} height={22} alt="Healthier" />
-        <h1>Explorations</h1>
+        <h1>Roan&rsquo;s Explorations</h1>
       </header>
       <nav aria-label="Explorations">
         {groups.map(({ title, links }) => (
@@ -101,10 +94,7 @@ export default function ExplorationsPage() {
             <ul>
               {links.map(({ label, href }) => (
                 <li key={href}>
-                  <a href={href}>
-                    {label}
-                    {title === "Latest" && <span className={styles.latest}>Latest</span>}
-                  </a>
+                  <a href={href}>{label}</a>
                 </li>
               ))}
             </ul>

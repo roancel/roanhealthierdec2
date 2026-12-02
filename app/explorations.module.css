@@ -38,14 +38,6 @@
   text-decoration: none;
 }
 .group a:hover, .group a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-.latest {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: .75rem;
-  color: #365a8c;
-}
-.latest::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1677ee; }
 @media (max-width: 550px) {
   .group { grid-template-columns: 1fr; gap: 8px; }
   .group h2 { font-size: .875rem; }

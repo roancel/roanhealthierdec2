@@ -1,0 +1,223 @@
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.page {
+  --ink: #111;
+  --soft: rgb(0 0 0 / 46%);
+  --line: rgb(0 0 0 / 14%);
+  --accent: #e8590c;
+
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 48px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  font: 400 11px/1.2 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.04em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.comp {
+  width: 100%;
+  max-width: 1344px;
+}
+
+/* Upper sections share one line across the page, and so do the lower ones. */
+.columns {
+  display: grid;
+  grid-template-areas: "records genes literature trials" "figure labs literature treatment";
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: 44px 40px;
+}
+
+.header {
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.header :is(h2, p) {
+  margin: 0;
+  font: inherit;
+}
+
+.header h2 {
+  flex: none;
+  font-weight: 500;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.header p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+  text-align: right;
+}
+
+.section {
+  --key: 80px;
+}
+
+.section:is([style*="genes"], [style*="labs"]) {
+  --key: 92px;
+}
+
+.section:is([style*="trials"], [style*="treatment"]) {
+  --key: 72px;
+}
+
+/* Entries with more to say stand further apart. */
+.whole {
+  white-space: nowrap;
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--key) minmax(0, 1fr);
+  gap: 3px 8px;
+  padding-block: 5px;
+}
+
+.row:has(.aside) {
+  padding-block: 9px;
+}
+
+.row dd {
+  margin: 0;
+  grid-column: 2;
+  text-wrap: pretty;
+}
+
+.row dt,
+.row .aside {
+  color: var(--soft);
+}
+
+/* The thread from finding to study to trial, carried by weight alone. */
+.row[data-marked="true"] > :not(.aside) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.claim {
+  padding-block: 12px;
+}
+
+.claim p {
+  margin: 0 0 8px;
+  font: 400 17px/1.24 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+.claim[data-marked="true"] p {
+  font-weight: 700;
+}
+
+.claim cite {
+  display: block;
+  font-style: normal;
+  color: var(--soft);
+}
+
+.header + .claim {
+  padding-top: 0;
+  margin-top: 2px;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.chart circle {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.chart circle[data-last="true"] {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.chart text {
+  fill: var(--soft);
+  font-size: 11px;
+}
+
+.chart text[data-last="true"] {
+  fill: var(--accent);
+  font-weight: 500;
+}
+
+@media (max-width: 1180px) {
+  .page {
+    padding: 40px 32px;
+  }
+  .columns {
+    grid-template-areas: "records genes" "figure labs" "literature trials" "literature treatment";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding: 32px 20px;
+  }
+  .columns {
+    display: block;
+  }
+  .section + .section {
+    margin-top: 44px;
+  }
+}

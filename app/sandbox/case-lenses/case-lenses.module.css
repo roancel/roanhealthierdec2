@@ -1,0 +1,171 @@
+.stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage .sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1304px;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Leaning away shrinks and squeezes the type, so here it is larger and stands further apart. */
+.stage .sheet > div > div {
+  gap: 88px 28px;
+}
+
+.stage .sheet dl {
+  font-size: 13px;
+}
+
+.stage .sheet dl > div {
+  padding-block: 11px;
+}
+
+.stage .sheet article {
+  padding-block: 22px;
+}
+
+.stage .sheet article > p {
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+
+.stage .sheet article > cite {
+  font-size: 12px;
+}
+
+.stage .sheet dl > div > dd + dd {
+  margin-top: 5px;
+}
+
+.error {
+  position: absolute;
+  inset: 45% 16px auto;
+  text-align: center;
+}
+
+.stage .sheet section:is([style*="records"], [style*="genes"], [style*="labs"]) {
+  --key: 104px;
+}
+
+.stage .sheet section:is([style*="trials"], [style*="treatment"]) {
+  --key: 84px;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.hero {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--above, 45%);
+  box-sizing: border-box;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font: 500 18px/0.7 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mark,
+.mark img {
+  display: block;
+}
+
+.headline {
+  margin: 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: inherit;
+  font-size: clamp(25px, 3.33vw, 40px);
+  letter-spacing: -0.03em;
+}
+
+.headline span {
+  text-wrap: balance;
+}
+
+.headline span:first-child,
+.note {
+  opacity: 0.3;
+}
+
+.note {
+  margin: 30px 0 0;
+}
+
+.actions {
+  margin-top: 30px;
+  width: min(100%, 484px);
+  display: flex;
+  gap: 4px;
+}
+
+.actions a {
+  flex: 1;
+  padding: 20px 0;
+  border-radius: 48px;
+  background: rgb(0 0 0 / 4%);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.actions a > span {
+  display: block;
+}
+
+.actions a:is(:hover, :focus-visible) {
+  background-color: rgb(0 0 0 / 9%);
+}
+
+.actions a:focus-visible,
+.mark:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+@supports (text-box-trim: trim-both) {
+  .hero {
+    line-height: 1.4;
+  }
+  .headline span,
+  .note,
+  .actions a > span {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+@media (max-width: 700px) {
+  .headline {
+    line-height: 1.08;
+  }
+}

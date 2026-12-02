@@ -1,0 +1,78 @@
+.stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage .sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1304px;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Spaced as it is on the plane in Case lenses. */
+.stage .sheet > div > div {
+  gap: 88px 28px;
+}
+
+.stage .sheet dl {
+  font-size: 13px;
+}
+
+.stage .sheet dl > div {
+  padding-block: 11px;
+}
+
+.stage .sheet article {
+  padding-block: 22px;
+}
+
+.stage .sheet article > p {
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+
+.stage .sheet article > cite {
+  font-size: 12px;
+}
+
+.stage .sheet dl > div > dd + dd {
+  margin-top: 5px;
+}
+
+.error {
+  position: absolute;
+  inset: 45% 16px auto;
+  text-align: center;
+}
+
+.stage .sheet section:is([style*="records"], [style*="genes"], [style*="labs"]) {
+  --key: 104px;
+}
+
+.stage .sheet section:is([style*="trials"], [style*="treatment"]) {
+  --key: 84px;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+

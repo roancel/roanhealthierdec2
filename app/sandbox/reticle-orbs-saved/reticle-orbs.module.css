@@ -1,0 +1,550 @@
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.stage {
+  --fg: #eee;
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--paper, #0b0b0a);
+}
+
+.stage:not([data-ready]) > * {
+  visibility: hidden;
+}
+
+.floor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+
+.plane {
+  --text: #eceae4;
+  --diagram: #eceae4;
+  --accent: #f0a81c;
+  --second: #eceae4;
+  --tint: 22%;
+  --quiet: 46%;
+  --ink: var(--text);
+  --soft: color-mix(in srgb, var(--ink) var(--quiet), transparent);
+
+  position: relative;
+  color: var(--ink);
+  font: 400 11px/1.2 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.04em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  pointer-events: none;
+  user-select: none;
+}
+
+.block {
+  position: absolute;
+}
+
+.header {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.header :is(h2, p) {
+  margin: 0;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.header h2 {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.header p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soft);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: 3px 8px;
+  padding-block: 4px;
+}
+
+.row:has(.aside) {
+  padding-block: 8px;
+}
+
+.row dd {
+  margin: 0;
+  grid-column: 2;
+  text-wrap: pretty;
+}
+
+.row dt,
+.row .aside {
+  color: var(--soft);
+}
+
+.row[data-marked="true"] > :not(.aside) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.claim {
+  padding-block: 10px;
+}
+
+.claim p {
+  margin: 0 0 8px;
+  font: 400 17px/1.24 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+.claim[data-marked="true"] p {
+  font-weight: 700;
+}
+
+.claim cite {
+  font-style: normal;
+  color: var(--soft);
+}
+
+.header + .claim {
+  padding-top: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.table :is(th, td) {
+  padding: 4px 0;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table :is(th, td):first-child {
+  text-align: left;
+}
+
+.table thead th,
+.table td:last-child {
+  color: var(--soft);
+}
+
+.table tbody tr {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.chart {
+  --ink: var(--diagram);
+  --soft: color-mix(in srgb, var(--ink) var(--quiet), transparent);
+
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.chart text {
+  fill: var(--soft);
+  font-size: 10px;
+}
+
+.chart .strong {
+  fill: var(--ink);
+}
+
+.axis,
+.faint,
+.line {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.axis {
+  stroke-width: 0.75;
+}
+
+.faint {
+  stroke: color-mix(in srgb, var(--ink) var(--tint), transparent);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 3;
+}
+
+.line {
+  stroke-width: 1.25;
+}
+
+.dot {
+  fill: var(--paper, #0b0b0a);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+[data-second="true"] .line {
+  stroke: var(--second);
+}
+
+[data-second="true"] .dot {
+  stroke: var(--second);
+}
+
+[data-accent="true"] .line {
+  stroke: var(--accent);
+}
+
+[data-accent="true"] .dot {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.chart [data-accent="true"] text {
+  fill: var(--accent);
+}
+
+.chart [data-tone="ink"] {
+  fill: var(--ink);
+}
+
+.chart [data-tone="second"] {
+  fill: var(--second);
+}
+
+.chart [data-tone="light"] {
+  fill: color-mix(in srgb, var(--ink) var(--tint), transparent);
+}
+
+.chart [data-tone="ghost"] {
+  fill: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.chart [data-tone="accent"] {
+  fill: var(--accent);
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orbs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+
+.top,
+.hero,
+.device {
+  --u: min(100vw / 1728, 100svh / 1000);
+}
+
+.device {
+  position: absolute;
+  right: calc(100vw * 259.76 / 1728);
+  top: calc(50% + 0.5px);
+  width: calc(353.245 * var(--u));
+  height: calc(768 * var(--u));
+  border-radius: calc(61.51 * var(--u));
+  transform: translateY(-50%);
+}
+
+.top,
+.hero {
+  position: absolute;
+  color: var(--fg);
+  transition: color 600ms ease;
+  font: 500 18px/1.4 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.top :is(a, span),
+.hero :is(h1 span, p, a span, img) {
+  display: block;
+}
+
+.top :is(a span),
+.headline span,
+.note,
+.actions span {
+  text-box: trim-both cap alphabetic;
+}
+
+.top {
+  top: 48px;
+  inset-inline: 7.755vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.top a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.name {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.top nav {
+  display: flex;
+  gap: min(96px, 5.56vw);
+  font-size: 21px;
+  letter-spacing: 0;
+}
+
+.top nav a:not([data-strong]) {
+  opacity: 0.4;
+}
+
+.hero {
+  left: 7.755vw;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mark {
+  display: block;
+  width: fit-content;
+}
+
+.headline {
+  margin: 32px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: inherit;
+  font-size: clamp(26px, 2.78vw, 48px);
+  letter-spacing: -0.03em;
+}
+
+.headline span:first-child,
+.note {
+  opacity: 0.3;
+}
+
+.note {
+  margin: 62px 0 0;
+}
+
+.actions {
+  margin-top: 62px;
+  display: flex;
+  gap: 8px;
+}
+
+.actions a {
+  box-sizing: border-box;
+  width: min(240px, 14vw);
+  padding: 20px 0;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.actions a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+:is(.top, .hero) a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .top {
+    top: 24px;
+    inset-inline: 20px;
+  }
+  .top nav {
+    gap: 20px;
+    font-size: 16px;
+  }
+  .name {
+    font-size: 20px;
+  }
+  .hero {
+    inset-inline: 20px;
+    top: 84px;
+    transform: none;
+  }
+  .headline {
+    font-size: min(26px, 5.35vw);
+  }
+  .note {
+    margin-top: 30px;
+  }
+  .actions {
+    margin-top: 30px;
+  }
+  .actions a {
+    flex: 1;
+    width: auto;
+  }
+  .device {
+    --u: min(100vw / 960, 100svh / 1500);
+    right: auto;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.stage[data-theme="light"] {
+  --fg: #11110f;
+}
+
+.stage[data-theme="light"] :is(.headline span:first-child, .note) {
+  opacity: 0.42;
+}
+
+.stage[data-theme="light"] .top nav a:not([data-strong]) {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .hero {
+    transition: none;
+  }
+}
+
+/* Clear of the settings button. */
+@media (max-width: 800px) {
+  .top {
+    inset-inline-end: 72px;
+  }
+
+  .top nav {
+    gap: 16px;
+  }
+}
+
+.qr {
+  position: absolute;
+  left: 7.755vw;
+  bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--fg);
+  font: 500 14px/1.4 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: color 600ms ease;
+}
+
+.qr svg {
+  display: block;
+  fill: #fff;
+  transition: fill 600ms ease;
+}
+
+.stage[data-theme="light"] .qr svg {
+  fill: #11110f;
+}
+
+.qr p {
+  margin: 0;
+  opacity: 0.3;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.stage[data-theme="light"] .qr p {
+  opacity: 0.42;
+}
+
+/* As drawn: the whole block is this tall, however its type is rounded. */
+@media (min-width: 801px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: 321px;
+  }
+
+  .note,
+  .actions {
+    margin-top: auto;
+  }
+
+  .actions a {
+    height: 53px;
+  }
+}
+
+@media (max-width: 800px), (max-height: 740px) {
+  .qr {
+    display: none;
+  }
+}
+
+/* The same trim for browsers without text-box: Diatype's capitals stand 0.7em tall in a line of 1.4em. */
+@supports not (text-box: trim-both cap alphabetic) {
+  :is(.top a span, .headline span, .note, .actions span, .qr p)::before {
+    content: "";
+    display: table;
+    margin-bottom: -0.305em;
+  }
+
+  :is(.top a span, .headline span, .note, .actions span, .qr p)::after {
+    content: "";
+    display: table;
+    margin-top: -0.395em;
+  }
+}

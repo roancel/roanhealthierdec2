@@ -1,0 +1,959 @@
+<title>Healthier</title>
+<script>document.documentElement.setAttribute("data-preview", "");</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>try{if(new URLSearchParams(location.search).get("alice")!=="spread")document.documentElement.classList.add("alice-card")}catch(e){}</script>
+<style>
+/* Layout: white page, one wide 12-col grid; hero is a live 3D stage under the headline; starred sections (03, 07, 10) are reserved stages for Yii scenes. Single light look by design (Will: everything on white). */
+:root{
+  --page:#ffffff; --ink:#111111; --text:#6e6e73;   /* body copy is grey; key phrases go back to ink with .hi (Will 2026-11-18, after apple.com) */
+  --blue:#3F7BF6; --muted:#8a8a8f; --rule:#e7e7e4; --block:#f3f3f1; --block-2:#ebebe8;
+  --yellow:#F2E27F; --green:#5E7356; --coral:#D46051;
+  --display:"KMR Melange Grotesk","KMR Melange Grotesk Variable","Melange Grotesk","Univers Pro","Univers LT Pro","Univers","Helvetica Neue","Inter Tight",Helvetica,Arial,sans-serif;
+  --sans:"KMR Melange Grotesk","Melange Grotesk","Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --gut:max(16px, env(safe-area-inset-left, 0px)); --gutR:max(16px, env(safe-area-inset-right, 0px));
+  --maxw:none; color-scheme:light;   /* full bleed: everything hangs off a 24px edge (Will) */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@font-face{font-family:"KMR Melange Grotesk";src:url(fonts/KMRMelangeGrotesk-Regular.otf) format("opentype");font-weight:300 449;font-style:normal;font-display:swap}
+@font-face{font-family:"KMR Melange Grotesk";src:url(fonts/KMRMelangeGrotesk-Medium.otf) format("opentype");font-weight:450 900;font-style:normal;font-display:swap}
+/* KMR alternates, always on (Will, 2026-11-17): ss01 = alt a, ss03 = alt t */
+body{font-feature-settings:"ss01" 1,"ss03" 1}
+body{margin:0;background:var(--page);color:var(--text);font:400 16px/1.55 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--page)}
+a{color:inherit}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}
+@media (max-width:600px){.wrap{padding-left:var(--gut);padding-right:var(--gutR)}}
+h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;text-wrap:balance;letter-spacing:-.035em}
+.eyebrow{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.eyebrow b{color:var(--ink);font-weight:500}
+.hi{font-style:normal;color:var(--ink)}   /* the one phrase in a grey paragraph that reads in black */
+.btn .pico{flex:none;width:1.25em;height:1.25em;margin-left:-.15em;color:var(--blue)}
+.star{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.star::before{content:"";width:8px;height:8px;background:var(--yellow);border:1px solid var(--ink);border-radius:50%}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+
+/* ---------- nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav .wrap{display:flex;align-items:center;gap:32px;height:94px}   /* 24px above, below and right of the 46px pills (Will 2026-11-18) */
+/* nav 15% larger with roomier side padding; the footer uses the same gutter (Will, 2026-11-17) */
+.nav .wrap{padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}
+footer .wrap{padding-left:max(44px, env(safe-area-inset-left, 0px));padding-right:max(44px, env(safe-area-inset-right, 0px))}
+@media (max-width:600px){.nav .wrap,footer .wrap{padding-left:var(--gut);padding-right:var(--gutR)}}
+.nav .logo svg{height:18.5px}
+.nav .btn{height:46px;padding:0 22px;font-size:16px;gap:9px}
+.nav .btn .dot{width:8px;height:8px}
+.nav .menu{width:46px;height:46px}   /* same height as the pills (Will 2026-11-18) */
+.menu:focus:not(:focus-visible){outline:none}
+.logo{display:inline-flex;color:var(--ink);line-height:0}
+.logo svg{height:16px;width:auto}
+.nav ul{display:flex;gap:24px;list-style:none;margin:0 0 0 auto;padding:0;font:500 14px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;color:var(--text)}
+.nav ul a{text-decoration:none}
+.nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--page);font:500 14px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* button hover (Will's reference, 2026-11-17): a fill rises from below with a curved top edge, the label rolls up, the pill swells a touch */
+.btn{--fill:var(--page);--on:var(--ink);position:relative;overflow:hidden;isolation:isolate;transform:translateZ(0);transition:transform .5s cubic-bezier(.2,.8,.2,1),color .3s ease .08s}
+.btn.ghost,.btn.fill{--fill:var(--ink);--on:var(--page)}
+.btn::before{content:"";position:absolute;left:-15%;right:-15%;top:0;height:260%;background:var(--fill);border-radius:50% 50% 0 0/22% 22% 0 0;transform:translateY(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:-1;pointer-events:none}
+.btn:hover,.btn:focus-visible{color:var(--on);transform:scale(1.045)}
+.btn:hover::before,.btn:focus-visible::before{transform:translateY(-38%)}
+.btn .bl{display:inline-grid;overflow:hidden;line-height:1.15;padding-block:.08em}
+.btn .bl>span{grid-area:1/1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.btn .bl>span+span{transform:translateY(115%)}
+.btn:hover .bl>span:first-child,.btn:focus-visible .bl>span:first-child{transform:translateY(-115%)}
+.btn:hover .bl>span+span,.btn:focus-visible .bl>span+span{transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.btn,.btn::before,.btn .bl>span{transition:none}}
+@media (max-width:860px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+
+/* ---------- hero */
+.hero{position:relative;height:250vh;margin-top:-84px}
+.hero .pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.hero .stage{position:absolute;inset:0}
+.hero canvas{display:block;width:100%;height:100%}
+.hero .hl{--H:clamp(40px,5.2vw,104px);position:absolute;left:0;right:0;top:calc(84px + clamp(28px,9vh,110px));pointer-events:none}
+.hero h1{text-align:left;font-weight:600;font-size:var(--H);line-height:.92;letter-spacing:-.05em}
+.hero h1 .ln{display:block}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .08em;margin:0 -.08em -.08em}   /* side padding so tight tracking doesn't clip glyph edges */
+.hero h1 .w>span{display:inline-block;transform:translateY(0)}
+@keyframes rise{from{transform:translateY(108%)}to{transform:translateY(0)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.replay{transition:opacity .4s;position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:28px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--rule);border-radius:999px;padding:9px 12px;cursor:pointer}
+.replay:hover{color:var(--ink);border-color:var(--ink)}
+.loading{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:opacity .4s}
+@media (max-width:700px){.replay{display:none}}
+/* hero button: comes in once the headline has landed; the ink fills it from the left on hover */
+/* proportions taken off Will's reference: the button scales with the headline (H = headline size) */
+.hero .hl .btn{margin-top:calc(var(--H) * .3);height:calc(var(--H) * .72);padding:0 calc(var(--H) * .3) 0 calc(var(--H) * .24);font-size:calc(var(--H) * .3);gap:calc(var(--H) * .12);border-radius:calc(var(--H) * .2);letter-spacing:-.01em;pointer-events:auto;opacity:0;transform:none;will-change:opacity}
+.btn.fill{position:relative;overflow:hidden;isolation:isolate;background:transparent;color:var(--ink);height:44px;padding:0 20px;font-size:15px}
+.btn.fill .dot{width:calc(var(--H,40px) * .26);height:calc(var(--H,40px) * .26)}
+.btn.fill:hover,.btn.fill:focus-visible,.btn.ghost:hover,.btn.ghost:focus-visible{color:var(--on)}
+#heroBtn{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+/* Ask Healthier: chat icon; on hover the pill opens into a short chat bar (Will's reference, 2026-11-17) */
+#heroBtn{display:flex;width:max-content;border-radius:999px;padding:0 calc(var(--H) * .36) 0 calc(var(--H) * .11);gap:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),padding .55s cubic-bezier(.2,.8,.2,1)}
+#heroBtn .ask-ico{flex:none;margin-right:calc(var(--H) * .2);width:calc(var(--H) * .5);height:calc(var(--H) * .5);border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;transition:background .35s,color .35s,transform .55s cubic-bezier(.2,.8,.2,1)}
+#heroBtn .ask-ico svg{width:56%;height:56%}
+#heroBtn .ask-lbl,#heroBtn .ask-ph,#heroBtn .ask-go{display:block;overflow:hidden;white-space:nowrap;transition:max-width .55s cubic-bezier(.2,.8,.2,1),opacity .3s,padding .55s cubic-bezier(.2,.8,.2,1),margin .55s cubic-bezier(.2,.8,.2,1)}
+#heroBtn .ask-lbl{max-width:9em}
+#heroBtn .ask-ph{max-width:0;opacity:0;color:rgb(255 255 255 / 58%);font-weight:400}
+#heroBtn .ask-go{max-width:0;opacity:0;margin-left:0;padding:.42em 0;border-radius:999px;background:var(--page);color:var(--ink);font-size:.82em;line-height:1}
+#heroBtn:hover,#heroBtn:focus-visible{padding-right:calc(var(--H) * .11)}
+#heroBtn:hover .ask-ico,#heroBtn:focus-visible .ask-ico{background:var(--blue);color:#fff;transform:rotate(-8deg)}   /* Will 2026-11-18: blue circle, white icon, in both states */
+#heroBtn:hover .ask-lbl,#heroBtn:focus-visible .ask-lbl{max-width:0;opacity:0}
+#heroBtn:hover .ask-ph,#heroBtn:focus-visible .ask-ph{max-width:11em;opacity:1;transition-delay:0s,.12s,0s,0s}
+#heroBtn:hover .ask-go,#heroBtn:focus-visible .ask-go{max-width:4em;opacity:1;padding:.42em .95em;margin-left:calc(var(--H) * .4);transition-delay:0s,.18s,0s,0s}
+#heroBtn,#heroBtn:hover,#heroBtn:focus-visible{transform:none}   /* Will 2026-11-17: the hero button never moves, it only fades in */
+.hero.bare #heroBtn{margin-left:auto;margin-right:auto}
+
+/* 02 Alice: pinned; the sentence and its image cards travel sideways as you scroll down */
+.alice{position:relative;border-top:1px solid var(--rule)}
+.alice .apin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;align-content:center}
+.alice .eyebrow{position:absolute;top:calc(84px + 28px);left:max(24px,env(safe-area-inset-left,0px))}
+.track{display:flex;align-items:center;gap:.28em;white-space:nowrap;width:max-content;will-change:transform;font:600 clamp(36px,5.2vw,100px)/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.055em;color:var(--ink)}
+.aw{display:inline-block}
+.aw>i{display:inline-block;font-style:normal;will-change:transform,opacity;transform-origin:50% 90%}
+/* cards hang off the line, above or below it, at different sizes; they travel a little faster than the type */
+.acard{margin:0 -.6em;flex:none;width:clamp(110px,var(--w,14vw),300px);aspect-ratio:3/4;position:relative;will-change:transform,clip-path;align-self:center;z-index:1}
+.acard.wide{aspect-ratio:4/3}
+.acard .img{position:absolute;inset:0;border-radius:18px;background:var(--block);background-size:cover;background-position:center;overflow:hidden}
+.acard figcaption{position:absolute;left:8px;bottom:8px;right:8px;font-size:9px!important;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:rgba(255,255,255,.85);border-radius:8px;padding:7px 9px;white-space:normal;letter-spacing:.04em}
+.acard.c1 .img{background:radial-gradient(120% 90% at 30% 20%,#f6d7cf,#d46051 70%,#9c3d31)}
+.acard.c2 .img{background:radial-gradient(120% 90% at 70% 30%,#e3ead9,#5e7356 65%,#2f3b2b)}
+.acard.c3 .img{background:linear-gradient(180deg,#fbf6d9 0%,#f2e27f 55%,#cdb94a 100%)}
+.acard.c4 .img{background-color:#fff;background-image:url("marble.png")}
+@media (prefers-reduced-motion: reduce){.alice{height:auto!important}.alice .apin{position:static;height:auto;padding-block:120px;overflow-x:auto}}
+
+/* ---------- sections */
+section.s{padding-block:clamp(72px,10vw,140px);border-top:1px solid var(--rule)}
+.head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.head .eyebrow{grid-column:1/-1}
+.head h2{grid-column:1/span 8;font-weight:400;font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.03em}   /* KMR Melange Grotesk Regular (Will, 2026-11-16) */
+.head p{grid-column:9/-1;margin:0;max-width:40ch}
+@media (max-width:860px){.head h2,.head p{grid-column:1/-1}}
+.ph{position:relative;background:var(--block);border-radius:18px;min-height:220px;display:flex;align-items:flex-end;padding:16px;overflow:hidden;max-width:100%}
+.ph .tag{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ph.x::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .5px),var(--block-2) 50%,transparent calc(50% + .5px)),linear-gradient(to top left,transparent calc(50% - .5px),var(--block-2) 50%,transparent calc(50% + .5px));pointer-events:none}
+
+/* stories */
+.story{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:center}
+.story .ph{grid-column:1/span 6;aspect-ratio:4/3.2;min-height:0}
+.story .copy{grid-column:8/-1;display:grid;gap:20px;min-width:0}
+.story.flip .ph{grid-column:7/-1;grid-row:1}
+.story.flip .copy{grid-column:1/span 5;grid-row:1}
+.story blockquote{margin:0;font:600 clamp(24px,2.4vw,34px)/1.15 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.03em;color:var(--ink)}
+.story .who{display:flex;gap:14px;align-items:stretch;font-size:14px}
+/* avatar (Will, 2026-11-18): as tall as the text, from the top of the B in the name to the baseline of the last line */
+.story .who i{align-self:stretch;height:auto;width:auto;aspect-ratio:1;margin-block:calc((1lh - 1.357em) / 2 + .286em) calc((1lh - 1.357em) / 2 + .357em);border-radius:50%;background:var(--block-2);flex:none}
+.story .who b{display:block;color:var(--ink);font-weight:600}
+.story dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px 18px;margin:0;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}
+.story dt{font:500 11px/1.9 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.story dd{margin:0;color:var(--ink)}
+@media (max-width:860px){.story .ph,.story .copy,.story.flip .ph,.story.flip .copy{grid-column:1/-1;grid-row:auto}}
+
+/* starred scene stages */
+.scene{aspect-ratio:16/7;min-height:320px;border-radius:24px;background:var(--block);display:grid;place-items:center;text-align:center;padding:24px;position:relative;overflow:hidden}
+.scene .inner{display:grid;gap:10px;justify-items:center}
+.scene .tag{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scene .chip{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);border:1px dashed var(--ink);border-radius:999px;padding:8px 12px}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.pts div{border-top:1px solid var(--ink);padding-top:16px;display:grid;gap:8px;align-content:start}   /* align-content:start: shorter cards keep the same title-to-body gap (Will 2026-11-18) */
+.pts b{color:var(--ink);font-weight:600}
+@media (max-width:760px){.pts{grid-template-columns:1fr}.scene{aspect-ratio:auto}}
+
+/* institutions */
+.inst{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.inst .ph{min-height:84px;border-radius:12px;justify-content:center;align-items:center}
+.head-stack{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:clamp(14px,1.4vw,22px)}
+.verified{display:inline-flex;align-items:center;gap:10px;margin:0;font:500 15px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;color:var(--ink)}
+.verified .vseal{width:26px;height:26px;flex:none}
+.badge{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--ink);border-radius:999px;padding:8px 14px 8px 8px;font:500 13px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;color:var(--ink)}
+.badge i{width:22px;height:22px;border-radius:50%;background:var(--green)}
+@media (max-width:760px){.inst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* photos in the old placeholder slots */
+.ph.photo{background-size:cover;background-position:center;min-height:0}
+.ph.photo.dark{background-color:#0b0b0c}
+/* 05: three join cards (from Diego/Eric's "Join Healthier" chapter): lavender botanical art with a live UI panel,
+   a progress bar that hands off from card to card, then title + line on a pale violet band */
+.trio{--jv:#1b1b1f;--jband:#f2f2f3;--jtrack:#dedee2;--jbar:#1b1b1f;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.jc{border-radius:40px;overflow:hidden;background:var(--jband);color:var(--jv);display:flex;flex-direction:column;min-width:0;padding-bottom:34px}
+.jc-art{position:relative;aspect-ratio:1/.92;overflow:hidden}
+.jc-bg{position:absolute;inset:-40px;background-color:#e6e6e9;filter:blur(28px) saturate(1.1)}
+/* gray cards; the blur behind each panel is drawn from the Yii palette (blue, green, red, yellow, pink) instead of the lavender photo; one colour per card (Will, 2026-11-16) */
+.jc[data-k="0"] .jc-bg{background-image:radial-gradient(42% 38% at 24% 28%,#5b7cf2 0,transparent 72%),radial-gradient(36% 32% at 76% 72%,#8ea4f6 0,transparent 72%)}
+.jc[data-k="1"] .jc-bg{background-image:radial-gradient(42% 38% at 28% 70%,#2f9a6b 0,transparent 72%),radial-gradient(36% 32% at 74% 28%,#7cc49f 0,transparent 72%)}
+.jc[data-k="2"] .jc-bg{background-image:radial-gradient(42% 38% at 72% 70%,#f1bf3c 0,transparent 72%),radial-gradient(36% 32% at 26% 26%,#f6d77e 0,transparent 72%)}
+.jc-bar{margin:22px 18px 0;height:3px;border-radius:2px;background:var(--jtrack);overflow:hidden}
+.jc-bar i{display:block;height:100%;width:100%;background:var(--jbar);transform-origin:0 50%;transform:scaleX(0)}
+.jc.on .jc-bar i{animation:jcbar 6s linear forwards}
+.jc.was .jc-bar i{transform:scaleX(1);background:var(--jtrack)}
+.jc h3{margin:34px 36px 0;font-weight:500;font-size:clamp(20px,1.85vw,27px);line-height:1.15;letter-spacing:-.03em;color:var(--jv)}
+.jc>p{margin:12px 36px 0;font-size:16px;line-height:1.45;color:color-mix(in srgb,var(--jv) 72%,transparent);max-width:34ch}
+.jc-panel{position:absolute;background:#fbfbfd;border-radius:22px;box-shadow:0 10px 30px rgb(55 48 94 / 10%);font-size:13.5px;line-height:1.4;color:#2b2b33}
+.hm{width:18px;height:18px;fill:#141418;flex:none}   /* the real Healthier mark, from logo.svg (Will, 2026-11-18) */
+.jc-chat{inset:6% 6% 6% 6%;padding:18px 14px 14px;display:flex;flex-direction:column;gap:14px}
+.jc-me{margin:0 0 0 auto;max-width:82%;background:#e3ebfd;color:#2f5fd6;padding:10px 13px;border-radius:14px}
+.jc-hy{margin:0;display:flex;gap:10px;align-items:center;color:#2b2b33}
+.jc-type{display:inline-block}
+.jc-paths{list-style:none;margin:-4px 0 0 30px;padding:0;display:grid;gap:6px;font-size:12.5px;color:#55555f}
+.jc-paths li{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.jc-paths li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#544fe9;margin-right:8px;vertical-align:2px}
+.jc.on .jc-paths li{opacity:1;transform:none}
+.jc.on .jc-paths li:nth-child(1){transition-delay:1.6s}.jc.on .jc-paths li:nth-child(2){transition-delay:2.1s}.jc.on .jc-paths li:nth-child(3){transition-delay:2.6s}
+.jc-input{margin-top:auto;display:flex;align-items:center;gap:10px;border:1px solid #e6e6ec;border-radius:14px;padding:9px 10px 9px 12px;color:#9a9aa3;background:#fff}
+.jc-plus{width:20px;height:20px;border:1px solid #b9b9c2;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;color:#9a9aa3}
+.jc-send{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#2f6be0;color:#fff;display:grid;place-items:center}
+.jc-send svg{width:15px;height:15px}
+.jc-portals{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;justify-items:center}
+.jc-portals span{background:rgb(255 255 255 / 92%);color:#2b2b33;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:500;box-shadow:0 6px 20px rgb(55 48 94 / 12%);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.jc.on .jc-portals span,.jc.was .jc-portals span{opacity:1;transform:none}
+.jc.on .jc-portals span:nth-child(2){transition-delay:.5s}.jc.on .jc-portals span:nth-child(3){transition-delay:1s}
+.jc-work{left:6%;right:6%;top:24%;padding:16px 14px 14px;display:grid;gap:8px}
+.jc-wh{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:6px}
+.jc-item{display:flex;gap:12px;align-items:center}
+.jc-item .st{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px dashed #c9c9d1}
+.jc-item.done .st{border:0;background:#c9cbd2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.6 2.5L14 7.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.jc-item.now .st{border:2px dotted #b7b7c2;animation:jcspin 1.6s linear infinite}
+.jc-item .row{flex:1;display:flex;align-items:center;gap:9px;border:1px solid #ececf1;border-radius:11px;padding:9px 11px;background:#fff;min-width:0;font-size:13px}
+.jc-item.done .row{background:#f3f3f6;color:#8d8d97;border-color:#f3f3f6}
+.jc-item .row svg{width:15px;height:15px;flex:none;color:#6d6d77}
+.jc-item em{margin-left:auto;font-style:normal;font-size:12px;color:#9a9aa3;white-space:nowrap}
+@keyframes jcbar{to{transform:scaleX(1)}}
+@keyframes jcspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.jc .jc-bar i{animation:none!important}.jc-item.now .st{animation:none}}
+/* 05 restyle (Will, 2026-11-16: "too google"): same family as the 09 story cards. One solid Yii colour per card, big radius,
+   display-type title, mono counter, a thin rule that doubles as the progress bar. The UI panels inside and the 6s hand-off are unchanged. */
+.trio{gap:14px}
+.jc{background:var(--c);color:var(--fg);border-radius:32px;padding-bottom:clamp(26px,2.6vw,36px)}
+.jc[data-k="0"]{--c:#5b7cf2;--fg:#ffffff}
+.jc[data-k="1"]{--c:#2f9a6b;--fg:#ffffff}
+.jc[data-k="2"]{--c:#f4c84a;--fg:#2a2108}
+.jc .jc-bg{display:none}
+.jc-art{background:transparent}
+.jc-panel{box-shadow:0 18px 40px rgb(0 0 0 / 16%)}
+.jc-portals span{box-shadow:0 10px 26px rgb(0 0 0 / 16%)}
+.jc-bar{margin:4px clamp(22px,2.4vw,34px) 0;height:2px;background:color-mix(in srgb,var(--fg) 26%,transparent)}
+.jc-bar i{background:var(--fg)}
+.jc.was .jc-bar i{background:color-mix(in srgb,var(--fg) 26%,transparent)}
+.jc h3{margin:22px clamp(22px,2.4vw,34px) 0;font:500 clamp(22px,2.1vw,30px)/1.12 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.03em;color:var(--fg)}
+.jc h3::before{display:block;margin-bottom:14px;font:500 12px/1 var(--mono);letter-spacing:.06em;opacity:.7}
+.jc[data-k="0"] h3::before{content:"01 / 03"}.jc[data-k="1"] h3::before{content:"02 / 03"}.jc[data-k="2"] h3::before{content:"03 / 03"}
+.jc>p{margin:10px clamp(22px,2.4vw,34px) 0;color:color-mix(in srgb,var(--fg) 78%,transparent)}
+/* 06 Bob (Will, 2026-11-16): heavier, larger quote on the left; his portrait in a circle with records, portals and context
+   orbiting on two tilted rings, so they pass behind and in front of him (2D badges placed in 3D, depth-sorted) */
+.story.flip .copy{grid-column:1/span 6}
+.story.flip blockquote{font:700 clamp(30px,3.1vw,46px)/1.04 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.04em}
+.orbit{grid-column:7/-1;grid-row:1;position:relative;aspect-ratio:1/1;max-width:640px;width:100%;justify-self:center}
+.orb-face{position:absolute;left:23%;top:23%;width:54%;height:54%;border-radius:50%;background:var(--block) 50% 22%/cover;z-index:1;box-shadow:0 30px 60px rgb(0 0 0 / 14%)}
+.orb-ring{position:absolute;inset:0}
+.ob{position:absolute;left:50%;top:50%;will-change:transform,filter;white-space:nowrap;z-index:2}
+.ob.c{width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--c);color:var(--t,#fff);display:grid;place-items:center;box-shadow:0 10px 24px rgb(0 0 0 / 14%)}
+.ob.c b{font:600 11px/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.01em}
+.ob.p{transform-origin:0 0;display:flex;gap:8px;align-items:center;background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:8px 13px 8px 9px;font-size:13px;box-shadow:0 8px 22px rgb(0 0 0 / 9%)}
+.ob.p i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+@media (max-width:860px){.story.flip .copy,.orbit{grid-column:1/-1}.orbit{grid-row:auto;max-width:480px}}
+@media (max-width:500px){.orb-face{left:28%;top:28%;width:44%;height:44%}}   /* phones: a smaller photo so the ring clears it */
+/* 04 logo carousel (Will, 2026-11-16): an endless row that drifts left, pauses under the pointer, fades at both edges */
+.marq{display:flex;overflow:hidden;margin-top:8px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq ul{display:flex;gap:14px;margin:0;padding:0 14px 0 0;list-style:none;flex:none;animation:marq 48s linear infinite}
+.marq:hover ul{animation-play-state:paused}
+.marq li{flex:none;display:flex;align-items:center;gap:10px;height:84px;padding:0 34px;border-radius:20px;background:var(--block);color:var(--ink);font:500 21px/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;white-space:nowrap}
+.marq li i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+/* logo strip (Will's reference, 2026-11-17): outlined pills, one-tone logos; colour comes back on hover */
+.marq li{padding:0 44px;min-width:230px;height:96px;justify-content:center;background:transparent;border:1px solid rgb(17 17 17 / 28%);border-radius:24px}
+.marq li img{display:block;width:auto;max-width:230px;object-fit:contain;filter:brightness(0);opacity:.9;transition:filter .3s,opacity .3s}   /* near-black at rest, brand colour on hover (Will 2026-11-18) */
+.marq li:hover img{filter:none;opacity:1}
+@keyframes marq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.marq ul{animation:none}.marq{flex-wrap:wrap}}
+.s:has(#bobOrbit){overflow-x:clip}
+/* content column (Will, 2026-11-16): every content section sits in a thinner centred column, about the width of the 09 story stack,
+   so the page feels more open; the scenes (hero, Alice, oncology, rolling Yiis) stay full bleed */
+section.s>.wrap{max-width:calc(1040px + 48px)}
+section.s .head h2{grid-column:1/span 10}
+.trio .jc-art{aspect-ratio:1/1.12}
+.trio .jc-chat{font-size:12.5px;gap:11px}
+.trio .jc-me{font-size:12.5px}
+/* 07 text (Will 2026-11-18): subhead sits under the headline on the same left edge, not stranded on its own row at the right */
+#clinicians .head{row-gap:clamp(14px,1.4vw,20px);align-items:start}
+#clinicians .head h2{grid-column:1/-1}
+#clinicians .head p{grid-column:1/span 6;max-width:44ch;font-size:clamp(17px,1.35vw,20px);line-height:1.45}
+#clinicians .pts{margin-top:clamp(28px,3vw,44px)}
+#clinicians .pts b{font-size:17px;font-weight:500;letter-spacing:-.01em}
+#clinicians .pts span{line-height:1.5;text-wrap:pretty}
+@media (max-width:860px){#clinicians .head p{grid-column:1/-1}}
+/* 07 three Yii scenes in one canvas, each over its column (Will, 2026-11-16) */
+.visit{position:relative;height:clamp(280px,30vw,400px);margin-top:8px}
+.vtiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.vtiles i{display:none}
+.close p{font-size:clamp(22px,2vw,28px)!important;letter-spacing:-.01em}
+.visit canvas{position:absolute;top:0;left:-160px;width:calc(100% + 320px);height:100%;display:block}  /* bleeds past the column so shadows never clip */
+body{overflow-x:clip}
+.vpop{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:var(--ink);color:#fff;border-radius:999px;padding:9px 15px;font:500 14px/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;white-space:nowrap;opacity:0;scale:.6;transition:opacity .25s,scale .45s cubic-bezier(.3,1.6,.5,1)}
+.vpop.on{opacity:1;scale:1}
+/* 08 stats count up; note card */
+.ph.note{display:block;padding:22px 24px;min-height:0;background:var(--page);border:1px solid var(--ink)}   /* Will 2026-11-18: outlined like the How it works pill, not a grey block */
+.ph.note p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}   /* all black (Will 2026-11-18) */
+.stat span{font-size:15px}
+/* section headers: the hero's masked word rise, played as each h2 scrolls in (Will, 2026-11-16) */
+h2.rw .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .1em;margin:0 -.08em -.1em}
+h2.rw .w>span{display:inline-block;transform:translateY(135%);transition:transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 55ms)}
+h2.rw.in .w>span{transform:none}
+/* join cards fade up in a stagger, then their panels settle in */
+.trio .jc{opacity:0;transform:translateY(36px) scale(.98);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d) * 140ms)}
+.trio .jc .jc-panel,.trio .jc .jc-portals{opacity:0;translate:0 14px;transition:opacity .7s ease,translate .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d) * 140ms + 380ms)}
+.trio .jc .jc-bg{scale:1.12;transition:scale 1.6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d) * 140ms)}
+.trio.in .jc{opacity:1;transform:none}
+.trio.in .jc .jc-panel,.trio.in .jc .jc-portals{opacity:1;translate:0 0}
+.trio.in .jc .jc-bg{scale:1}
+@media (prefers-reduced-motion:reduce){h2.rw .w>span,.trio .jc,.trio .jc .jc-panel,.trio .jc .jc-portals,.trio .jc .jc-bg{transition:none!important;transform:none!important;opacity:1!important;translate:none!important;scale:none!important}}
+@media (max-width:900px){.trio{grid-template-columns:1fr}.jc-art{aspect-ratio:1/.8}}
+/* three cards + app */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:18px;padding:22px;display:grid;gap:14px;align-content:start;min-width:0}
+.card .ph{min-height:150px;border-radius:12px}
+.card h3{font-weight:600;font-size:22px;line-height:1.1;letter-spacing:-.025em}
+.card p{margin:0;font-size:15px}
+.card.app{background:var(--ink);color:#d8d8d8;border-color:var(--ink)}
+.card.app h3{color:#fff}
+.card.app .ph{background:#232325;min-height:260px}
+.card.app .ph .tag{color:#8a8a8f}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+
+/* research */
+.research{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:stretch}
+.research .big{grid-column:1/span 7;min-height:380px}
+.research .side{grid-column:8/-1;display:grid;gap:16px}
+.research .side .ph{min-height:0}
+.stat{border-top:1px solid var(--ink);padding-top:14px;display:grid;gap:4px}
+.stat b{font:700 44px/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.04em;color:var(--ink)}
+@media (max-width:860px){.research .big,.research .side{grid-column:1/-1}}
+
+/* carousel of stories */
+/* 09: expanding story stack (Will's "flip card" reference, 2026-11-16): narrow pills with a name and avatar; the open one widens into a quote card.
+   Hover or tap opens one; it also advances on its own while in view. Colours are the Yii palette (yellow, green, blue, red, pink), same hues as the 05 card blurs. */
+.stack{container-type:inline-size;display:flex;gap:10px;justify-content:center;align-items:center;height:clamp(400px,36vw,500px);margin-top:8px}
+.st{--w:min(640px,calc(100cqw - 4 * 82px));position:relative;flex:none;width:72px;height:84%;border-radius:999px;background:var(--bg);color:var(--fg);overflow:hidden;cursor:pointer;outline-offset:4px;
+  transition:width .75s cubic-bezier(.65,0,.25,1),height .75s cubic-bezier(.65,0,.25,1),border-radius .75s cubic-bezier(.65,0,.25,1)}
+.st.on{width:var(--w);height:100%;border-radius:28px;cursor:default}
+.st .av{display:block;border-radius:50%;background-size:cover;background-color:rgb(0 0 0 / 10%)}
+.st-pill{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:0 0 8px;transition:opacity .3s .35s}
+.st-pill span{flex:1;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;letter-spacing:-.01em;margin-bottom:16px}
+.st-pill .av{width:56px;height:56px}
+.st.on .st-pill{opacity:0;transition-delay:0s}
+.st-full{position:absolute;left:0;top:0;bottom:0;width:var(--w);box-sizing:border-box;padding:clamp(22px,2.4vw,34px);display:flex;flex-direction:column;opacity:0;transition:opacity .25s}
+.st.on .st-full{opacity:1;transition:opacity .5s .45s}
+.st-top{display:flex;justify-content:space-between;align-items:flex-start}
+.st .qm{width:40px;height:30px;opacity:.9}
+.st-n{font:500 12px/1 var(--mono);letter-spacing:.06em;opacity:.65}
+.st-q{margin:28px 0 0;font:500 clamp(22px,2.2vw,32px)/1.18 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.025em;color:var(--fg);max-width:24ch;translate:0 10px;transition:translate .7s .45s cubic-bezier(.2,.8,.2,1)}
+.st.on .st-q{translate:0 0}
+.st-foot{margin-top:auto;display:flex;align-items:center;gap:14px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+.st-foot .av.sq{width:52px;height:52px;border-radius:12px}
+.st-foot span{display:grid;gap:2px}
+.st-foot b{font-weight:500;font-size:17px;color:var(--fg)}
+.st-foot em{font:500 11px/1.3 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+@media (max-width:760px){
+  .stack{flex-direction:column;height:auto;gap:8px}
+  .st{width:100%;height:60px;border-radius:30px}
+  .st.on{width:100%;height:400px;border-radius:24px}
+  .st-pill{flex-direction:row-reverse;justify-content:flex-end;padding:0 0 0 6px;gap:12px}
+  .st-pill span{writing-mode:horizontal-tb;transform:none;flex:none;margin:0}
+  .st-pill .av{width:48px;height:48px}
+  .st-full{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.st,.st-pill,.st-full,.st-q{transition:none!important}}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.rail article{scroll-snap-align:start;border:1px solid var(--rule);border-radius:18px;padding:18px;display:grid;gap:12px;min-width:0}
+.rail .ph{min-height:180px;border-radius:12px}
+.rail b{color:var(--ink)}
+.rail p{margin:0;font-size:14px}
+.update{display:flex;gap:8px;align-items:center;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.update::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral)}
+
+/* closing */
+.close{text-align:center;display:grid;gap:24px;justify-items:center}
+.close h2{font-weight:700;font-size:clamp(40px,6vw,96px);line-height:.96;letter-spacing:-.045em}
+.close .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* runners band + footer */
+/* closing CTA runs straight into the rolling Yiis and the footer as one block (Will, 2026-11-16): no stage box, no rule */
+#case{padding-bottom:0}
+.runners{height:clamp(220px,24vw,320px);position:relative;margin-top:clamp(8px,2vw,24px)}
+.runners canvas{display:block;width:100%;height:100%}
+footer{padding-block:48px 28px}
+footer .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
+footer .grid>div{grid-column:span 2;display:grid;gap:10px;align-content:start;font-size:14px}
+footer .grid>div:first-child{grid-column:1/span 6;max-width:360px}
+footer h4{margin:0 0 4px;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+footer a{text-decoration:none;color:var(--text)}
+footer a:hover{color:var(--ink)}
+footer .base{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:72px;padding-top:20px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+footer .base .logo svg{height:12px}
+@media (max-width:760px){footer .grid>div{grid-column:span 6}footer .grid>div:first-child{grid-column:1/-1}}
+
+/* ---------- pill menu (Will 2026-11-18) */
+.nav .wrap{position:relative}
+.pmenu{position:absolute;top:calc(100% - 14px);right:max(24px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:25}
+.pmenu[hidden]{display:none}
+.pmenu .btn{height:46px;padding:0 22px;font-size:16px;background:var(--page);opacity:0;translate:0 -8px;scale:.92;transform-origin:right center;transition:opacity .25s ease,translate .45s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.3,1.4,.5,1),color .3s ease .08s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.pmenu.on .btn{opacity:1;translate:0 0;scale:1}
+.pmenu.on .btn:nth-child(2){transition-delay:.05s}.pmenu.on .btn:nth-child(3){transition-delay:.1s}
+.menu[aria-expanded="true"]{border-color:var(--ink)}
+.menu span{transform-origin:center}
+.menu[aria-expanded="true"] span:first-child{transform:translateY(3.25px) rotate(45deg)}
+.menu[aria-expanded="true"] span:last-child{width:16px;transform:translateY(-3.25px) rotate(-45deg)}
+@media (max-width:600px){.pmenu{right:var(--gutR)}}
+@media (prefers-reduced-motion:reduce){.pmenu .btn{transition:none}}
+/* ---------- wheel nav */
+.menu{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--page);display:inline-grid;place-content:center;gap:5px;cursor:pointer;padding:0;transition:border-color .2s,transform .2s;position:relative;z-index:61}
+.menu span{display:block;width:16px;height:1.5px;background:var(--ink);border-radius:2px;transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s}
+.menu span:last-child{width:10px;justify-self:end}
+.menu:hover{border-color:var(--ink)}.menu:hover span:last-child{width:16px}
+.nav .menu{margin-left:-22px}   /* Will 2026-11-17: sits 10px from the case button (row gap is 32px) */
+.wheel{position:fixed;inset:0;z-index:60;visibility:hidden;--k:0}
+.wheel.show{visibility:visible}
+.wv{position:absolute;inset:0;background:color-mix(in srgb,var(--page) 82%,transparent);backdrop-filter:blur(calc(var(--k) * 14px));-webkit-backdrop-filter:blur(calc(var(--k) * 14px));opacity:var(--k)}
+.wx{position:absolute;top:12px;right:max(44px,env(safe-area-inset-right,0px));width:50px;height:50px;border-radius:50%;border:1px solid var(--ink);background:var(--page);cursor:pointer;opacity:var(--k);padding:0}
+.wx span{position:absolute;left:16px;top:24px;width:18px;height:1.5px;background:var(--ink);transform:rotate(45deg)}.wx span+span{transform:rotate(-45deg)}
+.dial{position:absolute;width:0;height:0}
+.ticks{position:absolute;left:0;top:0;opacity:calc(var(--k) * 1)}
+.ticks i{position:absolute;left:0;top:0;width:10px;height:1px;background:#b9b9bd;transform:rotate(var(--a)) translateX(calc(var(--R) * -1 - 200px));transform-origin:0 0}
+.ticks i.l{width:20px;background:#77777c;transform:rotate(var(--a)) translateX(calc(var(--R) * -1 - 210px))}
+.ticks b{position:absolute;left:0;top:0;font:500 9px/1 var(--mono);color:var(--muted);transform:rotate(var(--a)) translateX(calc(var(--R) * -1 - 176px));transform-origin:0 0;letter-spacing:.04em}
+.mark{position:absolute;left:0;top:0;width:30px;height:2px;background:#3f5cc0;transform:translateX(calc(var(--R) * -1 - 222px));opacity:var(--k);border-radius:2px}
+.items{position:absolute;left:0;top:0}
+.wi{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;text-decoration:none;color:var(--ink);will-change:transform,opacity}
+.wt{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 6%,var(--c1) 34%,var(--c2) 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.12),0 6px 14px -6px rgba(0,0,0,.35);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.wt svg{width:26px;height:26px;fill:#e9e9ea;stroke:#cfcfd2;stroke-width:.6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.wt svg .e{fill:#151515;stroke:none}
+.wt::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--ink);opacity:0;transform:scale(.8)}
+.wl{position:absolute;right:38px;top:0;transform:translateY(-50%);white-space:nowrap;font:500 clamp(17px,1.6vw,24px)/1 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.02em;color:var(--muted);transition:color .25s}
+.wi.on .wl,.wi:hover .wl{color:var(--ink)}
+.wi:hover .wt,.wi:focus-visible .wt{transform:scale(1.12)}
+.wi:focus-visible{outline:none}.wi:focus-visible .wl{text-decoration:underline;text-underline-offset:4px}
+.wi.pulse .wt::after{animation:wpulse .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes wpulse{0%{opacity:0;transform:scale(.8)}40%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.wv{backdrop-filter:none}}
+
+/* ---------- 03 oncology */
+.onc{height:430vh;position:relative}
+.opin{position:sticky;top:0;height:100svh;overflow:hidden}
+.ostage{position:absolute;inset:0}.ostage canvas{width:100%;height:100%;display:block}
+.ocopy{position:absolute;left:0;right:0;top:calc(84px + clamp(20px,6vh,80px));pointer-events:none;display:grid;gap:14px;justify-items:center;text-align:center}
+.onc h2{font-weight:600;font-size:clamp(30px,3.6vw,64px);line-height:.98;letter-spacing:-.045em;max-width:16ch}
+.ocaps{position:relative;height:3em;font:400 clamp(16px,1.3vw,20px)/1.4 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;color:var(--text)}
+.ocaps{width:100%}
+.ocaps p{position:absolute;left:0;right:0;margin:0 auto;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1);max-width:28ch}
+.ocaps p.on{opacity:1;transform:none}
+@media (max-width:700px){.onc h2{max-width:none}}
+/* the map beat: one short line worked into the centre of the map, as in Will's flat */
+.oworld{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;font:600 clamp(36px,4.6vw,84px)/.98 var(--display);font-feature-settings:"ss01" 1,"ss03" 1;letter-spacing:-.05em;color:var(--ink);opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.oworld.on{opacity:1;transform:none}
+.oworld span{display:block;padding:.15em .3em;background:radial-gradient(closest-side,rgb(255 255 255 / 85%),rgb(255 255 255 / 0))}
+/* Yii style toggle (review aid): marble glass Yiis vs Will's Cell Yiis */
+/* Presentation mode hides local review tools, including the style switch and page-tools dock. */
+html[data-preview] :is(.dock,.look,.ed-panel,.vp-ov){display:none!important}
+.look{position:absolute;left:max(16px,calc((100vw - 1440px)/2 + 32px));bottom:24px;z-index:3;display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:color-mix(in srgb,var(--page) 82%,transparent);border:1px solid var(--rule);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:500 13px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1}
+.dock{display:flex;align-items:center;justify-content:center;gap:8px;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:#111;border-top:1px solid #262626}.dock[hidden]{display:none}
+.dock-l{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8a8a8f;margin-right:8px}
+.edbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 14px;box-sizing:border-box;border-radius:999px;background:#1f1f1f;border:1px solid #333;font:500 14px/1 var(--sans);font-feature-settings:"ss01" 1,"ss03" 1;color:#f2f2f2}
+.edbtn svg{width:16px;height:16px}
+.edbtn[hidden]{display:none}.edbtn:hover{background:var(--blue);border-color:var(--blue)}.edbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.look button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;color:var(--muted);transition:background .2s,color .2s}
+.look button:hover{color:var(--ink)}
+.look button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.look button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* bare hero (Apple-style, Will 2026-11-16): type centred above the Yiis' heads, nothing behind them */
+.hero.bare .hl{--H:clamp(34px,4.1vw,80px);text-align:center;top:calc(84px + clamp(40px,12vh,140px))}
+.hero.bare h1{text-align:center;line-height:.95}
+.hero.bare .hl .btn{margin-top:calc(var(--H) * .45)}
+
+/* 02 Alice (v30, Will 2026-11-17): no type animation; one split card: palette colour + large type left, photo right */
+/* Alice spread: the hero gets one more screen of runway, and the spread rises over it once the bump has played */
+.hero.wipe{height:350vh}
+.aspread{position:relative;z-index:3;margin-top:-100vh;margin-top:-100svh;background:#fff;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));box-shadow:0 -1px 0 var(--rule)}
+.aspread .asplit-xl{min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);border-radius:32px}
+.aspread .asplit-xl .asplit-copy{padding:clamp(32px,4.4vw,80px)}
+.aspread .asplit-xl h2{font-size:clamp(40px,5vw,92px);line-height:1}
+.aspread .asplit-xl dl{font-size:clamp(15px,1.15vw,19px)}
+.asplit-xl .asplit-img span{left:24px;bottom:24px}
+html.alice-card .aspread{display:none}
+html.alice-card .hero.wipe{height:250vh}
+html.alice-card #aliceCard{display:block!important}
+@media (max-width:760px){.aspread .asplit-xl{min-height:0}}
+.asplit{display:grid;grid-template-columns:1fr 1fr;border-radius:28px;overflow:hidden;min-height:clamp(420px,42vw,600px);background:#2f9a6b;color:#fff}
+.asplit-copy{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(28px,3.4vw,52px);min-width:0}
+.asplit-eye{margin:0;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.asplit h2{color:#fff;font-size:clamp(28px,2.9vw,42px);line-height:1.04;max-width:13ch}
+.asplit dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0;padding-top:16px;border-top:1px solid rgb(255 255 255 / 35%);font-size:15px}
+.asplit dl{align-items:baseline}
+.asplit dt{font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.asplit dd{line-height:1.4}
+.asplit dd{margin:0}
+.asplit-img{margin:0;position:relative;background:#cfe3d8 url(img/alice.jpg) 50% 30%/cover;min-height:280px}
+.asplit-img span{position:absolute;left:16px;bottom:16px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:rgb(255 255 255 / 88%);border-radius:999px;padding:8px 12px}
+@media (max-width:760px){.asplit{grid-template-columns:1fr}.asplit-img{aspect-ratio:4/3;min-height:0}}
+/* every headline in the one, thinner weight (Will, 2026-11-17) */
+h1,h2,h3,.hero h1,.close h2,.onc h2,.card h3,.jc h3,.track,.oworld,.story blockquote,.story.flip blockquote,.st-q,.stat b{font-weight:400!important;letter-spacing:-.012em!important}
+.hero h1{letter-spacing:-.018em!important;line-height:1!important}
+.onc h2,.close h2,.oworld{line-height:1.04!important}
+/* no forced stacking: lines only break where the column runs out (Will, 2026-11-17) */
+.onc h2{max-width:26ch!important}
+.ocaps p{max-width:56ch!important}
+.onc h2+*{margin-top:14px}
+.oworld span{max-width:22ch;display:inline-block!important;text-wrap:balance}
+.st-q{max-width:34ch!important}
+.asplit h2{max-width:none!important}
+
+/* Marble / Cell toggle: Will's two icons, pinned bottom right for the whole page (2026-11-17) */
+.look{position:fixed!important;left:auto!important;top:auto!important;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;gap:6px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--page) 85%,transparent);border:1px solid var(--rule);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.look button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#c4c4c8;padding:0;transition:color .2s,transform .2s}
+.look button svg{width:30px;height:30px;display:block}
+.look button:hover{color:#7a7a80}
+.look button[aria-pressed="true"]{background:none;color:var(--ink)}
+.look button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.replay{right:auto!important;left:max(24px,env(safe-area-inset-left,0px))}
+.oworld{font-size:clamp(26px,2.85vw,48px)!important;line-height:1.08!important}
+.oworld span{max-width:17ch!important}
+
+/* KMR Melange Grotesk as Will sets it (2026-11-17): Regular, tracking -5%, alternate a and t.
+   Until the KMR files are embedded the fallback is Inter Tight, where cv11 is the single-storey a. */
+h1,h2,h3,.hero h1,.close h2,.onc h2,.card h3,.jc h3,.track,.oworld,.story blockquote,.story.flip blockquote,.st-q,.stat b,.asplit h2{font-weight:400!important;letter-spacing:-.05em!important;font-feature-settings:"ss01" 1,"ss03" 1,"cv11" 1}
+
+/* one Marble/Cell button (Will, 2026-11-17): shows the current style; a click spins it over to the other, then the Yiis swap */
+.look{all:unset;position:fixed!important;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;cursor:pointer;color:var(--ink);display:grid;place-items:center;border-radius:50%;perspective:300px}
+.look svg{grid-area:1/1;width:44px;height:44px;display:block;transition:transform .5s cubic-bezier(.5,-0.4,.3,1.4),opacity .25s;backface-visibility:hidden}
+.look .i-cell{transform:rotateY(180deg) scale(.6);opacity:0}
+.look[data-cur="cell"] .i-glass{transform:rotateY(-180deg) scale(.6);opacity:0}
+.look[data-cur="cell"] .i-cell{transform:none;opacity:1}
+.look:hover svg{scale:1.06}
+.look:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.look svg{transition:opacity .2s}}
+
+/* the style button bows out just before it reaches the footer's last rule (Will, 2026-11-17) */
+.look{transition:opacity .3s,translate .3s}
+.look.away{opacity:0;translate:0 8px;pointer-events:none}
+
+/* closing CTA: subhead sits close under the headline, buttons a step further down (Will, 2026-11-17) */
+.close{gap:0!important}
+.close h2+p{margin-top:clamp(10px,1.1vw,18px)!important}
+.close .row{margin-top:clamp(28px,3vw,44px)}
+#case .wrap.close{margin-bottom:68px}   /* Will's edit, 2026-11-18 */
+/* Will 2026-11-18: the closing buttons share the nav pill's size and padding; the frontier pill is blue with no icon; the nav pill's icon is white */
+.close .row .btn{height:46px;padding:0 22px;font-size:16px;gap:9px}
+.btn.blue{--fill:var(--ink);--on:#fff;background:var(--blue);border-color:var(--blue);color:#fff}
+.nav .btn .pico{color:currentColor}
+
+/* card subheads stay on one line: the size follows the card width (Will, 2026-11-17) */
+.trio .jc{container-type:inline-size}
+.trio .jc h3{white-space:nowrap;font-size:min(30px,calc((100cqi - 72px) / 14.6))!important;line-height:1.1}
+.trio .jc{transition-delay:0s!important}.trio .jc .jc-panel,.trio .jc .jc-portals{transition-delay:.38s!important}.trio .jc .jc-bg{transition-delay:0s!important}
+</style>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Healthier home"><svg aria-hidden="true" focusable="false" viewBox="0 0 107 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.5596 15.9998H15.9995V0.000244141H12.5596V15.9998Z" fill="currentColor"/>
+<path d="M7.99976 8C6.0116 8 4.55987 9.61172 4.55986 11.5999V15.9998H7.99976V8Z" fill="currentColor"/>
+<path d="M0 15.9998H3.43989V0.000244141H0V15.9998Z" fill="currentColor"/>
+<path d="M7.99976 8C9.98791 8 11.4396 6.38829 11.4397 4.40013V0.000244141H7.99976V8Z" fill="currentColor"/>
+<path d="M46.9303 4.1701C47.9857 4.1701 48.9239 4.40415 49.7447 4.87237C50.5656 5.34059 51.2031 6.02104 51.6575 6.91359C52.1119 7.80614 52.3391 8.85962 52.3391 10.0741C52.3391 10.3813 52.3245 10.6374 52.2952 10.8422H43.9204C43.9797 11.31 44.0963 11.7271 44.27 12.0933C44.5339 12.6347 44.9003 13.0517 45.3694 13.3443C45.8531 13.6223 46.4028 13.7613 47.0184 13.7613C47.4288 13.7613 47.8099 13.7101 48.1616 13.6077C48.5281 13.4906 48.8359 13.337 49.0851 13.1468C49.3343 12.9566 49.5102 12.7297 49.6128 12.4664H52.1853C51.9947 13.2126 51.6502 13.8491 51.1519 14.3759C50.6681 14.9026 50.0671 15.305 49.3489 15.583C48.6453 15.861 47.8685 16 47.0184 16C45.8897 16 44.8856 15.7658 44.0062 15.2976C43.1413 14.8294 42.4744 14.1491 42.0053 13.2565C41.5363 12.364 41.3018 11.3031 41.3018 10.0741C41.3018 8.85963 41.5363 7.80613 42.0053 6.91359C42.4744 6.02104 43.134 5.34059 43.9841 4.87237C44.8343 4.40416 45.8164 4.17011 46.9303 4.1701ZM46.9084 6.36489C46.3221 6.36489 45.7944 6.51121 45.3254 6.80385C44.871 7.08185 44.5119 7.49883 44.248 8.05482C44.1482 8.27748 44.0684 8.51896 44.0086 8.77916H49.6178C49.5615 8.51899 49.4868 8.27745 49.3929 8.05482C49.1584 7.49882 48.8212 7.08185 48.3815 6.80385C47.9564 6.51122 47.4654 6.3649 46.9084 6.36489Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M58.447 4.1701C59.3118 4.17011 60.0813 4.30909 60.7556 4.58709C61.4445 4.85047 61.9868 5.26753 62.3826 5.83816C62.7783 6.4088 62.9762 7.12575 62.9762 7.98902V15.7805H60.4258V14.4909C60.2301 14.7059 60.0103 14.9017 59.7662 15.0781C59.3411 15.3854 58.872 15.6196 58.359 15.7805C57.8606 15.9268 57.333 16 56.776 16C56.0724 16 55.4347 15.8684 54.8631 15.605C54.2914 15.3416 53.8371 14.9538 53.5 14.4417C53.1628 13.9149 52.9942 13.2785 52.9942 12.5323C52.9942 11.7275 53.1921 11.0763 53.5879 10.5788C53.9983 10.0667 54.5553 9.679 55.2589 9.41563C55.9771 9.15226 56.8419 8.96202 57.8533 8.84496C58.5422 8.75717 59.0552 8.67667 59.3924 8.60351C59.7441 8.51573 60.0007 8.39874 60.1619 8.25243C60.3378 8.10611 60.4258 7.90854 60.4258 7.6598C60.4258 7.41106 60.3452 7.19157 60.1839 7.00136C60.0227 6.81114 59.7881 6.66483 59.4803 6.5624C59.1725 6.44535 58.8134 6.38686 58.403 6.38686C57.9779 6.38686 57.5967 6.44535 57.2596 6.5624C56.9225 6.67946 56.6367 6.85503 56.4022 7.08913C56.1823 7.30861 56.0357 7.57201 55.9624 7.87928H53.324C53.3973 7.07453 53.6685 6.39417 54.1376 5.83816C54.6066 5.28216 55.2149 4.8651 55.9624 4.58709C56.71 4.30908 57.5382 4.1701 58.447 4.1701ZM60.4258 10.3454C60.3758 10.3653 60.3245 10.3847 60.2718 10.4033C60.0373 10.4764 59.7735 10.5496 59.4803 10.6228C59.2018 10.6959 58.916 10.7544 58.6228 10.7983L58.0292 10.8642C57.5015 10.9374 57.0617 11.0324 56.7099 11.1495C56.3728 11.2665 56.1091 11.4349 55.9185 11.6544C55.728 11.8592 55.6326 12.1298 55.6326 12.4664C55.6326 12.7444 55.7059 12.9859 55.8525 13.1907C56.0137 13.3955 56.2336 13.5491 56.5121 13.6515C56.7906 13.754 57.1131 13.8052 57.4795 13.8052C57.9192 13.8052 58.3663 13.7028 58.8207 13.498C59.2751 13.2785 59.6562 12.9638 59.9641 12.5541C60.2719 12.1298 60.4258 11.625 60.4258 11.0398V10.3454Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M94.222 4.1701C95.2773 4.17011 96.2154 4.40416 97.0362 4.87237C97.8571 5.34059 98.4947 6.02104 98.9491 6.91359C99.4035 7.80613 99.6306 8.85963 99.6306 10.0741C99.6306 10.3813 99.616 10.6374 99.5867 10.8422H91.2119C91.2712 11.31 91.3878 11.7271 91.5615 12.0933C91.8254 12.6347 92.1918 13.0517 92.6609 13.3443C93.1446 13.6223 93.6943 13.7613 94.3099 13.7613C94.7203 13.7613 95.1014 13.7101 95.4531 13.6077C95.8196 13.4906 96.1274 13.337 96.3766 13.1468C96.6258 12.9566 96.8017 12.7297 96.9043 12.4664H99.4768C99.2862 13.2126 98.9417 13.8491 98.4434 14.3759C97.9597 14.9026 97.3587 15.305 96.6405 15.583C95.9369 15.861 95.16 16 94.3099 16C93.1812 16 92.1771 15.7658 91.2977 15.2976C90.4329 14.8294 89.7659 14.149 89.2968 13.2565C88.8278 12.364 88.5933 11.3031 88.5933 10.0741C88.5933 8.85963 88.8278 7.80613 89.2968 6.91359C89.7659 6.02105 90.4255 5.34059 91.2757 4.87237C92.1258 4.40415 93.108 4.1701 94.222 4.1701ZM94.2 6.36489C93.6136 6.36489 93.0859 6.51121 92.6169 6.80385C92.1625 7.08185 91.8034 7.49883 91.5395 8.05482C91.4397 8.27748 91.36 8.51896 91.3001 8.77916H96.9093C96.853 8.51899 96.7783 8.27745 96.6844 8.05482C96.4499 7.49882 96.1127 7.08185 95.673 6.80385C95.2479 6.51122 94.7569 6.3649 94.2 6.36489Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M30.6819 6.6282H37.9595V0.416989H40.6419V15.7805H37.9595V9.13035H30.6819V15.7805H27.9995V0.416989H30.6819V6.6282Z" fill="currentColor"/>
+<path d="M66.8913 15.7805H64.2968V0.416989H66.8913V15.7805Z" fill="currentColor"/>
+<path d="M70.8045 4.38958H73.0251V6.82582H70.8045V12.0933C70.8045 12.5176 70.9217 12.8322 71.1563 13.037C71.3908 13.2419 71.7279 13.3443 72.1677 13.3443H73.0251V15.7805H72.1677C71.3175 15.7805 70.5992 15.6415 70.0129 15.3635C69.4266 15.0709 68.9796 14.6465 68.6718 14.0905C68.364 13.5345 68.2101 12.8688 68.2101 12.0933V1.58018H70.8045V4.38958Z" fill="currentColor"/>
+<path d="M76.4989 5.59779C76.6843 5.40648 76.8895 5.23049 77.1146 5.06999C77.525 4.77736 77.972 4.55787 78.4557 4.41155C78.9541 4.2506 79.4598 4.1701 79.9729 4.1701C80.7937 4.17011 81.5046 4.32376 82.1055 4.63103C82.7211 4.92367 83.1902 5.38454 83.5126 6.0137C83.8498 6.64288 84.0184 7.41839 84.0184 8.3402V15.7805H81.4239V8.99864C81.4239 8.17925 81.2187 7.5793 80.8083 7.19887C80.3979 6.80382 79.8263 6.60635 79.0934 6.60634C78.683 6.60634 78.2799 6.71609 77.8841 6.93556C77.4884 7.1404 77.1586 7.45496 76.8947 7.87928C76.6309 8.28897 76.4989 8.79376 76.4989 9.39366V15.7805H73.9045V0.416989H76.4989V5.59779Z" fill="currentColor"/>
+<path d="M87.9319 15.7805H85.3375V4.38958H87.9319V15.7805Z" fill="currentColor"/>
+<path d="M107 6.86965H106.56C105.915 6.86965 105.306 6.99407 104.735 7.24281C104.178 7.49155 103.731 7.8647 103.394 8.36217C103.057 8.84502 102.888 9.43756 102.888 10.1399V15.7805H100.294V4.38958H102.888V6.22675C103.09 5.91779 103.317 5.6419 103.57 5.39921C103.98 4.98951 104.434 4.6822 104.933 4.47735C105.446 4.27251 105.988 4.1701 106.56 4.1701H107V6.86965Z" fill="currentColor"/>
+<path d="M86.6567 0C86.9205 3.95347e-06 87.1624 0.0584962 87.3822 0.17554C87.6021 0.292596 87.7707 0.460928 87.888 0.680406C88.0199 0.885242 88.0859 1.12666 88.0859 1.40464C88.0859 1.668 88.0199 1.90942 87.888 2.12888C87.7707 2.33373 87.6021 2.49472 87.3822 2.61178C87.1624 2.72883 86.9205 2.78732 86.6567 2.78732C86.3782 2.78732 86.129 2.72882 85.9092 2.61178C85.6893 2.49472 85.5133 2.33373 85.3814 2.12888C85.2642 1.90942 85.2056 1.668 85.2056 1.40464C85.2056 1.12666 85.2642 0.885243 85.3814 0.680406C85.5133 0.460928 85.6893 0.292596 85.9092 0.17554C86.129 0.0585011 86.3782 0 86.6567 0Z" fill="currentColor"/>
+</svg></a>
+    <a class="btn" href="#case" style="margin-left:auto"><svg class="pico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Tell us about your case</a>
+    <button class="menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-haspopup="true" aria-controls="pmenu"><span></span><span></span></button>
+    <div class="pmenu" id="pmenu" hidden><a class="btn ghost" href="#how">How it works</a><a class="btn ghost" href="#research">Research</a><a class="btn ghost" href="#clinicians">For clinicians</a></div>
+  </div>
+</nav>
+
+<main id="top">
+  <!-- 01 hero -->
+  <section class="hero bare wipe" id="hero" aria-label="Healthier finds treatment that is specific to you">
+   <div class="pin">
+    <div class="stage" id="stage"></div>
+    <div class="loading" id="loading">Loading the Yiis…</div>
+    <div class="hl wrap"><h1 id="headline"><span class="ln">Healthier finds treatment</span><span class="ln">that is specific to you.</span></h1>
+      <a class="btn fill" id="heroBtn" href="#case" aria-label="Ask Healthier"><span class="ask-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 12a7.5 7.5 0 1 1 3.4 6.28L4 19.5l1.2-3.9A7.46 7.46 0 0 1 4.5 12z"/><path d="M8.6 12h.01M12 12h.01M15.4 12h.01" stroke-width="2.6"/></svg></span><span class="ask-lbl">Ask Healthier</span><span class="ask-ph" aria-hidden="true">Tell us about your case…</span><span class="ask-go" aria-hidden="true">Ask</span></a></div>
+   </div>
+  </section>
+
+  <!-- 02 Alice, full page spread (saved, ?alice=spread): fills the wide content area and wipes up over the pinned hero -->
+  <section class="aspread" id="alice" aria-label="Healthier helped Alice">
+    <article class="asplit asplit-xl">
+      <div class="asplit-copy">
+        <p class="asplit-eye">Alice’s story</p>
+        <h2>Healthier connected Alice to a life-altering clinical trial.</h2>
+        <dl>
+          <dt>Patient</dt><dd>Alice L.</dd>
+          <dt>Diagnosis</dt><dd>Stage IV lung cancer, EGFR exon 20</dd>
+          <dt>Matched to</dt><dd>A targeted therapy trial in Singapore</dd>
+        </dl>
+      </div>
+      <figure class="asplit-img" role="img" aria-label="Alice"></figure>
+    </article>
+  </section>
+
+  <!-- 02 Alice, default again (Will, 2026-11-17): a still split card in the content column, palette colour left, photo right (Will, 2026-11-17) -->
+  <section class="s alice2" id="aliceCard" aria-label="Healthier helped Alice" hidden>
+    <div class="wrap">
+      <article class="asplit">
+        <div class="asplit-copy">
+          <p class="asplit-eye">Alice’s story</p>
+          <h2>Healthier connected Alice to a life-altering clinical trial.</h2>
+          <dl>
+            <dt>Patient</dt><dd>Alice L.</dd>
+            <dt>Diagnosis</dt><dd>Stage IV lung cancer, EGFR exon 20</dd>
+            <dt>Matched to</dt><dd>A targeted therapy trial in Singapore</dd>
+          </dl>
+        </div>
+        <figure class="asplit-img" role="img" aria-label="Alice"></figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 ★ frontier: doctor → team from above → points → the world -->
+  <section class="onc" id="research" aria-label="Up to date with the most frontier oncology in the world">
+    <div class="opin">
+      <div class="ostage" id="oncStage"></div>
+      <div class="ocopy wrap">
+        <h2>Up to date with the most frontier oncology in the world.</h2>
+        <div class="ocaps" aria-hidden="true"><p class="on">Every case starts with an oncologist’s eye.</p><p>Reviewed together, by a team of specialists.</p><p>Connected to research centres around the world.</p></div>
+      </div>
+      <p class="oworld" aria-hidden="true"><span>A whole world of research on your case.</span></p>
+    </div>
+  </section>
+
+  <!-- 04 institutions -->
+  <section class="s">
+    <div class="wrap">
+      <div class="head head-stack">
+        <h2>Built in collaboration with top institutions.</h2>
+        <p class="verified"><svg class="vseal" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 1.00 L14.43 2.92 L17.50 2.47 L18.65 5.35 L21.53 6.50 L21.08 9.57 L23.00 12.00 L21.08 14.43 L21.53 17.50 L18.65 18.65 L17.50 21.53 L14.43 21.08 L12.00 23.00 L9.57 21.08 L6.50 21.53 L5.35 18.65 L2.47 17.50 L2.92 14.43 L1.00 12.00 L2.92 9.57 L2.47 6.50 L5.35 5.35 L6.50 2.47 L9.57 2.92Z" fill="var(--green)" stroke="var(--green)" stroke-width="2" stroke-linejoin="round"/><path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Oncologist reviewed</span></p>
+      </div>
+      <!-- partner logos (official files, fetched on Will's Mac 2026-11-17): img/logos/ -->
+      <div class="marq" aria-label="Partner institutions and record systems"><ul><li><img src="img/logos/msk-hd.svg" alt="Memorial Sloan Kettering Cancer Center" style="height:34px" loading="lazy" decoding="async"></li><li><img src="img/logos/stanford-medicine-hd.svg" alt="Stanford Medicine" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/mayo-clinic-hd.svg" alt="Mayo Clinic" style="height:54px" loading="lazy" decoding="async"></li><li><img src="img/logos/mass-general.svg" alt="Massachusetts General Hospital" style="height:56px" loading="lazy" decoding="async"></li><li><img src="img/logos/cleveland-clinic.svg" alt="Cleveland Clinic" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/epic.svg" alt="Epic" style="height:34px" loading="lazy" decoding="async"></li><li><img src="img/logos/mychart-hd.svg" alt="MyChart" style="height:32px" loading="lazy" decoding="async"></li><li><img src="img/logos/oracle-cerner.svg" alt="Oracle Cerner" style="height:44px" loading="lazy" decoding="async"></li><li><img src="img/logos/athenahealth-hd.svg" alt="athenahealth" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/meditech.svg" alt="Meditech" style="height:22px" loading="lazy" decoding="async"></li></ul><ul aria-hidden="true"><li><img src="img/logos/msk-hd.svg" alt="" style="height:34px" loading="lazy" decoding="async"></li><li><img src="img/logos/stanford-medicine-hd.svg" alt="" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/mayo-clinic-hd.svg" alt="" style="height:54px" loading="lazy" decoding="async"></li><li><img src="img/logos/mass-general.svg" alt="" style="height:56px" loading="lazy" decoding="async"></li><li><img src="img/logos/cleveland-clinic.svg" alt="" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/epic.svg" alt="" style="height:34px" loading="lazy" decoding="async"></li><li><img src="img/logos/mychart-hd.svg" alt="" style="height:32px" loading="lazy" decoding="async"></li><li><img src="img/logos/oracle-cerner.svg" alt="" style="height:44px" loading="lazy" decoding="async"></li><li><img src="img/logos/athenahealth-hd.svg" alt="" style="height:30px" loading="lazy" decoding="async"></li><li><img src="img/logos/meditech.svg" alt="" style="height:22px" loading="lazy" decoding="async"></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 05 three cards (card language from diego-segura/healthier: squircle cards, quote card, trial-scan card, photo card) -->
+  <section class="s" id="how">
+    <div class="wrap">
+      <div class="head"><h2>Getting started takes a few minutes.</h2></div>
+      <div class="trio" id="trio">
+        <article class="jc on" data-k="0">
+          <div class="jc-art"><div class="jc-bg"></div>
+            <div class="jc-panel jc-chat">
+              <p class="jc-me">I’m 58 and my colon cancer came back after FOLFOX. My oncologist mentioned a KRAS mutation. What are my options?</p>
+              <p class="jc-hy"><svg class="hm" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5596 15.9998H15.9995V0.000244141H12.5596V15.9998Z"/><path d="M7.99976 8C6.0116 8 4.55987 9.61172 4.55986 11.5999V15.9998H7.99976V8Z"/><path d="M0 15.9998H3.43989V0.000244141H0V15.9998Z"/><path d="M7.99976 8C9.98791 8 11.4396 6.38829 11.4397 4.40013V0.000244141H7.99976V8Z"/></svg><span class="jc-type" data-text="Three paths to explore with your care team:">Three paths to explore with your care team:</span></p>
+              <ul class="jc-paths"><li>A KRAS G12C trial near you</li><li>Second-line FOLFIRI with bevacizumab</li><li>A molecular tumour board review</li></ul>
+              <div class="jc-input"><span class="jc-plus">+</span><span>Ask a follow-up…</span><span class="jc-send" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 12.5V3.5M4 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+          </div>
+          <div class="jc-bar"><i></i></div>
+          <h3>Tell us about your case</h3><p>Share your diagnosis and what you’ve tried so far, in your own words.</p>
+        </article>
+        <article class="jc" data-k="1">
+          <div class="jc-art"><div class="jc-bg" style="background-position:30% 40%"></div>
+            <div class="jc-portals" aria-hidden="true"><span>MyChart</span><span>Cerner</span><span>Athena</span></div>
+          </div>
+          <div class="jc-bar"><i></i></div>
+          <h3>Use your existing patient portals</h3><p>Sign in and connect existing patient portals like MyChart, Cerner, and Athena in Healthier.</p>
+        </article>
+        <article class="jc" data-k="2" id="privacy">
+          <div class="jc-art"><div class="jc-bg" style="background-position:70% 30%"></div>
+            <div class="jc-panel jc-work">
+              <div class="jc-wh"><svg class="hm" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5596 15.9998H15.9995V0.000244141H12.5596V15.9998Z"/><path d="M7.99976 8C6.0116 8 4.55987 9.61172 4.55986 11.5999V15.9998H7.99976V8Z"/><path d="M0 15.9998H3.43989V0.000244141H0V15.9998Z"/><path d="M7.99976 8C9.98791 8 11.4396 6.38829 11.4397 4.40013V0.000244141H7.99976V8Z"/></svg><span>Healthier working…</span></div>
+              <div class="jc-item done"><i class="st"></i><span class="row"><svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M5.2 8.8l-1 1a2 2 0 0 0 2.8 2.8l1-1M10.8 7.2l1-1a2 2 0 0 0-2.8-2.8l-1 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Treatment history<em>Added</em></span></div>
+              <div class="jc-item now"><i class="st"></i><span class="row"><svg viewBox="0 0 16 16"><path d="M4.5 2.5h5l2.5 2.5v8.5h-7.5z M9.5 2.5V5H12 M6.5 8h3.5M6.5 10.5h3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Pathology report<em>Reading…</em></span></div>
+              <div class="jc-item next"><i class="st"></i><span class="row"><svg viewBox="0 0 16 16"><path d="M3 5.5V3h2.5M10.5 3H13v2.5M13 10.5V13h-2.5M5.5 13H3v-2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>CT scan · chest &amp; abdomen<em>Up next</em></span></div>
+            </div>
+          </div>
+          <div class="jc-bar"><i></i></div>
+          <h3>Healthier gathers your records</h3><p>Your records come together in one place, ready to put to work on your case.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Bob -->
+  <section class="s">
+    <div class="wrap">
+      <div class="head"></div>
+      <div class="story flip">
+        <div class="orbit" id="bobOrbit">
+          <div class="orb-face" style="background-image:url(img/p-bob.jpg)" role="img" aria-label="Bob, portrait"></div>
+          <div class="orb-ring" aria-hidden="true">
+            <span class="ob c" style="--c:#5b7cf2"><b>MyChart</b></span>
+            <span class="ob p"><i style="--c:#2f9a6b"></i>CT · chest &amp; abdomen</span>
+            <span class="ob c" style="--c:#2f9a6b"><b>Epic</b></span>
+            <span class="ob p"><i style="--c:#f19cb9"></i>KRAS G12C</span>
+            <span class="ob c" style="--c:#e2544b"><b>Cerner</b></span>
+            <span class="ob p"><i style="--c:#5b7cf2"></i>Pathology report</span>
+            <span class="ob c" style="--c:#f4c84a;--t:#2a2108"><b>Athena</b></span>
+            <span class="ob p"><i style="--c:#e2544b"></i>3 questions for Dr. Lee</span>
+          </div>
+        </div>
+        <div class="copy">
+          <blockquote>“I walked into my appointment with real questions instead of a stack of printouts.”</blockquote>
+          <dl><dt>Diagnosis</dt><dd>Stage III colon cancer, KRAS G12C</dd><dt>Found</dt><dd>A targeted therapy trial his oncologist enrolled him in</dd></dl>
+          <div class="who"><i style="background:url(img/p-bob.jpg) 45.5% 32.4%/281% auto"></i><span><b>Bob</b>Retired carpenter. He brought his Healthier summary to his oncologist, and they left with a plan the same day.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 ★ next visit -->
+  <section class="s" id="clinicians">
+    <div class="wrap">
+      <div class="head">
+        <h2>Bring Healthier to your next visit.</h2>
+        <p>A clear summary of your options that your care team can <em class="hi">check, question and act on</em>.</p>
+      </div>
+      <div class="visit" id="visit" aria-hidden="true"><div class="vtiles"><i></i><i></i><i></i></div></div>
+      <div class="pts">
+        <div><b>Clinicians love it</b><span>Oncologists get a one-page summary they can check in minutes, with every source linked.</span></div>
+        <div><b>Connects to all your health records</b><span>MyChart, Epic, Cerner, Athena and more. Healthier gathers the records, so you don’t have to.</span></div>
+        <div><b>Share in one tap</b><span>Send your summary from your phone before the visit, or show it across the desk.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 research contribution -->
+  <section class="s">
+    <div class="wrap">
+      <div class="head"><h2>Your experience advances cancer research for others like you.</h2></div>
+      <div class="research">
+        <div class="ph photo big" style="background-image:url(img/friends.jpg);background-color:#d9dcd6;background-size:cover;background-position:50% 36%;background-repeat:no-repeat" role="img" aria-label="Four friends in beanies and hoodies laughing as they walk arm in arm down a snowy forest trail"></div>
+        <div class="side">
+          <div class="stat"><b data-to="12400" data-suf="+">0</b><span>patients sharing their experience with research</span></div>
+          <div class="stat"><b data-to="340">0</b><span>studies and trials informed so far</span></div>
+          <div class="ph note"><p>With your permission, Healthier shares de-identified details of your case with research partners, so the next person’s options are better than yours were.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 Carol ... Mallory -->
+  <section class="s">
+    <div class="wrap">
+      <div class="head"><h2>Healthier keeps you updated on research relevant to your case.</h2></div>
+      <div class="stack" id="stack">
+        <article class="st on" style="--bg:#f4c84a;--fg:#2a2108" tabindex="0" role="button" aria-expanded="true" aria-label="Carol: New trial matched">
+          <div class="st-pill" aria-hidden="true"><span>Carol</span><i class="av" style="background-image:url(img/p-garden.jpg);background-position:50% 30%"></i></div>
+          <div class="st-full"><div class="st-top"><svg class="qm" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1.5 15 0l1.6 4.2C10.8 5.8 8.4 9 8.3 13.4H16V30H0Zm22 0V17C22 7 27 1.5 37 0l1.6 4.2c-5.8 1.6-8.2 4.8-8.3 9.2H38V30H22Z" fill="currentColor"/></svg><span class="st-n">01 / 05</span></div>
+            <p class="st-q">Healthier flagged a new immunotherapy trial two weeks after it opened. My oncologist had me screened that same month.</p>
+            <div class="st-foot"><i class="av sq" style="background-image:url(img/p-garden.jpg);background-position:50% 30%"></i><span><b>Carol</b><em>New trial matched</em></span></div></div>
+        </article>
+        <article class="st" style="--bg:#2f9a6b;--fg:#ffffff" tabindex="0" role="button" aria-expanded="false" aria-label="Dan: Approval update">
+          <div class="st-pill" aria-hidden="true"><span>Dan</span><i class="av" style="background-image:url(img/workshop.jpg);background-position:62% 40%"></i></div>
+          <div class="st-full"><div class="st-top"><svg class="qm" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1.5 15 0l1.6 4.2C10.8 5.8 8.4 9 8.3 13.4H16V30H0Zm22 0V17C22 7 27 1.5 37 0l1.6 4.2c-5.8 1.6-8.2 4.8-8.3 9.2H38V30H22Z" fill="currentColor"/></svg><span class="st-n">02 / 05</span></div>
+            <p class="st-q">When a new treatment was approved for my mutation, Healthier told me before my next appointment did.</p>
+            <div class="st-foot"><i class="av sq" style="background-image:url(img/workshop.jpg);background-position:62% 40%"></i><span><b>Dan</b><em>Approval update</em></span></div></div>
+        </article>
+        <article class="st" style="--bg:#5b7cf2;--fg:#ffffff" tabindex="0" role="button" aria-expanded="false" aria-label="Erin: New study">
+          <div class="st-pill" aria-hidden="true"><span>Erin</span><i class="av" style="background-image:url(img/p-sky.jpg);background-position:50% 30%"></i></div>
+          <div class="st-full"><div class="st-top"><svg class="qm" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1.5 15 0l1.6 4.2C10.8 5.8 8.4 9 8.3 13.4H16V30H0Zm22 0V17C22 7 27 1.5 37 0l1.6 4.2c-5.8 1.6-8.2 4.8-8.3 9.2H38V30H22Z" fill="currentColor"/></svg><span class="st-n">03 / 05</span></div>
+            <p class="st-q">A study on my exact subtype came out in May. Healthier explained it in plain language, and I brought it to my care team.</p>
+            <div class="st-foot"><i class="av sq" style="background-image:url(img/p-sky.jpg);background-position:50% 30%"></i><span><b>Erin</b><em>New study</em></span></div></div>
+        </article>
+        <article class="st" style="--bg:#e2544b;--fg:#ffffff" tabindex="0" role="button" aria-expanded="false" aria-label="Frank: Trial opened nearby">
+          <div class="st-pill" aria-hidden="true"><span>Frank</span><i class="av" style="background-image:url(img/parent-child.jpg);background-position:50% 30%"></i></div>
+          <div class="st-full"><div class="st-top"><svg class="qm" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1.5 15 0l1.6 4.2C10.8 5.8 8.4 9 8.3 13.4H16V30H0Zm22 0V17C22 7 27 1.5 37 0l1.6 4.2c-5.8 1.6-8.2 4.8-8.3 9.2H38V30H22Z" fill="currentColor"/></svg><span class="st-n">04 / 05</span></div>
+            <p class="st-q">A trial I had been watching opened a site forty minutes from home. Healthier let me know the day it started enrolling.</p>
+            <div class="st-foot"><i class="av sq" style="background-image:url(img/parent-child.jpg);background-position:50% 30%"></i><span><b>Frank</b><em>Trial opened nearby</em></span></div></div>
+        </article>
+        <article class="st" style="--bg:#f19cb9;--fg:#2b1019" tabindex="0" role="button" aria-expanded="false" aria-label="Mallory: New trial matched">
+          <div class="st-pill" aria-hidden="true"><span>Mallory</span><i class="av" style="background-image:url(img/p-profile.jpg);background-position:50% 35%"></i></div>
+          <div class="st-full"><div class="st-top"><svg class="qm" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1.5 15 0l1.6 4.2C10.8 5.8 8.4 9 8.3 13.4H16V30H0Zm22 0V17C22 7 27 1.5 37 0l1.6 4.2c-5.8 1.6-8.2 4.8-8.3 9.2H38V30H22Z" fill="currentColor"/></svg><span class="st-n">05 / 05</span></div>
+            <p class="st-q">I don’t read journals. Healthier does, and it only tells me what matters for my case.</p>
+            <div class="st-foot"><i class="av sq" style="background-image:url(img/p-profile.jpg);background-position:50% 35%"></i><span><b>Mallory</b><em>New trial matched</em></span></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 ★ closing CTA -->
+  <section class="s" id="case">
+    <div class="wrap close">
+      <h2>Tell us about your case.</h2>
+      <div class="row"><a class="btn blue" href="#case">Join the frontier of medicine</a><a class="btn ghost" href="#how">How it works</a></div>
+    </div>
+  </section>
+</main>
+<button type="button" class="look" data-cur="glass" aria-label="Switch to Cell Yiis" title="Marble"><svg class="i-glass" viewBox="0 0 300 300" aria-hidden="true"><path fill="currentColor" d="M150 0C232.843 0 300 67.1573 300 150C300 232.843 232.843 300 150 300C67.1573 300 0 232.843 0 150C0 67.1573 67.1573 0 150 0ZM150 71C106.37 71 71 106.37 71 150C71 193.63 106.37 229 150 229C193.63 229 229 193.63 229 150C229 106.37 193.63 71 150 71ZM112 143C118.627 143 124 148.596 124 155.5C124 162.404 118.627 168 112 168C105.373 168 100 162.404 100 155.5C100 148.596 105.373 143 112 143ZM195 143C201.627 143 207 148.596 207 155.5C207 162.404 201.627 168 195 168C188.373 168 183 162.404 183 155.5C183 148.596 188.373 143 195 143Z"/></svg><svg class="i-cell" viewBox="0 0 300 300" aria-hidden="true"><path fill="currentColor" d="M150 0C232.843 0 300 67.1573 300 150C300 232.843 232.843 300 150 300C67.1573 300 0 232.843 0 150C0 67.1573 67.1573 0 150 0ZM150 7C71.0233 7 7 71.0233 7 150C7 228.977 71.0233 293 150 293C228.977 293 293 228.977 293 150C293 71.0233 228.977 7 150 7Z"/><path fill="currentColor" d="M150 71C193.63 71 229 106.37 229 150C229 193.63 193.63 229 150 229C106.37 229 71 193.63 71 150C71 106.37 106.37 71 150 71ZM112 143C105.373 143 100 148.596 100 155.5C100 162.404 105.373 168 112 168C118.627 168 124 162.404 124 155.5C124 148.596 118.627 143 112 143ZM195 143C188.373 143 183 148.596 183 155.5C183 162.404 188.373 168 195 168C201.627 168 207 162.404 207 155.5C207 148.596 201.627 143 195 143Z"/></svg></button>
+
+
+<div class="runners" id="runners" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div><span class="eyebrow">Healthier</span><span>Treatment that is specific to you, kept up to date with the research.</span></div>
+      <div><h4>Product</h4><a href="#how">How it works</a><a href="#research">Research</a><a href="#clinicians">For clinicians</a></div>
+      <div><h4>Company</h4><a href="#top">About</a><a href="#top">Careers</a><a href="#top">Press</a></div>
+      <div><h4>Trust</h4><a href="#privacy">Privacy</a><a href="#top">Terms</a><a href="#top">Contact</a></div>
+    </div>
+    <div class="base">
+      <a class="logo" href="#top" aria-label="Healthier home"><svg aria-hidden="true" focusable="false" viewBox="0 0 107 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.5596 15.9998H15.9995V0.000244141H12.5596V15.9998Z" fill="currentColor"/>
+<path d="M7.99976 8C6.0116 8 4.55987 9.61172 4.55986 11.5999V15.9998H7.99976V8Z" fill="currentColor"/>
+<path d="M0 15.9998H3.43989V0.000244141H0V15.9998Z" fill="currentColor"/>
+<path d="M7.99976 8C9.98791 8 11.4396 6.38829 11.4397 4.40013V0.000244141H7.99976V8Z" fill="currentColor"/>
+<path d="M46.9303 4.1701C47.9857 4.1701 48.9239 4.40415 49.7447 4.87237C50.5656 5.34059 51.2031 6.02104 51.6575 6.91359C52.1119 7.80614 52.3391 8.85962 52.3391 10.0741C52.3391 10.3813 52.3245 10.6374 52.2952 10.8422H43.9204C43.9797 11.31 44.0963 11.7271 44.27 12.0933C44.5339 12.6347 44.9003 13.0517 45.3694 13.3443C45.8531 13.6223 46.4028 13.7613 47.0184 13.7613C47.4288 13.7613 47.8099 13.7101 48.1616 13.6077C48.5281 13.4906 48.8359 13.337 49.0851 13.1468C49.3343 12.9566 49.5102 12.7297 49.6128 12.4664H52.1853C51.9947 13.2126 51.6502 13.8491 51.1519 14.3759C50.6681 14.9026 50.0671 15.305 49.3489 15.583C48.6453 15.861 47.8685 16 47.0184 16C45.8897 16 44.8856 15.7658 44.0062 15.2976C43.1413 14.8294 42.4744 14.1491 42.0053 13.2565C41.5363 12.364 41.3018 11.3031 41.3018 10.0741C41.3018 8.85963 41.5363 7.80613 42.0053 6.91359C42.4744 6.02104 43.134 5.34059 43.9841 4.87237C44.8343 4.40416 45.8164 4.17011 46.9303 4.1701ZM46.9084 6.36489C46.3221 6.36489 45.7944 6.51121 45.3254 6.80385C44.871 7.08185 44.5119 7.49883 44.248 8.05482C44.1482 8.27748 44.0684 8.51896 44.0086 8.77916H49.6178C49.5615 8.51899 49.4868 8.27745 49.3929 8.05482C49.1584 7.49882 48.8212 7.08185 48.3815 6.80385C47.9564 6.51122 47.4654 6.3649 46.9084 6.36489Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M58.447 4.1701C59.3118 4.17011 60.0813 4.30909 60.7556 4.58709C61.4445 4.85047 61.9868 5.26753 62.3826 5.83816C62.7783 6.4088 62.9762 7.12575 62.9762 7.98902V15.7805H60.4258V14.4909C60.2301 14.7059 60.0103 14.9017 59.7662 15.0781C59.3411 15.3854 58.872 15.6196 58.359 15.7805C57.8606 15.9268 57.333 16 56.776 16C56.0724 16 55.4347 15.8684 54.8631 15.605C54.2914 15.3416 53.8371 14.9538 53.5 14.4417C53.1628 13.9149 52.9942 13.2785 52.9942 12.5323C52.9942 11.7275 53.1921 11.0763 53.5879 10.5788C53.9983 10.0667 54.5553 9.679 55.2589 9.41563C55.9771 9.15226 56.8419 8.96202 57.8533 8.84496C58.5422 8.75717 59.0552 8.67667 59.3924 8.60351C59.7441 8.51573 60.0007 8.39874 60.1619 8.25243C60.3378 8.10611 60.4258 7.90854 60.4258 7.6598C60.4258 7.41106 60.3452 7.19157 60.1839 7.00136C60.0227 6.81114 59.7881 6.66483 59.4803 6.5624C59.1725 6.44535 58.8134 6.38686 58.403 6.38686C57.9779 6.38686 57.5967 6.44535 57.2596 6.5624C56.9225 6.67946 56.6367 6.85503 56.4022 7.08913C56.1823 7.30861 56.0357 7.57201 55.9624 7.87928H53.324C53.3973 7.07453 53.6685 6.39417 54.1376 5.83816C54.6066 5.28216 55.2149 4.8651 55.9624 4.58709C56.71 4.30908 57.5382 4.1701 58.447 4.1701ZM60.4258 10.3454C60.3758 10.3653 60.3245 10.3847 60.2718 10.4033C60.0373 10.4764 59.7735 10.5496 59.4803 10.6228C59.2018 10.6959 58.916 10.7544 58.6228 10.7983L58.0292 10.8642C57.5015 10.9374 57.0617 11.0324 56.7099 11.1495C56.3728 11.2665 56.1091 11.4349 55.9185 11.6544C55.728 11.8592 55.6326 12.1298 55.6326 12.4664C55.6326 12.7444 55.7059 12.9859 55.8525 13.1907C56.0137 13.3955 56.2336 13.5491 56.5121 13.6515C56.7906 13.754 57.1131 13.8052 57.4795 13.8052C57.9192 13.8052 58.3663 13.7028 58.8207 13.498C59.2751 13.2785 59.6562 12.9638 59.9641 12.5541C60.2719 12.1298 60.4258 11.625 60.4258 11.0398V10.3454Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M94.222 4.1701C95.2773 4.17011 96.2154 4.40416 97.0362 4.87237C97.8571 5.34059 98.4947 6.02104 98.9491 6.91359C99.4035 7.80613 99.6306 8.85963 99.6306 10.0741C99.6306 10.3813 99.616 10.6374 99.5867 10.8422H91.2119C91.2712 11.31 91.3878 11.7271 91.5615 12.0933C91.8254 12.6347 92.1918 13.0517 92.6609 13.3443C93.1446 13.6223 93.6943 13.7613 94.3099 13.7613C94.7203 13.7613 95.1014 13.7101 95.4531 13.6077C95.8196 13.4906 96.1274 13.337 96.3766 13.1468C96.6258 12.9566 96.8017 12.7297 96.9043 12.4664H99.4768C99.2862 13.2126 98.9417 13.8491 98.4434 14.3759C97.9597 14.9026 97.3587 15.305 96.6405 15.583C95.9369 15.861 95.16 16 94.3099 16C93.1812 16 92.1771 15.7658 91.2977 15.2976C90.4329 14.8294 89.7659 14.149 89.2968 13.2565C88.8278 12.364 88.5933 11.3031 88.5933 10.0741C88.5933 8.85963 88.8278 7.80613 89.2968 6.91359C89.7659 6.02105 90.4255 5.34059 91.2757 4.87237C92.1258 4.40415 93.108 4.1701 94.222 4.1701ZM94.2 6.36489C93.6136 6.36489 93.0859 6.51121 92.6169 6.80385C92.1625 7.08185 91.8034 7.49883 91.5395 8.05482C91.4397 8.27748 91.36 8.51896 91.3001 8.77916H96.9093C96.853 8.51899 96.7783 8.27745 96.6844 8.05482C96.4499 7.49882 96.1127 7.08185 95.673 6.80385C95.2479 6.51122 94.7569 6.3649 94.2 6.36489Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
+<path d="M30.6819 6.6282H37.9595V0.416989H40.6419V15.7805H37.9595V9.13035H30.6819V15.7805H27.9995V0.416989H30.6819V6.6282Z" fill="currentColor"/>
+<path d="M66.8913 15.7805H64.2968V0.416989H66.8913V15.7805Z" fill="currentColor"/>
+<path d="M70.8045 4.38958H73.0251V6.82582H70.8045V12.0933C70.8045 12.5176 70.9217 12.8322 71.1563 13.037C71.3908 13.2419 71.7279 13.3443 72.1677 13.3443H73.0251V15.7805H72.1677C71.3175 15.7805 70.5992 15.6415 70.0129 15.3635C69.4266 15.0709 68.9796 14.6465 68.6718 14.0905C68.364 13.5345 68.2101 12.8688 68.2101 12.0933V1.58018H70.8045V4.38958Z" fill="currentColor"/>
+<path d="M76.4989 5.59779C76.6843 5.40648 76.8895 5.23049 77.1146 5.06999C77.525 4.77736 77.972 4.55787 78.4557 4.41155C78.9541 4.2506 79.4598 4.1701 79.9729 4.1701C80.7937 4.17011 81.5046 4.32376 82.1055 4.63103C82.7211 4.92367 83.1902 5.38454 83.5126 6.0137C83.8498 6.64288 84.0184 7.41839 84.0184 8.3402V15.7805H81.4239V8.99864C81.4239 8.17925 81.2187 7.5793 80.8083 7.19887C80.3979 6.80382 79.8263 6.60635 79.0934 6.60634C78.683 6.60634 78.2799 6.71609 77.8841 6.93556C77.4884 7.1404 77.1586 7.45496 76.8947 7.87928C76.6309 8.28897 76.4989 8.79376 76.4989 9.39366V15.7805H73.9045V0.416989H76.4989V5.59779Z" fill="currentColor"/>
+<path d="M87.9319 15.7805H85.3375V4.38958H87.9319V15.7805Z" fill="currentColor"/>
+<path d="M107 6.86965H106.56C105.915 6.86965 105.306 6.99407 104.735 7.24281C104.178 7.49155 103.731 7.8647 103.394 8.36217C103.057 8.84502 102.888 9.43756 102.888 10.1399V15.7805H100.294V4.38958H102.888V6.22675C103.09 5.91779 103.317 5.6419 103.57 5.39921C103.98 4.98951 104.434 4.6822 104.933 4.47735C105.446 4.27251 105.988 4.1701 106.56 4.1701H107V6.86965Z" fill="currentColor"/>
+<path d="M86.6567 0C86.9205 3.95347e-06 87.1624 0.0584962 87.3822 0.17554C87.6021 0.292596 87.7707 0.460928 87.888 0.680406C88.0199 0.885242 88.0859 1.12666 88.0859 1.40464C88.0859 1.668 88.0199 1.90942 87.888 2.12888C87.7707 2.33373 87.6021 2.49472 87.3822 2.61178C87.1624 2.72883 86.9205 2.78732 86.6567 2.78732C86.3782 2.78732 86.129 2.72882 85.9092 2.61178C85.6893 2.49472 85.5133 2.33373 85.3814 2.12888C85.2642 1.90942 85.2056 1.668 85.2056 1.40464C85.2056 1.12666 85.2642 0.885243 85.3814 0.680406C85.5133 0.460928 85.6893 0.292596 85.9092 0.17554C86.129 0.0585011 86.3782 0 86.6567 0Z" fill="currentColor"/>
+</svg></a>
+      <span>© 2026 Healthier. Healthier does not replace advice from your doctor.</span>
+    </div>
+  </div>
+</footer>
+<div class="dock" id="dock" aria-label="Page tools"><span class="dock-l">Page tools</span><button class="edbtn" id="edBtn" type="button" aria-label="Edit this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit page</button><button class="edbtn vpbtn" id="vpBtn" type="button" aria-label="Preview the page at an exact size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Viewport</button></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// all three play together now (Will, 2026-11-17): they start as the row comes on screen and reset once it leaves
+{ const cards = [...document.querySelectorAll("#trio .jc")];
+  if (cards.length) new IntersectionObserver(([e]) => { cards.forEach((c) => { c.classList.remove("was"); c.classList.toggle("on", e.isIntersecting); }); }, { threshold: .35 }).observe(cards[0].parentNode);
+}
+
+// menu (Will 2026-11-18): the burger drops three outlined pills; the old dial is kept behind ?nav=wheel
+if (new URLSearchParams(location.search).get("nav") === "wheel") import("./wheel.js").then(({ mountWheel }) => { window.__wheel = mountWheel(document.getElementById("menuBtn")); });
+else { const mb = document.getElementById("menuBtn"), pm = document.getElementById("pmenu"); let t;
+  const set = (on) => { clearTimeout(t); mb.setAttribute("aria-expanded", on); mb.setAttribute("aria-label", on ? "Close menu" : "Open menu");
+    if (on) { pm.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => pm.classList.add("on"))); } else { pm.classList.remove("on"); t = setTimeout(() => { pm.hidden = true; }, 380); } };
+  mb.addEventListener("click", (e) => { e.stopPropagation(); set(mb.getAttribute("aria-expanded") !== "true"); });
+  pm.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  addEventListener("click", (e) => { if (!pm.hidden && !pm.contains(e.target)) set(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !pm.hidden) { set(false); mb.focus(); } }); }
+// section headers rise word by word as they scroll in; they reset once they drop back below the fold, so the move replays
+for (const h2 of document.querySelectorAll("main h2, section h2")) { if (h2.closest(".hero")) continue; let n = 0;
+  h2.innerHTML = h2.textContent.trim().split(/\s+/).map((w) => `<span class="w"><span style="--i:${n++}">${w}</span></span>`).join(" "); h2.classList.add("rw"); }
+document.querySelectorAll("#trio .jc").forEach((c, i) => c.style.setProperty("--d", i));
+const rio = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) e.target.classList.add("in"); else if (e.boundingClientRect.top > 0) e.target.classList.remove("in"); } }, { threshold: .25 });
+document.querySelectorAll("h2.rw, #trio").forEach((el) => rio.observe(el));
+// 09 story stack: hover/tap/Enter opens a card; it also steps through on its own while in view, pausing under the pointer
+{ const st = [...document.querySelectorAll("#stack .st")]; let k = 0, hold = false, seen = false, timer = 0;
+  const open = (i) => { k = (i + st.length) % st.length; st.forEach((c, j) => { c.classList.toggle("on", j === k); c.setAttribute("aria-expanded", j === k); }); };
+  const tick = () => { clearTimeout(timer); timer = setTimeout(() => { if (seen && !hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) open(k + 1); tick(); }, 5200); };
+  st.forEach((c, i) => { c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") open(i); }); c.addEventListener("click", () => { open(i); tick(); });
+    c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); tick(); } }); });
+  const host = document.getElementById("stack"); host.addEventListener("pointerenter", () => hold = true); host.addEventListener("pointerleave", () => { hold = false; tick(); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .4 }).observe(host); tick(); }
+// 06 Bob orbit (Will, 2026-11-18: no fading, no clipping): one slow ring round the photo, always in front of it and wide
+// enough that no badge ever touches the photo or its neighbours. Kept full opacity; the far (top) side is a touch smaller
+// and softly blurred for depth. Badges scale down with the ring on narrow screens so the gaps hold.
+{ const host = document.getElementById("bobOrbit"), obs = [...host.querySelectorAll(".ob")], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RY = .40, SP = .06;
+  let vis = false, t0 = performance.now();
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) requestAnimationFrame(step); }, { threshold: .05 }).observe(host);
+  function place(now) { const W = host.clientWidth, t = (now - t0) / 1000, fit = Math.min(1, W / 560) * (W < 440 ? .82 : 1), RX = W < 440 ? .40 : .45;
+    obs.forEach((el, k) => { const a = t * SP + k / obs.length * Math.PI * 2 - Math.PI / 2, d = Math.sin(a);   // d: -1 top (far) .. 1 bottom (near)
+      const px = Math.cos(a) * RX * W, py = d * RY * W, sc = fit * (.9 + .1 * (d + 1) / 2);
+      el.style.transform = `translate(${px}px, ${py}px) scale(${sc})${el.classList.contains("p") ? " translate(-50%, -50%)" : ""}`;   // pills centre on their point like the portal circles
+      el.style.filter = d < -.4 ? `blur(${((-d - .4) * 1.2).toFixed(2)}px)` : "none"; }); }
+  function step(now) { place(now); if (vis && !still) requestAnimationFrame(step); }
+  place(t0); }
+// 08 stats: count up from zero when they scroll in, back to zero once they leave below
+{ const fmt = new Intl.NumberFormat("en-US");
+  const run = (b) => { const to = +b.dataset.to, suf = b.dataset.suf || "", t0 = performance.now(), D = 1600;
+    const f = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4); b.textContent = fmt.format(Math.round(to * e)) + (k === 1 ? suf : ""); if (k < 1 && b.dataset.on === "1") requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const sio = new IntersectionObserver((es) => { for (const e of es) { const b = e.target; if (e.isIntersecting && b.dataset.on !== "1") { b.dataset.on = "1"; run(b); } else if (!e.isIntersecting && e.boundingClientRect.top > 0) { b.dataset.on = "0"; b.textContent = "0"; } } }, { threshold: .6 });
+  document.querySelectorAll(".stat b[data-to]").forEach((b) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) b.textContent = new Intl.NumberFormat("en-US").format(+b.dataset.to) + (b.dataset.suf || ""); else sio.observe(b); }); }
+// style button: fade out just before it would cross the footer's bottom rule
+{ const look = document.querySelector(".look"), base = document.querySelector("footer .base");
+  if (look && base) { const chk = () => { const lb = look.getBoundingClientRect(); look.classList.toggle("away", base.getBoundingClientRect().top < lb.bottom + 24); };
+    addEventListener("scroll", chk, { passive: true }); addEventListener("resize", chk); chk(); } }
+// split the headline into masked words for the rise
+const h = document.getElementById("headline"); let i = 0;
+for (const ln of h.querySelectorAll(".ln")) ln.innerHTML = ln.textContent.split(" ").map((w) => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(" ");
+const hero = document.getElementById("hero"), words = [...h.querySelectorAll(".w>span")], heroBtn = document.getElementById("heroBtn");
+const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+// headline rides the same clock as the Yiis: word by word while yellow rolls in, the last word lands on the bump (t 1.55);
+// the button follows once green has filled
+function headlineAt(t) {
+  words.forEach((w, i) => { const s = .12 + i * .13, k = easeOut(Math.min(1, Math.max(0, (t - s) / .5))); w.style.transform = `translateY(${(1 - k) * 108}%)`; });
+  const b = sm(2.0, 2.6, t); heroBtn.style.opacity = b; heroBtn.style.visibility = b > .01 ? "visible" : "hidden";
+}
+const run = () => headlineAt(9);
+headlineAt(0);
+
+try {
+  const { loadModels } = await import("./yii.js");
+  await loadModels("models/");
+  const { mountHero } = await import("./hero.js");
+  const H = await mountHero(document.getElementById("stage"), { onFrame: headlineAt });
+  document.getElementById("loading").style.opacity = 0;
+  window.__hero = H; hero.classList.toggle("bare", H.room === "none");
+  // Marble / Cel toggle: reloads the hero with the other Yii build, keeping your place on the page
+  { const cur = H.yii, nxt = cur === "cell" ? "glass" : "cell", btn = document.querySelector(".look"), NAME = { glass: "Marble", cell: "Cell" };
+    btn.dataset.cur = cur; btn.title = NAME[cur]; btn.setAttribute("aria-label", `Yii style: ${NAME[cur]}. Switch to ${NAME[nxt]}`);
+    btn.addEventListener("click", () => { if (btn.classList.contains("go")) return;
+        btn.classList.add("go"); btn.dataset.cur = nxt; btn.title = NAME[nxt];   // the icon spins over to the other style, then the page swaps
+        try { sessionStorage.setItem("yii", nxt); sessionStorage.setItem("yiiY", String(scrollY)); } catch (e) {}
+        const u = new URL(location.href); u.searchParams.set("yii", nxt);
+        setTimeout(() => { try { history.replaceState(null, "", u); location.reload(); } catch (e) { location.replace(u); } }, 520); });
+    try { const y = sessionStorage.getItem("yiiY"); if (y) { sessionStorage.removeItem("yiiY"); scrollTo(0, +y); } } catch (e) {} }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) run();
+  // scroll drives the bump: down rolls yellow in, back up rolls it out again
+  
+  const onScroll = () => { const r = hero.getBoundingClientRect(), span = r.height - innerHeight * (hero.classList.contains("wipe") && !document.documentElement.classList.contains("alice-card") ? 2 : 1); const u = span > 0 ? -r.top / span : 1;
+    H.setProgress(still ? 1 : u * 1.15); };
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+  // 03: the oncology shot, driven by its own scroll runway
+  const { mountOncology } = await import("./oncology.js");
+  const onc = document.getElementById("research"), caps = [...onc.querySelectorAll(".ocaps p")], oh2 = onc.querySelector("h2");
+  const O = await mountOncology(document.getElementById("oncStage"), { onFrame(u) { const k = u < .3 ? 0 : u < .6 ? 1 : 2; caps.forEach((c, i) => c.classList.toggle("on", i === k)); const fade = String(1 - Math.min(1, Math.max(0, (u - .6) / .1))); oh2.style.opacity = fade; onc.querySelector(".ocaps").style.opacity = String(1 - Math.min(1, Math.max(0, (u - .74) / .06))); onc.querySelector(".oworld").classList.toggle("on", u > .78); } });
+  window.__onc = O;
+  const onScroll3 = () => { const r = onc.getBoundingClientRect(), span = r.height - innerHeight; O.setProgress(span > 0 ? -r.top / span : 0); };
+  addEventListener("scroll", onScroll3, { passive: true }); addEventListener("resize", onScroll3); onScroll3();
+  const { mountVisit } = await import("./visit.js");
+  window.__visit = await mountVisit(document.getElementById("visit"));
+  const { mountRunners } = await import("./runners.js");
+  await mountRunners(document.getElementById("runners"));
+  window.__ready = true;
+} catch (e) {
+  console.error(e); document.getElementById("loading").textContent = "3D scene couldn’t load"; run(); window.__ready = true;
+}
+</script>
+<script>
+// wrap each button's label so it can roll on hover
+document.querySelectorAll(".btn").forEach((b) => { [...b.childNodes].forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) {
+  const w = document.createElement("span"); w.className = "bl"; const a = document.createElement("span"), c = document.createElement("span");
+  a.textContent = c.textContent = n.textContent.trim(); c.setAttribute("aria-hidden", "true"); w.append(a, c); n.replaceWith(w); } }); });
+</script>
+<script type="module">
+// edit mode (Will, 2026-11-17): open the page with ?edit to retype text and nudge styles, then send the changes to Claude
+{ let on = false; const eb = document.getElementById("edBtn");
+  const start = () => { if (on || document.documentElement.hasAttribute("data-preview")) return; on = true; eb.hidden = true; import("./edit.js").then((m) => m.mountEditor()); };
+  const go = () => { try { if (location.hash === "#edit" || new URLSearchParams(location.search).has("edit")) start(); } catch (e) {} };
+  eb.addEventListener("click", start); go(); addEventListener("hashchange", go); }
+// viewport preview (Will, 2026-11-18): Framer-style size bar; the Viewport pill or #viewport on the link
+{ const dock = document.getElementById("dock"), vb = document.getElementById("vpBtn"); let open = false;
+  if (window.name === "vp-frame") dock.hidden = true;   // the page inside the preview frame stays clean
+  else { const start = () => { if (open || document.documentElement.hasAttribute("data-preview")) return; open = true; window.__pause = 1; dock.hidden = true;
+      import("./viewport.js").then((m) => m.mountViewport(() => { open = false; window.__pause = 0; dock.hidden = false; if (location.hash === "#viewport") history.replaceState(null, "", location.pathname + location.search); })); };
+    const go = () => { if (location.hash === "#viewport") start(); };
+    vb.addEventListener("click", start); go(); addEventListener("hashchange", go); } }   // the Edit pill (bottom-left) or #edit on the link (Will 2026-11-18: always reachable)   // open with #edit on the link
+</script>

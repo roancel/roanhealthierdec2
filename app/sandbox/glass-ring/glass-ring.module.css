@@ -1,0 +1,174 @@
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* --u is one Figma pixel: exactly 1px on the 1920 x 1080 frame. */
+.page {
+  --u: min(100vw / 1131, 100svh / 1080);
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: "ABC Diatype", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.content {
+  position: absolute;
+  top: calc(50% + 0.5 * var(--u));
+  left: 50%;
+  width: max(300px, 484 * var(--u));
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(40 * var(--u));
+}
+
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32 * var(--u));
+}
+
+.mark,
+.mark img {
+  display: block;
+  width: calc(36.359 * var(--u));
+  height: calc(21 * var(--u));
+}
+
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  /* The same size as the glowing-spheres hero. */
+  font-size: clamp(25px, 3.33vw, 40px);
+  line-height: 0.7;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* Figma rounds trimmed text up to whole pixels and leaves tracking off the last letter. */
+.headline span {
+  display: block;
+  height: calc(50em / 72);
+  margin-right: 0.03em;
+}
+
+.muted {
+  opacity: 0.3;
+}
+
+.note,
+.actions {
+  font-size: max(14px, 18 * var(--u));
+  line-height: 0.7;
+  letter-spacing: -0.01em;
+}
+
+.note {
+  margin: 0 0.01em 0 0;
+  height: calc(13em / 18);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+
+.actions a {
+  flex: 1;
+  padding: max(16px, 20 * var(--u)) 0;
+  border-radius: max(40px, 48 * var(--u));
+  background: rgb(0 0 0 / 4%);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.actions a > span {
+  display: block;
+  height: calc(13em / 18);
+  margin-right: -0.01em;
+}
+
+.actions a:is(:hover, :focus-visible) {
+  background-color: rgb(0 0 0 / 9%);
+}
+
+.actions a:focus-visible,
+.mark:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+@supports (text-box-trim: trim-both) {
+  .headline,
+  .note,
+  .actions {
+    line-height: 1.4;
+  }
+  .headline span,
+  .note,
+  .actions a > span {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+@media (max-width: 700px) {
+  .headline {
+    width: max-content;
+    max-width: min(21ch, 92vw);
+    white-space: normal;
+  }
+  .headline span {
+    height: auto;
+    line-height: 1.08;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
+.error {
+  position: absolute;
+  inset: auto 16px 24px;
+  margin: 0;
+  text-align: center;
+}
+
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  filter: blur(calc(var(--blur) * var(--u)));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

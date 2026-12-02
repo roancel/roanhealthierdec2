@@ -1,0 +1,460 @@
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.page {
+  --hero-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hero-ink: #fff;
+  --hero-muted: rgb(255 255 255 / 44%);
+  --hero-btn-bg: rgb(255 255 255 / 11%);
+  --hero-btn-border: rgb(255 255 255 / 8%);
+  --hero-btn-hover-bg: #fff;
+  --hero-btn-hover-ink: #141418;
+  --trace-bg: rgb(22 22 28 / 76%);
+  --trace-ring: rgb(255 255 255 / 12%);
+  --trace-ink: #f6f6f9;
+  --trace-muted: rgb(255 255 255 / 62%);
+  --section-rule: rgb(255 255 255 / 9%);
+
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: #1b1b21;
+  color: var(--hero-ink);
+  font-family: "ABC Diatype", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.page[data-backdrop="light"] {
+  --hero-ink: #1c1d22;
+  --hero-muted: rgb(28 29 34 / 45%);
+  --hero-logo: var(--hero-muted);
+  --hero-sub: var(--hero-muted);
+  --hero-btn-bg: rgb(28 29 34 / 8%);
+  --hero-btn-border: rgb(28 29 34 / 7%);
+  --hero-btn-hover-bg: #1c1d22;
+  --hero-btn-hover-ink: #fff;
+  --trace-bg: rgb(255 255 255 / 92%);
+  --trace-ring: rgb(16 18 26 / 6.5%);
+  --trace-ink: #1c1d22;
+  --trace-muted: rgb(28 29 34 / 58%);
+  --section-rule: rgb(28 29 34 / 10%);
+}
+
+/* Baked Cumulus Tower blue sky hero palette */
+.page[data-backdrop="sky"] {
+  --hero-ink: #fff;
+  --hero-muted: #83ffff;
+  --hero-logo: #76ffff;
+  --hero-sub: #9bffff;
+  --hero-btn-bg: #74d0fb;
+  --hero-btn-border: rgb(255 255 255 / 16%);
+  --hero-btn-hover-bg: #fff;
+  --hero-btn-hover-ink: #006eaa;
+  --section-rule: rgb(28 29 34 / 10%);
+  background: #bbdef5;
+}
+
+.page[data-backdrop="sky"] .heroSection {
+  background: linear-gradient(#00a3ec, #64cafb 50%, #bbdef5);
+}
+
+.page[data-backdrop="sky"] .followSection {
+  background: linear-gradient(to bottom, #bbdef5 0%, #e4f3fc 96px, #fff 240px);
+  color: #1c1d22;
+}
+
+.page[data-backdrop="sky"] .followInner h2 span:first-child {
+  color: rgb(28 29 34 / 45%);
+}
+
+.page[data-backdrop="sky"] .followInner p {
+  color: rgb(28 29 34 / 58%);
+}
+
+.heroSection {
+  position: relative;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.error {
+  position: absolute;
+  inset: 45% 16px auto;
+  text-align: center;
+}
+
+/* ---------- Story-synced 3-act centered Healthier hero ---------- */
+.hero {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: clamp(320px, 52svh, 550px);
+  pointer-events: none;
+  box-sizing: border-box;
+  padding: 18px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--hero-ink);
+}
+
+.hero a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Act 3: Logo scales up cleanly from 0.94 -> 1 with crisp ease-out (no masking, no spring) */
+.heroLogo {
+  display: block;
+  line-height: 0;
+  margin-bottom: clamp(16px, 2.3svh, 26px);
+  color: var(--hero-logo, var(--hero-muted));
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+  transform-origin: center bottom;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    color 160ms ease;
+}
+
+.heroSection[data-hero-step="3"] .heroLogo {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 240ms var(--hero-ease-out),
+    transform 240ms var(--hero-ease-out),
+    color 160ms ease;
+}
+
+.heroLogo:hover,
+.heroLogo:focus-visible {
+  color: var(--hero-ink);
+}
+
+/* Headline shifts smoothly via GPU transform across Acts 1 -> 2 -> 3 without any clipping masks */
+.heroHeadline {
+  margin: 0;
+  font: inherit;
+  font-size: clamp(25px, 3.33vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  transform: translateY(52px);
+  transition: transform 420ms var(--hero-ease-out);
+}
+
+.heroSection[data-hero-step="2"] .heroHeadline {
+  transform: translateY(26px);
+}
+
+.heroSection[data-hero-step="3"] .heroHeadline {
+  transform: translateY(0);
+  transition: transform 340ms var(--hero-ease-out);
+}
+
+/* Act 1: First headline line types in using primary ink (black on light studio),
+   then smoothly transitions to muted gray once Line 2 shows up in Act 2. */
+.heroLine1 {
+  display: block;
+  text-wrap: balance;
+  color: var(--hero-ink);
+  transition: color 420ms var(--hero-ease-out);
+}
+
+.heroSection[data-hero-step="2"] .heroLine1,
+.heroSection[data-hero-step="3"] .heroLine1 {
+  color: var(--hero-muted);
+}
+
+.heroWord {
+  white-space: nowrap;
+}
+
+.heroChar {
+  opacity: 0;
+}
+
+.heroChar[data-visible="true"] {
+  opacity: 1;
+  transition: opacity 75ms ease-out;
+}
+
+.heroLine2 {
+  display: block;
+  text-wrap: balance;
+  padding: 6px 0 8px;
+  color: var(--hero-ink);
+}
+
+/* Act 3: Subheadline & twin CTA pills scale up quickly (0.95 -> 1) with crisp ease-out */
+.heroSubheadline {
+  margin: clamp(8px, 1.5svh, 16px) 0 0;
+  padding-bottom: 4px;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--hero-sub, var(--hero-muted));
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: center top;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.heroSection[data-hero-step="3"] .heroSubheadline {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--hero-ease-out) 45ms,
+    transform 240ms var(--hero-ease-out) 45ms;
+}
+
+.heroActions {
+  margin-top: clamp(18px, 2.8svh, 30px);
+  padding: 2px 0;
+  display: flex;
+  gap: 4px;
+  width: min(100%, 484px);
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transform-origin: center top;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.heroSection[data-hero-step="3"] .heroActions {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 260ms var(--hero-ease-out) 90ms,
+    transform 260ms var(--hero-ease-out) 90ms;
+}
+
+.heroActions a {
+  flex: 1;
+  display: grid;
+  padding: 18px 0;
+  border-radius: 48px;
+  background: var(--hero-btn-bg);
+  box-shadow: inset 0 0 0 1px var(--hero-btn-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--hero-ink);
+}
+
+@supports (text-box-trim: trim-both) {
+  .heroHeadline {
+    line-height: 1.36;
+  }
+  .heroLine1,
+  .heroLine2,
+  .heroSubheadline,
+  .heroActions a > span {
+    text-box: trim-both cap alphabetic;
+  }
+  .heroLine2 {
+    padding: 10px 0 10px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heroActions a:hover {
+    background-color: var(--hero-btn-hover-bg);
+    color: var(--hero-btn-hover-ink);
+  }
+}
+
+.heroActions a:is(:focus-visible, :active) {
+  background-color: var(--hero-btn-hover-bg);
+  color: var(--hero-btn-hover-ink);
+}
+
+.heroActions a:focus-visible {
+  outline: 2px solid var(--hero-ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Floating stacked single-line colored thought chips above arriving Spheros ---------- */
+.tracesLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.traceStack {
+  --trace-bg-chip: #1449e8;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.traceChip {
+  --slot-y: 0px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: inline-block;
+  width: max-content;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: var(--trace-bg-chip);
+  color: #fff;
+  font-family: "ABC Diatype Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  opacity: 0;
+  transform: translateY(calc(var(--slot-y) + 6px)) scale(0.92);
+  transform-origin: left bottom;
+}
+
+.traceChip[data-phase="visible"] {
+  opacity: 1;
+  transform: translateY(var(--slot-y)) scale(1);
+  transition:
+    opacity 220ms var(--hero-ease-out),
+    transform 320ms var(--hero-ease-out);
+}
+
+.traceChip[data-phase="exiting"] {
+  opacity: 0;
+  transform: translateY(calc(var(--slot-y) + 6px)) scale(0.94);
+  transition:
+    opacity 170ms ease-out,
+    transform 220ms ease-out;
+}
+
+/* ---------- Follow-up scrollable section ---------- */
+.followSection {
+  min-height: 88svh;
+  box-sizing: border-box;
+  padding: clamp(72px, 11vw, 152px) clamp(20px, 6vw, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.followInner {
+  max-width: 680px;
+  text-align: center;
+}
+
+.followInner h2 {
+  margin: 0;
+  font: inherit;
+  font-size: clamp(26px, 3.33vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.followInner h2 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.followInner h2 span:first-child {
+  color: var(--hero-muted);
+}
+
+.followInner p {
+  margin: clamp(20px, 3vw, 32px) auto 0;
+  max-width: 54ch;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.58;
+  letter-spacing: -0.008em;
+  color: var(--hero-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroActions a {
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--hero-ease-out);
+  }
+  .heroActions a:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroLogo,
+  .heroHeadline,
+  .heroLine1,
+  .heroSubheadline,
+  .heroActions,
+  .heroChar,
+  .traceChip {
+    transition: none;
+  }
+  .heroChar {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    height: clamp(270px, 46svh, 420px);
+    padding-top: 12px;
+  }
+  .heroHeadline {
+    max-width: 21ch;
+    line-height: 1.08;
+  }
+  .heroSubheadline,
+  .heroActions {
+    font-size: 16px;
+  }
+  .heroActions {
+    max-width: 360px;
+  }
+  .heroActions a {
+    padding: 15px 0;
+  }
+  .traceChip {
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+}

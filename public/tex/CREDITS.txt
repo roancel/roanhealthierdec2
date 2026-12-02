@@ -1,0 +1,10 @@
+Textures
+- floor.jpg, floor_bump.jpg, floor_rough.jpg, tower-oak.webp (resized color variant): three.js examples (hardwood2), MIT
+- wood.jpg, fabric.jpg, fabric_n.jpg: Khronos glTF Sample Assets, SheenChair (Wayfair), CC0
+- wood_n.jpg, damask.jpg, damask_n.jpg: Khronos glTF Sample Assets, ChairDamaskPurplegold (Wayfair), CC-BY 4.0
+- linen.jpg, linen_n.jpg: Khronos glTF Sample Assets, ToyCar, CC0
+- leaves.png: Khronos glTF Sample Assets, GlassVaseFlowers (Poly Haven shrub_sorrel_01), CC0
+
+Tower skyline
+- /img/tower-blue-hour.webp: generated for this project using the built-in OpenAI image generation tool.
+- Prompt: Wide photographic backdrop for an architectural rendering. A distant, softly hazed city at blue hour, scattered amber windows, no landmarks or foreground objects. Low skyline in the bottom quarter. The rest is luminous blue sky fading through dusty rose into apricot at the horizon, with a few fine cloud streaks and quiet open sky at upper left. No lettering.

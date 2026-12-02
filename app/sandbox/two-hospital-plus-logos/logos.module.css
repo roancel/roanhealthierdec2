@@ -1,0 +1,13 @@
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: #fff;
+}
+
+.logo {
+  display: block;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  height: auto;
+}

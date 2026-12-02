@@ -11,7 +11,7 @@ export function mountReticleControls(onReplay: () => void) {
     lightMode: true,
     resetToDefaults: { type: "action" as const, label: "Reset to Defaults" },
   }, {
-    id: "reticle-orbs-appearance",
+    id: "reticle-orbs-appearance-2",
     persist: true,
     onAction: (action) => {
       if (action === "resetToDefaults") appearance.resetValues();
@@ -21,8 +21,11 @@ export function mountReticleControls(onReplay: () => void) {
     moving: true,
     count: [3, 1, MAX_ORBS, 1] as Dial,
     size: [96, 30, 240, 1] as Dial,
-    /** Pixels a second, rolling, for a phone 768 tall: one even pace. */
-    speed: [200, 20, 800, 5] as Dial,
+    /** Seconds a move takes, for one of about five sizes; a little more for further. */
+    seconds: [1.15, 0.3, 3, 0.05] as Dial,
+    /** How slowly it gathers pace, and how sharply it comes in: the cubic-bezier it rolls along. */
+    easeIn: [0.75, 0, 1, 0.01] as Dial,
+    easeOut: [0.05, 0, 1, 0.01] as Dial,
     /** Seconds it stays over a finding. */
     rest: [3.6, 0.2, 10, 0.1] as Dial,
     /** How far apart they stop, in sizes. */
@@ -31,11 +34,9 @@ export function mountReticleControls(onReplay: () => void) {
     lock: true,
     /** Moves with the research on the phone: at each step, off to something new. Off, on a timer of its own. */
     follow: true,
-    /** One after another: how far along its way each is before the next sets off. */
-    stagger: [0.4, 0, 1, 0.05] as Dial,
-    /** Seconds of roaming it does on the way somewhere new, at its even pace; 0 goes straight there. */
-    roam: [2.1, 0, 4, 0.1] as Dial,
-  }, "reticle-orbs-roll-6");
+    /** Seconds between one setting off and the next. */
+    stagger: [0.12, 0, 1, 0.01] as Dial,
+  }, "reticle-orbs-roll-7");
   const cube = createSettingsKit("Cross", {
     show: true,
     color: "#1a85ff",

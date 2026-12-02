@@ -4,7 +4,7 @@ import { MAX_ORBS, type Phone, type Placed } from "./orbit";
 import { createOrbScene } from "./orb-scene";
 import { channels } from "./orb-tint";
 import { printField } from "./print-field";
-import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot } from "./roll";
+import { nextSpot, rollOn, setOff, wayClear, type Curve, type Roller, type Spot } from "./roll";
 import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
 
@@ -159,40 +159,6 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     return { x: pick(lo, width - radius, near?.x), y: edge === "top" ? -radius * 1.6 : height + radius * 1.6 };
   };
 
-  /** Places to roam through on the way, in wide, easy bends, so the way is about as long as wanted; none if none keep clear. */
-  const roam = (i: number, from: Spot, to: Spot, radius: number, want: number): Spot[] => {
-    const [dx, dy] = [to.x - from.x, to.y - from.y];
-    const far = Math.hypot(dx, dy);
-    if (far < 1 || want <= far * 1.1) return [];
-    const [px, py] = [-dy / far, dx / far];
-    // On the page and off the words; it may pass behind the phone on the way.
-    const ok = (s: Spot) => s.x > radius * 0.8 && s.x < size.width - radius * 0.8 && s.y > radius * 0.8 && s.y < size.height - radius * 0.8 && fromWords(s) > radius * 1.8;
-    const length = (points: Spot[]) => points.slice(1).reduce((sum, s, k) => sum + Math.hypot(s.x - points[k].x, s.y - points[k].y), 0);
-    for (let attempt = 0; attempt < 10; attempt++) {
-      const n = attempt < 6 ? 2 : 1;
-      let side = Math.random() < 0.5 ? -1 : 1;
-      const shape = Array.from({ length: n }, (_, k) => {
-        const at = { along: (k + 1) / (n + 1) + (Math.random() - 0.5) * 0.2, off: side * (0.6 + Math.random() * 0.8) };
-        side = -side;
-        return at;
-      });
-      const place = (amount: number) => shape.map(({ along, off }) => ({ x: from.x + dx * along + px * off * amount, y: from.y + dy * along + py * off * amount }));
-      // As far aside as makes the way long enough, and no further than the page allows.
-      let [lo, hi] = [0, Math.max(size.width, size.height)];
-      for (let k = 0; k < 18; k++) {
-        const mid = (lo + hi) / 2;
-        if (length([from, ...place(mid), to]) < want) lo = mid;
-        else hi = mid;
-      }
-      // Shrinking it until it keeps clear, if it can.
-      for (let amount = lo; amount > radius * 0.8; amount *= 0.8) {
-        const via = place(amount);
-        if (via.every(ok) && wayClear(i, rollers, from, to, radius, via) && [from, ...via, to].slice(1).every((s, k, list) => clear(radius)(k ? list[k - 1] : from, s))) return via;
-      }
-    }
-    return [];
-  };
-
   const frame = (now: number) => {
     id = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - previous) / 1000);
@@ -231,14 +197,6 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           if (!resting) return;
           // Off the page, it waits for the research to finish sliding to somewhere new before it comes back on.
           if (roller.away && !roller.trip && pan.t < 0.85) return;
-          // One by one: it waits until the one before it is well on its way.
-          if (roller.after) {
-            const lead = roller.after;
-            roller.held = (roller.held ?? 0) + dt;
-            const gone = !lead.waiting && (!lead.trip || lead.trip.t / lead.trip.seconds >= o.stagger);
-            if (!gone && roller.held < 5) return;
-            roller.after = undefined;
-          }
           roller.rest -= dt;
           roller.since += dt;
           // At rest it turns to an outline, and back to glass before it goes on.
@@ -249,7 +207,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
             // Answered: off the page by an edge of its own, until the next question, keeping out of the others' way.
             const ways = [0, 1, 2].map((k) => offAt(EDGES[(i + edgeTurn + k) % 3], radius, roller));
             const off = ways.find((s) => wayClear(i, rollers, roller, s, radius)) ?? ways[0];
-            setOff(roller, off, radius, o.speed * unit * 2.4, false);
+            // Gathering pace as it goes, and gone.
+            setOff(roller, off, radius, o.seconds * 0.8, false, [o.easeIn, 0, 1, 1]);
             [roller.rest, roller.away, roller.leaving, roller.waiting] = [Infinity, true, false, false];
             return;
           }
@@ -263,10 +222,10 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
             return;
           }
           // Following the phone, it gets there in good time for the step, and stays until the next.
-          // At one even pace, roaming about a wide stretch of the page on the way, for as long as there is.
-          const pace = o.speed * unit;
-          const via = lost ? [] : roam(i, roller, to, radius, pace * o.roam);
-          setOff(roller, to, radius, lost ? pace * 1.6 : pace, o.lock, via);
+          // Straight there, decisively: slow to start, a rush, and in, as if snapping into place. A little longer for further, not much.
+          const far = Math.hypot(to.x - roller.x, to.y - roller.y);
+          const curve: Curve = [o.easeIn, 0, o.easeOut, 1];
+          setOff(roller, to, radius, o.seconds * Math.min(1.4, Math.max(0.75, Math.sqrt(far / (radius * 5)))), o.lock, curve);
           Object.assign(roller, { leaving: false, waiting: false, since: 0, from: Math.random(), turns: 1.1 + Math.random() * 0.9 });
           roller.rest = o.follow ? Infinity : o.rest * (0.7 + Math.random() * 0.7);
         });
@@ -327,7 +286,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       previousCue = step;
       if (asked) panTo();
       edgeTurn = Math.floor(Math.random() * 3);
-      // A new question brings them back on, each by an edge of its own; each step sends them off to something new; the answer, off the page. One after another, in a new order each time, each going once the one before is well on its way.
+      // A new question brings them back on, each by an edge of its own; each step sends them off to something new; the answer, off the page. A beat apart, in a new order each time.
       const movers = rollers.filter((roller) => (mode === "idle" ? roller.away : !(roller.away && roller.trip)));
       for (let k = movers.length - 1; k > 0; k--) {
         const j = Math.floor(Math.random() * (k + 1));
@@ -339,8 +298,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         if (mode === "idle" && !roller.trip) Object.assign(roller, offAt(edgeFor(i), dials.roll.values.size * (phone.height / 768)));
         if (mode === "search") roller.leaving = true;
         // Answered, they all go off together.
-        const together = mode === "done";
-        Object.assign(roller, { waiting: true, after: together ? undefined : movers[k - 1], held: 0, rest: k && !together ? 0.05 : first });
+        Object.assign(roller, { waiting: true, rest: first + (mode === "done" ? 0 : k * dials.roll.values.stagger) });
       });
 
     },

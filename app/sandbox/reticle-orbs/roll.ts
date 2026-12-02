@@ -15,10 +15,15 @@ interface Trip {
   turns: THREE.Quaternion[];
   /** What turns where it would come to rest into where the star lies square to the reader. */
   fix: THREE.Quaternion;
+  /** How it gathers pace and comes in: a cubic-bezier, as in CSS. */
+  curve: Curve;
 }
 
+/** x1, y1, x2, y2 of a cubic-bezier, as in CSS. */
+export type Curve = [number, number, number, number];
+
 /** look: 0 is glass, 1 the outline of a reticle. since: seconds at rest; from and turns: where its dial starts looking, and how far round it goes before it finds. */
-export interface Roller { x: number; y: number; turn: THREE.Quaternion; trip: Trip | null; rest: number; look: number; since: number; from: number; turns: number; blue?: number; /** Sent on: no longer blue, though not yet gone. */ leaving?: boolean; /** Off the page, waiting for the next question. */ away?: boolean; /** Sent off, and not yet gone. */ waiting?: boolean; /** The one it goes after, and how long it has waited for it. */ after?: Roller; held?: number }
+export interface Roller { x: number; y: number; turn: THREE.Quaternion; trip: Trip | null; rest: number; look: number; since: number; from: number; turns: number; blue?: number; /** Sent on: no longer blue, though not yet gone. */ leaving?: boolean; /** Off the page, waiting for the next question. */ away?: boolean; /** Sent off, and not yet gone. */ waiting?: boolean }
 
 const SAME = new THREE.Quaternion();
 
@@ -44,17 +49,18 @@ export function square(q: THREE.Quaternion) {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(snapped[0], snapped[1], third)).normalize();
 }
 
-/** Seconds it takes to gather pace, and to come to rest. */
-const START = 0.6;
-const STOP = 0.9;
-/** How far along it is: gathering pace gently, rolling on at one even pace, and coming gently to rest. */
-function steady(t: number, seconds: number, total: number) {
-  const [a, d] = [Math.min(START, seconds / 2), Math.min(STOP, seconds / 2)];
-  const pace = total / Math.max(1e-6, seconds - (a + d) / 2);
-  if (t < a) return (pace / 2) * (t - (a / Math.PI) * Math.sin((Math.PI * t) / a));
-  const left = seconds - t;
-  if (left < d) return total - (pace / 2) * (left - (d / Math.PI) * Math.sin((Math.PI * left) / d));
-  return pace * (a / 2) + pace * (t - a);
+/** How far along it is, a share of the way, at a share of the time: a cubic-bezier, as in CSS. */
+function bezier([x1, y1, x2, y2]: Curve, u: number) {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const at = (a: number, b: number, t: number) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+  let [lo, hi] = [0, 1];
+  for (let k = 0; k < 30; k++) {
+    const mid = (lo + hi) / 2;
+    if (at(x1, x2, mid) < u) lo = mid;
+    else hi = mid;
+  }
+  return at(y1, y2, (lo + hi) / 2);
 }
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -62,7 +68,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 /** A smooth way through each place in turn. */
-function curve(points: Spot[], each = 20) {
+function spline(points: Spot[], each = 20) {
   const out: Spot[] = [points[0]];
   for (let k = 0; k < points.length - 1; k++) {
     const [p0, p1, p2, p3] = [points[Math.max(0, k - 1)], points[k], points[k + 1], points[Math.min(points.length - 1, k + 2)]];
@@ -77,11 +83,11 @@ function curve(points: Spot[], each = 20) {
 }
 
 /** Rolls it toward a place across the page, by way of the places given, turning as a ball does on a table, the page lying under it and the reader above. */
-export function setOff(roller: Roller, to: Spot, radius: number, speed: number, lock: boolean, via: Spot[] = []) {
+export function setOff(roller: Roller, to: Spot, radius: number, seconds: number, lock: boolean, curve: Curve, via: Spot[] = []) {
   const from = { x: roller.x, y: roller.y };
   // Nowhere to go: a turn about no axis at all would undo it.
   if (Math.hypot(to.x - from.x, to.y - from.y) < 0.5) return;
-  const path = curve([from, ...via, to]);
+  const path = spline([from, ...via, to]);
   const along = [0];
   const turns = [roller.turn.clone().normalize()];
   for (let k = 1; k < path.length; k++) {
@@ -95,7 +101,7 @@ export function setOff(roller: Roller, to: Spot, radius: number, speed: number, 
   const end = turns[turns.length - 1];
   // Rolling the way it goes, it eases as it nears into lying square: a plus.
   const fix = lock ? square(end).multiply(end.clone().invert()) : SAME.clone();
-  roller.trip = { from, to, via, seconds: along[along.length - 1] / speed + (START + STOP) / 2, t: 0, path, along, turns, fix };
+  roller.trip = { from, to, via, seconds, t: 0, path, along, turns, fix, curve };
 }
 
 /** Moves it along; true once it is at rest. */
@@ -105,7 +111,7 @@ export function rollOn(roller: Roller, dt: number) {
   trip.t += dt;
   const u = Math.min(1, trip.t / trip.seconds);
   const total = trip.along[trip.along.length - 1];
-  const s = steady(Math.min(trip.t, trip.seconds), trip.seconds, total);
+  const s = bezier(trip.curve, u) * total;
   const e = s / total;
   let k = 1;
   while (k < trip.along.length - 1 && trip.along[k] < s) k++;

@@ -41,6 +41,10 @@ export function mountReticleControls(onReplay: () => void) {
     stagger: [0.4, 0, 1, 0.05] as Dial,
     /** Seconds of roaming it does on the way somewhere new, at its even pace; 0 goes straight there. */
     roam: [2.1, 0, 4, 0.1] as Dial,
+    /** Over everything (headline, phone, nav), on a layer of its own. */
+    onTop: false,
+    /** The whole page to roam: words, phone and all. */
+    anywhere: false,
   }, "reticle-filament-roll-6");
   /** The reticle from the December 1st glass Spheros: a ring of hash marks that splits into two arcs and closes again, a cross with dashes at its ends, and a dash at each pole, held inside the glass and turning as it rolls. */
   const filament = createSettingsKit("Filament", {

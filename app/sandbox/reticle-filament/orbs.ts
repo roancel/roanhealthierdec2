@@ -47,12 +47,14 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 /** Glass balls rolling over the page behind the phone, each with a cross held inside, stopping over one finding and then another. */
-export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canvas: HTMLCanvasElement; veil: HTMLElement; device: HTMLElement; hero: HTMLElement; nav: HTMLElement; labels?: HTMLElement | null; viz?: SVGSVGElement | null; patches?: SVGSVGElement | null }, dials: ReturnType<typeof mountReticleControls>, isDay: () => boolean) {
+export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canvas: HTMLCanvasElement; veil: HTMLElement; device: HTMLElement; hero: HTMLElement; nav: HTMLElement; labels?: HTMLElement | null; viz?: SVGSVGElement | null; patches?: SVGSVGElement | null; top?: HTMLCanvasElement | null }, dials: ReturnType<typeof mountReticleControls>, isDay: () => boolean) {
   const { stage, plane, canvas, veil, device, hero, nav, labels } = parts;
   const overlay = parts.viz ? createVizOverlay(parts.viz) : null;
   const patchOverlay = parts.patches ? createPatchOverlay(parts.patches) : null;
   const scene = createOrbScene(canvas);
   if (!scene) return null;
+  // A second layer over everything (headline, phone, nav), for an orb that goes over all of it.
+  const topScene = parts.top ? createOrbScene(parts.top, true) : null;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let [wait, previous] = [Infinity, performance.now()];
   let day = isDay() ? 1 : 0;
@@ -162,6 +164,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   };
   /** The whole way there, never near the headline. */
   const clear = (radius: number) => (a: Spot, b: Spot) => {
+    if (dials.roll.values.anywhere) return true;
     for (let i = 0; i <= 16; i++) if (fromWords({ x: a.x + ((b.x - a.x) * i) / 16, y: a.y + ((b.y - a.y) * i) / 16 }) < radius * 2) return false;
     return true;
   };
@@ -169,6 +172,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   /** Where the page shows, away from the headline, and the phone is not in front. */
   const inSight = (radius: number) => (s: Spot) => {
     const { width, height } = size;
+    // Anywhere: the whole page is its to cross, words, phone and all; only kept on the page.
+    if (dials.roll.values.anywhere) return s.x > radius && s.x < width - radius && s.y > radius && s.y < height - radius;
     if (fromWords(s) < radius * 2) return false;
     const c = dials.page.values;
     if (s.x < radius || s.x > width - radius * 1.05 || s.y < radius * 1.05 || s.y > height - radius * 1.05) return false;
@@ -200,7 +205,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     if (far < 1 || want <= far * 1.1) return [];
     const [px, py] = [-dy / far, dx / far];
     // On the page and off the words; it may pass behind the phone on the way.
-    const ok = (s: Spot) => s.x > radius * 0.8 && s.x < size.width - radius * 0.8 && s.y > radius * 0.8 && s.y < size.height - radius * 0.8 && fromWords(s) > radius * 1.8;
+    const ok = (s: Spot) => s.x > radius * 0.8 && s.x < size.width - radius * 0.8 && s.y > radius * 0.8 && s.y < size.height - radius * 0.8 && (dials.roll.values.anywhere || fromWords(s) > radius * 1.8);
     const length = (points: Spot[]) => points.slice(1).reduce((sum, s, k) => sum + Math.hypot(s.x - points[k].x, s.y - points[k].y), 0);
     for (let attempt = 0; attempt < 10; attempt++) {
       const n = attempt < 6 ? 2 : 1;
@@ -388,6 +393,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       if (step !== 0) heroTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-dy, dx, 0), step / heroRadius).multiply(heroTurn).normalize();
     }
     scene.setPan(pan.x + (h.show ? heroShift.x : 0), pan.y + (h.show ? heroShift.y : 0));
+    topScene?.setPan(pan.x + (h.show ? heroShift.x : 0), pan.y + (h.show ? heroShift.y : 0));
     const list: Placed[] = rollers.map((roller) => {
       // Its dial searches round, slowing, and stops on what it has found.
       const u = Math.min(1, roller.since / Math.max(0.6, o.rest * 0.5));
@@ -486,7 +492,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const previewOrb = h.show ? heroRadius : radius;
     const box = 220;
     scene.setPreview(dials.field.values.preview && document.documentElement.dataset.capture !== "1" ? [24 - width / 2, height / 2 - 24 - box, box, box] : [0, 0, 0, 0], [phone.x - width / 2, phone.y - height / 2]);
-    scene.draw(drawList, drawPhone, width, height, [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)], {
+    const numbers = {
       uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
       uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uIor: g.refraction, uDispersion: g.dispersion, uInkAmount: g.ink,
@@ -498,16 +504,24 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       uFilStyle: f.style === "Dial" ? 3 : f.style === "Axes" ? 2 : f.style === "Six circles" ? 1 : 0, uDialAlpha: dialOn ? dial.dialOpacity : 0, uDialScale: dial.dialScale, uDialHead: dial.head, uDialEmblem: dial.emblem, uDialRadiusA: dial.radiusOpacity, uDialRadiusAng: dial.radiusAngle, uDialCheckA: dial.checkOpacity, uDialCheckS: dial.checkScale, uDialMarkA: dial.markOpacity, uDialMarkRot: dial.markRotate, uDialMarkS: dial.markScale, uDialLogoA: dialOn ? dial.logoOpacity : 0, uDialLogoS: dial.logoScale, uDialWeight: f.dialWeight, uCrossStyle: f.cross === "End dashes" ? 1 : 0, uCrossFrom: f.crossFrom - glide, uCrossTo: Math.max(f.crossFrom + 0.01, f.crossTo) - glide, uDotsOn: f.dots ? 1 : 0, uDotPhase: dotPhase, uArcsOn: f.arcs ? 1 : 0, uArcFrom: arcFrom, uArcTo: arcTo, uDotCycle: f.dotCycle, uDotTravel: f.dotTravel, uAxisFrom: f.axisFrom, uAxisTo: Math.max(f.axisFrom + 0.01, f.axisTo), uHexCenter: hexCenter, uHexGap: f.size * f.hexGap, uHexGlass: f.hexGlass ? 1 : 0, uHexTube: f.hexTube, uHexBend: f.hexBend, uHexShine: f.hexShine, uHexEdge: f.hexEdge, uHexFrost: f.hexFrost, uHexShape: f.hexShape === "Disks" ? 1 : 0, uHexTurn: THREE.MathUtils.degToRad(f.hexSpin * (now / 1000)),
       uArcStart: ring.start, uArcLen: ring.length, uDashScale: ring.dash,
       uScreen: dials.screen.values.on ? 1 : 0, uScreenTint: dials.screen.values.tint, uScreenGlow: dials.screen.values.gradient ? 1 : 0,
-    }, {
+    };
+    const colors = {
       uLamp: [phone.x - width / 2 + a.x * unit, phone.y - height / 2 + a.y * unit, a.z * unit], uLampColor: tone(a.color, d.lamp),
       uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDashIn: dashIn, uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
-    });
+    };
+    const fadeSpan: [number, number] = [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)];
+    // On top: the orbs leave the page and go on a layer over everything, in front of the phone.
+    const onTop = !h.show && o.onTop && !!topScene;
+    scene.draw(onTop ? [] : drawList, drawPhone, width, height, fadeSpan, numbers, colors);
+    topScene?.draw(onTop ? drawList.map((orb) => ({ ...orb, z: Math.abs(orb.z) + orb.radius })) : [], drawPhone, width, height, fadeSpan, numbers, colors);
   };
   let id = requestAnimationFrame(frame);
 
   return {
     print() {
-      scene.setSheet(printField(plane, Math.min(DENSITY, scene.maxTexture / SHEET.width)));
+      const print = printField(plane, Math.min(DENSITY, scene.maxTexture / SHEET.width));
+      scene.setSheet(print);
+      topScene?.setSheet(print);
     },
     resize,
     /** The phone has moved on: -1 waiting with the question, then each step of the research, then the answer. At each step they go black and white, set off, and lock onto something new in blue. */
@@ -551,6 +565,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     destroy() {
       cancelAnimationFrame(id);
       scene.destroy();
+      topScene?.destroy();
     },
   };
 }

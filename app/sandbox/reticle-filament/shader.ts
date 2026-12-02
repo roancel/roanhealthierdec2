@@ -65,6 +65,8 @@ export const fragment = /* glsl */ `
   uniform float uWorldX, uWorldY;
   // The headline above and the orb below it, centred: the research shows below, as when stacked.
   uniform float uStacked;
+  // Drawn on a layer of its own over everything: only the orbs, and clear elsewhere.
+  uniform float uOverlay;
   uniform float uResearch, uUnderGlow, uPageInk, uPageBlur;
   // A flat look at the backdrop under the orb, in a corner: where (left, top, width, height, from the middle of the page), what it centres on, and how much of the backdrop it spans; the orb's radius, to mark it.
   uniform vec4 uPreview;
@@ -1043,6 +1045,21 @@ export const fragment = /* glsl */ `
         outColor = vec4(c, 1.0);
         return;
       }
+    }
+    if (uOverlay > 0.5) {
+      // Only the orbs, over everything else on the page; clear between them.
+      vec3 seenAll = vec3(0.0);
+      float clear_ = 1.0;
+      for (int i = 0; i < uCount; i++) {
+        vec2 p = (at - uOrbs[i].xy) / uOrbs[i].z;
+        float r = length(p);
+        float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
+        if (cover <= 0.0 || clear_ <= 0.0) continue;
+        seenAll += orb(p, min(r, 0.9995), i) * cover * clear_;
+        clear_ *= 1.0 - cover;
+      }
+      outColor = vec4(seenAll, 1.0 - clear_);
+      return;
     }
     // From the nearest back, until nothing more can be seen.
     vec3 color = vec3(0.0);

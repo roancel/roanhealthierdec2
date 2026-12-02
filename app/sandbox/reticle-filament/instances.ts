@@ -240,6 +240,34 @@ export const INSTANCES: Instance[] = [
       },
     },
   },
+  // Gradient prism's page, with one orb styled as on Hero viz centered (not so large), going over everything (headline, phone and all) and across the whole field.
+  {
+    name: "Roaming orb",
+    set: {
+      roll: { count: 1, size: 170, onTop: true, anywhere: true },
+      filament: { cross: "End dashes", dots: true, crossTravel: 0, ring: false, glass: true, tubes: true, size: 1, crossFrom: 0.74, crossTo: 0.9, dotTravel: 0.05, weight: 2.8, hexBend: 0.3, hexShine: 0.35, hexEdge: 0.25, hexFrost: 0.08 },
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        // Stripes scaled to this orb as they are to the hero orb.
+        gradientScale: Math.round((900 * 170) / 275),
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+  },
   // Hero dots with the six glass circles inside instead of the reticle.
   {
     name: "Hero circles",

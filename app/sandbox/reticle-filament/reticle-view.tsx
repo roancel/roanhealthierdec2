@@ -34,6 +34,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const labelsRef = useRef<HTMLDivElement>(null);
   const vizRef = useRef<SVGSVGElement>(null);
   const patchesRef = useRef<SVGSVGElement>(null);
+  const topRef = useRef<HTMLCanvasElement>(null);
   // Where the phone has got to, for the orbs, whenever they are ready.
   const orbsRef = useRef<ReturnType<typeof createOrbs>>(null);
   const stepRef = useRef<[number, number]>([-1, 1]);
@@ -191,7 +192,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (!live) return;
       ready = true;
       arrange();
-      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current, patches: patchesRef.current }, dials, isDay);
+      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current, patches: patchesRef.current, top: topRef.current }, dials, isDay);
       orbsRef.current = orbs;
       orbs?.cue(...stepRef.current);
       // The scene draws the sheet; without one, the page shows its own.
@@ -258,6 +259,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         </div>
       </div>
       <Compliance ref={qrRef} />
+      {/* A layer over everything, for an orb that goes over the headline and the phone. */}
+      <canvas ref={topRef} className={styles.orbsTop} aria-hidden="true" />
       <button type="button" className={styles.toolsToggle} data-hidden={toolsHidden || undefined} onClick={() => setToolsHidden((h) => !h)} aria-pressed={toolsHidden}>
         {toolsHidden ? "Show tools" : "Hide tools"}
       </button>

@@ -48,8 +48,16 @@ export function mountReticleControls(onReplay: () => void) {
     /** The Dec 1 reticle, or six circles around one. */
     style: { type: "select" as const, options: [...FILAMENTS], default: "Reticle" },
     color: "#000000",
-    /** The ring, as a share of the ball. */
-    size: [0.62, 0.2, 0.9, 0.01] as Dial,
+    /** The ring, as a share of the ball (the end dashes and dots are measured against it). */
+    size: [0.62, 0.2, 1, 0.01] as Dial,
+    /** The outer ring and its hash marks; off, no ring at all. */
+    ring: true,
+    /** Lines of clear glass rather than ink. */
+    glass: false,
+    /** In 3D glass: the end dashes and pole dashes as tubes, the dots as beads, the pole circles as donuts (no ring). Shaded with the glass ring settings below: hexBend, hexShine, hexEdge, hexFrost. */
+    tubes: false,
+    /** Glass tubes, on a snapping hero orb: two arcs running from dash to dash as it spins, one straight across from the other. */
+    arcs: false,
     /** How thick its lines are. */
     weight: [1, 0.3, 4, 0.05] as Dial,
     hashMarks: [72, 0, 180, 1] as Dial,
@@ -206,6 +214,15 @@ export function mountReticleControls(onReplay: () => void) {
     speed: [90, 0, 600, 1] as Dial,
     /** Degrees: the way it rolls (-90 up the page); the world slides the other way. */
     direction: [-90, -180, 180, 1] as Dial,
+    /** Side: the headline left, the orb right, where the phone was. Centered: the headline centred along the top, the orb centred below it. */
+    layout: { type: "select" as const, options: ["Side", "Centered"], default: "Side" },
+    /** Snap: aim each move so a piece of research comes to rest right under the middle of the orb. */
+    seek: false,
+    /** Landed, a facing pair of dashes (both ends of one axis) snaps in to point at it, and the dots come out of them once (glass tubes); by this share of the ring. */
+    point: false,
+    pointTravel: [0.42, 0, 0.8, 0.01] as Dial,
+    /** At each pause, patches of dial ticks either side of it, a read head snapping along them to a result (from the Figma dial). Snap only. */
+    patches: false,
     /** Hero viz: a ring of dashes round it that pulses as it lands, and callouts with what it found. Snap only. */
     viz: false,
     /** A very faint glow on the page around it, in the color of the backdrop under it. */
@@ -217,6 +234,8 @@ export function mountReticleControls(onReplay: () => void) {
     snapTime: [1, 0.1, 3, 0.05] as Dial,
     snapHold: [1.1, 0, 5, 0.05] as Dial,
     snapOvershoot: [0.7, 0, 3, 0.05] as Dial,
+    /** How much of each move it takes to get up to speed from rest: small, a steep, quick run-up. */
+    snapRamp: [0.18, 0, 0.6, 0.01] as Dial,
     /** Each move a new way, rather than always the direction above. */
     snapVary: true,
   }, "reticle-filament-hero-orb");

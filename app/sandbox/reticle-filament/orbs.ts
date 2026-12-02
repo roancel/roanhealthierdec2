@@ -9,6 +9,7 @@ import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
 import { dialAt } from "./dial-motion";
 import { createVizOverlay } from "./viz-overlay";
+import { createPatchOverlay } from "./patch-overlay";
 
 const DENSITY = 2.6;
 /** How far behind the phone the page lies, for a phone 768 pixels tall. */
@@ -40,10 +41,16 @@ function ringArcs(t: number, f: { animate: boolean; cycle: number; arcLength: nu
   return { start: (index + catchUp) * sweep, length, dash: 1 - f.dashPulse * (1 - whole) };
 }
 
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 /** Glass balls rolling over the page behind the phone, each with a cross held inside, stopping over one finding and then another. */
-export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canvas: HTMLCanvasElement; veil: HTMLElement; device: HTMLElement; hero: HTMLElement; nav: HTMLElement; labels?: HTMLElement | null; viz?: SVGSVGElement | null }, dials: ReturnType<typeof mountReticleControls>, isDay: () => boolean) {
+export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canvas: HTMLCanvasElement; veil: HTMLElement; device: HTMLElement; hero: HTMLElement; nav: HTMLElement; labels?: HTMLElement | null; viz?: SVGSVGElement | null; patches?: SVGSVGElement | null }, dials: ReturnType<typeof mountReticleControls>, isDay: () => boolean) {
   const { stage, plane, canvas, veil, device, hero, nav, labels } = parts;
   const overlay = parts.viz ? createVizOverlay(parts.viz) : null;
+  const patchOverlay = parts.patches ? createPatchOverlay(parts.patches) : null;
   const scene = createOrbScene(canvas);
   if (!scene) return null;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -82,7 +89,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   let heroTurn = new THREE.Quaternion();
   const heroShift = { x: 0, y: 0 };
   /** Snapping: seconds into its moves, how far along it had got, and which way it was moving last frame. */
-  const heroSnap = { clock: 0, along: 0, mode: "", move: -1, angle: 0, hold: -1 };
+  const heroSnap = { clock: 0, along: 0, mode: "", move: -1, angle: 0, hold: -1, distance: 0, u: 1 };
   /** What the phone is doing: waiting with the question, searching for one step of the research, or answered. */
   let mode: "idle" | "search" | "done" = "idle";
   let cued = NaN;
@@ -329,18 +336,48 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         if (n !== heroSnap.move) {
           heroSnap.move = n;
           heroSnap.along = 0;
+          heroSnap.distance = h.snapTurns * 2 * Math.PI * heroRadius;
           // Somewhere between a quarter turn and three quarters from the last way: never the same, never straight back.
           if (h.snapVary) heroSnap.angle += (Math.random() < 0.5 ? -1 : 1) * (Math.PI / 4 + Math.random() * Math.PI / 2);
           else heroSnap.angle = a;
+          // Seeking: aim the move so that a piece of research comes to rest right under the middle of the orb, about as far as a spin would go anyway.
+          if (h.seek) {
+            const { w, h: sh } = sheetSize();
+            const want = heroSnap.distance;
+            const centre = { x: phone.x, y: phone.y };
+            const options: { x: number; y: number }[] = [];
+            for (const spot of spots()) {
+              // Where it is on the page now, with the world as far as it has slid; and every place the repeating sheet has it.
+              const bx = spot.x - heroShift.x - centre.x;
+              const by = spot.y - heroShift.y - centre.y;
+              for (let i = -3; i <= 3; i++) {
+                for (let j = -4; j <= 4; j++) {
+                  const dx = bx + i * w;
+                  const dy = by - i * SHIFT * sh + j * sh;
+                  const far = Math.hypot(dx, dy);
+                  if (far > want * 0.6 && far < want * 1.4) options.push({ x: dx, y: dy });
+                }
+              }
+            }
+            if (options.length) {
+              const pick = options[Math.floor(Math.random() * options.length)];
+              heroSnap.angle = Math.atan2(pick.y, pick.x);
+              heroSnap.distance = Math.hypot(pick.x, pick.y);
+            }
+          }
         }
         a = heroSnap.angle;
         // Seconds since it landed on this spot (less than nothing while it spins).
         heroSnap.hold = heroSnap.clock - n * period - move;
-        const u = Math.min(1, (heroSnap.clock - n * period) / move);
+        const raw = Math.min(1, (heroSnap.clock - n * period) / move);
+        heroSnap.u = raw;
+        // A short, steep run-up from rest (over snapRamp of the move), then the quick move, a little past and back.
+        const ramp = Math.max(0.001, h.snapRamp);
+        const u = (raw < ramp ? (raw * raw) / (2 * ramp) : raw - ramp / 2) / (1 - ramp / 2);
         const back = h.snapOvershoot;
         const eased = 1 + (back + 1) * (u - 1) ** 3 + back * (u - 1) ** 2;
         // A share of a full turn: rolled a whole circumference is one revolution.
-        const along = eased * h.snapTurns * 2 * Math.PI * heroRadius;
+        const along = eased * heroSnap.distance;
         step = along - heroSnap.along;
         heroSnap.along = along;
       }
@@ -385,8 +422,44 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     // Never so large that the six have no room left around it.
     const room = f.size - f.size * f.hexGap - 2 * (f.hexGlass ? f.hexTube : 0.0055 * f.weight);
     const hexCenter = Math.min(room * 0.8, f.size * Math.max(0.05, f.hexCenter + f.hexBreath * breath));
+    // Landed, a facing pair of dashes (both ends of one axis, pointing across at one another) snaps in to point at what is under the middle, quickly, a little past and back; holds; and snaps back out before it spins on. Only then: no timers. The dots come out of those two, once, as they arrive.
+    const dashIn = [0, 0, 0, 0];
+    let dotPhase = -1;
+    if (h.show && h.point && h.motion === "Snap") {
+      dotPhase = 1;
+      if (heroSnap.hold >= 0) {
+        const hf = Math.max(0.5, h.snapHold);
+        const snapIn = Math.min(1, Math.max(0, (heroSnap.hold - 0.12) / 0.28));
+        const back = 1.2;
+        const arrive = snapIn <= 0 ? 0 : 1 + (back + 1) * (snapIn - 1) ** 3 + back * (snapIn - 1) ** 2;
+        const leave = Math.min(1, Math.max(0, (heroSnap.hold - (hf - 0.42)) / 0.28));
+        const k = arrive * (1 - leave * leave * leave);
+        // The facing pair on the axis that lies most across the reader's view, so both can be seen closing in from opposite sides.
+        const m = new THREE.Matrix4().makeRotationFromQuaternion(heroTurn);
+        const ex = new THREE.Vector3(1, 0, 0).applyMatrix4(m);
+        const ey = new THREE.Vector3(0, 1, 0).applyMatrix4(m);
+        const onX = Math.hypot(ex.x, ex.y) >= Math.hypot(ey.x, ey.y);
+        const travel = h.pointTravel * k;
+        if (onX) dashIn[0] = dashIn[1] = travel;
+        else dashIn[2] = dashIn[3] = travel;
+        // Once they have arrived, the dots, once.
+        dotPhase = Math.min(1, Math.max(0, (heroSnap.hold - 0.45) / Math.max(0.4, f.dotCycle)));
+      }
+    }
+    // While it spins, two arcs run from one dash to the next (the second straight across from the first): the head races ahead, the tail catches up, and they slip into the next dashes as it lands. A quadrant on each spin.
+    let arcFrom = 0;
+    let arcTo = 0;
+    if (h.show && f.arcs && h.motion === "Snap" && heroSnap.hold < 0) {
+      const q = (((heroSnap.move % 4) + 4) % 4) * (Math.PI / 2);
+      const head = 1 - (1 - Math.min(1, heroSnap.u / 0.55)) ** 3;
+      const tail = smoothstep(0.35, 0.95, heroSnap.u);
+      arcFrom = q + (Math.PI / 2) * tail;
+      arcTo = q + (Math.PI / 2) * head;
+    }
     // Hero viz: the dash ring and callouts round the hero orb, timed to its landings.
     overlay?.update({ show: h.show && h.viz && h.motion === "Snap", cx: phone.x, cy: phone.y, r: heroRadius, hold: heroSnap.hold, holdFor: Math.max(0.5, h.snapHold), landing: heroSnap.move, width, height });
+    // At each pause, patches of the Figma dial either side of the orb, reading to a result.
+    patchOverlay?.update({ show: h.show && h.patches && h.motion === "Snap", cx: phone.x, cy: phone.y, r: heroRadius, hold: heroSnap.hold, holdFor: Math.max(0.5, h.snapHold), landing: heroSnap.move, width, height });
     // The Figma dial: where its timeline is, and its labels centred on the orb, in step.
     const dialOn = f.show && f.style === "Dial";
     const dial = dialAt(now / 1000);
@@ -414,20 +487,20 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const box = 220;
     scene.setPreview(dials.field.values.preview && document.documentElement.dataset.capture !== "1" ? [24 - width / 2, height / 2 - 24 - box, box, box] : [0, 0, 0, 0], [phone.x - width / 2, phone.y - height / 2]);
     scene.draw(drawList, drawPhone, width, height, [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)], {
-      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
+      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
       uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uIor: g.refraction, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
       uShowLine: 0, uWeight: r.weight, uReticle: r.size, uTime: now / 1000,
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
-      uFilOn: f.show ? 1 : 0, uFilR: f.size, uFilWire: 0.0055 * f.weight, uFilTicks: f.hashMarks, uFilTickLen: f.hashLength, uFilPoles: f.poles ? 1 : 0, uFilBend: f.bend,
+      uFilRing: f.ring ? 1 : 0, uFilGlass: f.glass ? 1 : 0, uFilTubes: f.tubes ? 1 : 0, uFilOn: f.show ? 1 : 0, uFilR: f.size, uFilWire: 0.0055 * f.weight, uFilTicks: f.hashMarks, uFilTickLen: f.hashLength, uFilPoles: f.poles ? 1 : 0, uFilBend: f.bend,
       uEnvKind: prism ? 3 : gradient ? 2 : e.kind === "Stripes" ? 1 : 0, uPrismStreaks: e.prismStreaks, uPrismSpacing: e.prismSpacing, uPrismSharp: e.prismSharpness, uIridescence: prism ? e.prismIridescence : gradient ? e.gradientIridescence : 0, uPrismGlowAmount: e.prismGlowAmount, uPrismRim: prism ? e.prismRim : gradient ? e.gradientRim : 0, uGradScale: e.gradientScale, uGradProfile: e.gradientProfile === "Horizon" ? 2 : e.gradientProfile === "Bands" ? 1 : 0, uHorizonSplit: e.horizonSplit, uHorizonHold: e.horizonHold, uGradShoulder: e.gradientShoulder, uGradBlue: e.gradientBlue, uGradSoft: e.gradientSoftness, uGradBandAt: e.bandAt, uGradBandWidth: e.bandWidth, uGradBandGlow: e.bandGlow, uEnvRefract: pick(e.refract, e.gradientRefract, e.prismRefract), uEnvReflect: pick(e.reflect, e.gradientReflect, e.prismReflect), uEnvPeriod: e.period, uEnvSharp: e.sharpness, uEnvAngle: e.angle, uEnvDepth: e.depth, uEnvDispersion: pick(e.dispersion, e.gradientDispersion, e.prismDispersion), uEnvDrift: e.drift,
-      uFilStyle: f.style === "Dial" ? 3 : f.style === "Axes" ? 2 : f.style === "Six circles" ? 1 : 0, uDialAlpha: dialOn ? dial.dialOpacity : 0, uDialScale: dial.dialScale, uDialHead: dial.head, uDialEmblem: dial.emblem, uDialRadiusA: dial.radiusOpacity, uDialRadiusAng: dial.radiusAngle, uDialCheckA: dial.checkOpacity, uDialCheckS: dial.checkScale, uDialMarkA: dial.markOpacity, uDialMarkRot: dial.markRotate, uDialMarkS: dial.markScale, uDialLogoA: dialOn ? dial.logoOpacity : 0, uDialLogoS: dial.logoScale, uDialWeight: f.dialWeight, uCrossStyle: f.cross === "End dashes" ? 1 : 0, uCrossFrom: f.crossFrom - glide, uCrossTo: Math.max(f.crossFrom + 0.01, f.crossTo) - glide, uDotsOn: f.dots ? 1 : 0, uDotCycle: f.dotCycle, uDotTravel: f.dotTravel, uAxisFrom: f.axisFrom, uAxisTo: Math.max(f.axisFrom + 0.01, f.axisTo), uHexCenter: hexCenter, uHexGap: f.size * f.hexGap, uHexGlass: f.hexGlass ? 1 : 0, uHexTube: f.hexTube, uHexBend: f.hexBend, uHexShine: f.hexShine, uHexEdge: f.hexEdge, uHexFrost: f.hexFrost, uHexShape: f.hexShape === "Disks" ? 1 : 0, uHexTurn: THREE.MathUtils.degToRad(f.hexSpin * (now / 1000)),
+      uFilStyle: f.style === "Dial" ? 3 : f.style === "Axes" ? 2 : f.style === "Six circles" ? 1 : 0, uDialAlpha: dialOn ? dial.dialOpacity : 0, uDialScale: dial.dialScale, uDialHead: dial.head, uDialEmblem: dial.emblem, uDialRadiusA: dial.radiusOpacity, uDialRadiusAng: dial.radiusAngle, uDialCheckA: dial.checkOpacity, uDialCheckS: dial.checkScale, uDialMarkA: dial.markOpacity, uDialMarkRot: dial.markRotate, uDialMarkS: dial.markScale, uDialLogoA: dialOn ? dial.logoOpacity : 0, uDialLogoS: dial.logoScale, uDialWeight: f.dialWeight, uCrossStyle: f.cross === "End dashes" ? 1 : 0, uCrossFrom: f.crossFrom - glide, uCrossTo: Math.max(f.crossFrom + 0.01, f.crossTo) - glide, uDotsOn: f.dots ? 1 : 0, uDotPhase: dotPhase, uArcsOn: f.arcs ? 1 : 0, uArcFrom: arcFrom, uArcTo: arcTo, uDotCycle: f.dotCycle, uDotTravel: f.dotTravel, uAxisFrom: f.axisFrom, uAxisTo: Math.max(f.axisFrom + 0.01, f.axisTo), uHexCenter: hexCenter, uHexGap: f.size * f.hexGap, uHexGlass: f.hexGlass ? 1 : 0, uHexTube: f.hexTube, uHexBend: f.hexBend, uHexShine: f.hexShine, uHexEdge: f.hexEdge, uHexFrost: f.hexFrost, uHexShape: f.hexShape === "Disks" ? 1 : 0, uHexTurn: THREE.MathUtils.degToRad(f.hexSpin * (now / 1000)),
       uArcStart: ring.start, uArcLen: ring.length, uDashScale: ring.dash,
       uScreen: dials.screen.values.on ? 1 : 0, uScreenTint: dials.screen.values.tint, uScreenGlow: dials.screen.values.gradient ? 1 : 0,
     }, {
       uLamp: [phone.x - width / 2 + a.x * unit, phone.y - height / 2 + a.y * unit, a.z * unit], uLampColor: tone(a.color, d.lamp),
-      uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
+      uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDashIn: dashIn, uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
     });
   };
   let id = requestAnimationFrame(frame);

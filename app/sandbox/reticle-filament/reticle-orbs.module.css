@@ -1401,3 +1401,70 @@
   z-index: 2;
   overflow: visible;
 }
+
+/* Centred: the headline, its note and buttons centred along the top; the hero orb centred below. */
+.stage[data-layout="centered"] .hero {
+  left: 50%;
+  top: calc(118 * var(--u));
+  width: auto;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.stage[data-layout="centered"] .mark {
+  margin: 0 auto;
+}
+
+.stage[data-layout="centered"] .headline {
+  margin-top: calc(26 * var(--u));
+  align-items: center;
+}
+
+.stage[data-layout="centered"] .note {
+  margin-top: calc(30 * var(--u));
+  max-width: calc(620 * var(--u));
+  margin-inline: auto;
+}
+
+.stage[data-layout="centered"] .actions {
+  margin-top: calc(34 * var(--u));
+  justify-content: center;
+}
+
+.stage[data-layout="centered"] .device {
+  left: 50%;
+  right: auto;
+  top: 67.5%;
+  transform: translate(-50%, -50%);
+}
+
+/* Hide or show the tools (the bar, the panels, the preview), top left. Faint while they are hidden, until hovered. */
+.toolsToggle {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 6;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  color: var(--fg);
+  font: 500 11px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.toolsToggle[data-hidden] {
+  background: transparent;
+  opacity: 0.12;
+}
+
+.toolsToggle:hover {
+  opacity: 1;
+}
+
+.orbStyles[hidden] {
+  display: none;
+}

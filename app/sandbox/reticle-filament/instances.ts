@@ -175,6 +175,71 @@ export const INSTANCES: Instance[] = [
       },
     },
   },
+  // Hero viz with the reticle refined: no ring (it read as navigation), the dashes out at the edge of the glass as on the Axes orbs, and the lines in clear glass.
+  {
+    name: "Hero viz glass",
+    set: {
+      // It spins, sliding the research under it, lands on a spot and holds: the dash ring pulses and the callouts say what it found.
+      heroOrb: { show: true, motion: "Snap", size: 245, snapHold: 3.2, viz: true },
+      // The whole field of research, faint and a little blurred on the page; sharp under the orb.
+      field: { research: true, pageResearch: 0.22, pageBlur: 6 },
+      // Our reticle inside: the end dashes gliding in and out, the dots coming out of them.
+      filament: { cross: "End dashes", dots: true, crossTravel: 0.12, ring: false, glass: true, tubes: true, size: 1, crossFrom: 0.74, crossTo: 0.9, dotTravel: 0.05, weight: 2.8, hexBend: 0.3, hexShine: 0.35, hexEdge: 0.25, hexFrost: 0.08 },
+      // Dialed in the Backdrop panel: a deep navy ground fading to pale lavender-white, a pale blue sky, a warm horizon.
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+  },
+  // Hero viz glass with the headline, note and buttons centred along the top, and the orb, a little larger, centred below.
+  {
+    name: "Hero viz centered",
+    set: {
+      // It spins, sliding the research under it, lands on a spot and holds: the dash ring pulses and the callouts say what it found.
+      // Only the orb: no dash ring, no callouts.
+      heroOrb: { show: true, motion: "Snap", size: 275, viz: false, layout: "Centered", seek: true, point: true, snapTime: 1.9, snapTurns: 1, snapHold: 4, patches: true },
+      // The whole field of research, faint and a little blurred on the page; sharp under the orb.
+      field: { research: true, pageResearch: 0.22, pageBlur: 6 },
+      // Our reticle inside: the end dashes gliding in and out, the dots coming out of them.
+      filament: { cross: "End dashes", dots: true, crossTravel: 0, ring: false, glass: true, tubes: true, arcs: true, size: 1, crossFrom: 0.74, crossTo: 0.9, dotTravel: 0.05, weight: 2.8, hexBend: 0.3, hexShine: 0.35, hexEdge: 0.25, hexFrost: 0.08 },
+      // Dialed in the Backdrop panel: a deep navy ground fading to pale lavender-white, a pale blue sky, a warm horizon.
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        gradientScale: 900,
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+  },
   // Hero dots with the six glass circles inside instead of the reticle.
   {
     name: "Hero circles",

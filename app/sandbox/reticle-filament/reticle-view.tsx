@@ -33,6 +33,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const navRef = useRef<HTMLElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const vizRef = useRef<SVGSVGElement>(null);
+  const patchesRef = useRef<SVGSVGElement>(null);
   // Where the phone has got to, for the orbs, whenever they are ready.
   const orbsRef = useRef<ReturnType<typeof createOrbs>>(null);
   const stepRef = useRef<[number, number]>([-1, 1]);
@@ -46,6 +47,15 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const [saved, setSaved] = useState<Instance[]>([]);
   const [current, setCurrent] = useState(0);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  // Tools hidden: no bar, no panels, no preview; just the page, as it would be seen.
+  const [toolsHidden, setToolsHidden] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (toolsHidden) root.dataset.capture = "1";
+    else delete root.dataset.capture;
+    const panels = document.querySelector<HTMLElement>(".dialkit-root");
+    if (panels) panels.style.display = toolsHidden ? "none" : "";
+  }, [toolsHidden]);
   const all = [...INSTANCES, ...saved];
   const shown = all.map((instance, index) => ({ instance, index })).filter(({ instance }) => !instance.archived);
   const archived = all.map((instance, index) => ({ instance, index })).filter(({ instance }) => instance.archived);
@@ -152,7 +162,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       for (const [name, value] of [["--text", c.charts], ["--diagram", c.charts], ["--accent", c.accent], ["--second", c.charts], ["--paper", c.page]]) plane.style.setProperty(name, value);
       stage.style.background = c.page;
       orbs?.resize();
-      fadeRef.current!.style.background = `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;
+      // Centred, the headline is above: the page fades out upward instead of to the left.
+      fadeRef.current!.style.background = stage.dataset.layout === "centered" ? `linear-gradient(180deg, ${c.page} 30%, transparent 62%)` : `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;
       deviceRef.current!.style.background = c.phone;
       // The app is drawn at the size of the phone it was sketched on.
       screenRef.current!.style.setProperty("--s", String(deviceRef.current!.offsetHeight / 874));
@@ -161,6 +172,12 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     observer.observe(stage);
     // The hero orb takes the phone's place: the phone, and its chat, go.
     const showPhone = () => {
+      const centered = dials.heroOrb.values.show && dials.heroOrb.values.layout === "Centered";
+      if ((stage.dataset.layout === "centered") !== centered) {
+        if (centered) stage.dataset.layout = "centered";
+        else delete stage.dataset.layout;
+        arrange();
+      }
       const hidden = dials.heroOrb.values.show ? "hidden" : "";
       deviceRef.current!.style.visibility = hidden;
       screenRef.current!.style.visibility = hidden;
@@ -174,7 +191,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (!live) return;
       ready = true;
       arrange();
-      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current }, dials, isDay);
+      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current, patches: patchesRef.current }, dials, isDay);
       orbsRef.current = orbs;
       orbs?.cue(...stepRef.current);
       // The scene draws the sheet; without one, the page shows its own.
@@ -205,6 +222,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       <canvas ref={canvasRef} className={styles.orbs} aria-hidden="true" />
       {/* Hero viz: the dash ring and callouts round the hero orb. */}
       <svg ref={vizRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
+      <svg ref={patchesRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
       {/* The Figma dial's step labels, centred on the hero orb and played with it. */}
       <div ref={labelsRef} className={styles.dialLabels} aria-hidden="true" style={{ visibility: "hidden" }}>
         {DIAL_LABELS.map((l) => (
@@ -240,7 +258,10 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         </div>
       </div>
       <Compliance ref={qrRef} />
-      <div className={styles.orbStyles} role="tablist" aria-label="Orb instance">
+      <button type="button" className={styles.toolsToggle} data-hidden={toolsHidden || undefined} onClick={() => setToolsHidden((h) => !h)} aria-pressed={toolsHidden}>
+        {toolsHidden ? "Show tools" : "Hide tools"}
+      </button>
+      <div className={styles.orbStyles} role="tablist" aria-label="Orb instance" hidden={toolsHidden}>
         {archiveOpen && (
           <div className={styles.archive} role="group" aria-label="Archive">
             {archived.map(({ instance, index }) => (

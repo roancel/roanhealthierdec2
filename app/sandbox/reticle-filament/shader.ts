@@ -38,6 +38,11 @@ export const fragment = /* glsl */ `
   uniform float uScreen, uScreenTint, uScreenGlow;
   uniform vec3 uScreenColor;
   // The Dec 1 reticle, held in the glass.
+  uniform float uFilRing, uFilGlass, uFilTubes;
+  // How far each end dash (+x, -x, +y, -y) has slid in along its axis, to point at what is under the middle (shares of the ring).
+  uniform vec4 uDashIn;
+  // Two arcs between neighbouring dashes, one straight across from the other: where the first starts and ends (radians, from +x toward +y).
+  uniform float uArcsOn, uArcFrom, uArcTo;
   uniform float uFilOn, uFilR, uFilWire, uFilTicks, uFilTickLen, uFilPoles, uFilBend;
   uniform float uArcStart, uArcLen, uDashScale;
   // The other filament: six circles around one, the middle one breathing (its radius, in radii), the six turned this far.
@@ -46,6 +51,8 @@ export const fragment = /* glsl */ `
   uniform float uDialAlpha, uDialScale, uDialHead, uDialEmblem, uDialRadiusA, uDialRadiusAng, uDialCheckA, uDialCheckS, uDialMarkA, uDialMarkRot, uDialMarkS, uDialLogoA, uDialLogoS, uDialWeight;
   uniform vec3 uDialTrailA, uDialTrailS, uDialAccent, uDialInk;
   uniform float uDotsOn, uDotCycle, uDotTravel;
+  // Where the dots are in their round when the orb landing drives them (0 to 1, once); less than nothing, on their own timer.
+  uniform float uDotPhase;
   uniform float uFilStyle, uHexCenter, uHexTurn, uHexGap, uHexGlass, uHexTube, uHexBend, uHexShine, uHexEdge, uHexFrost, uHexShape;
   uniform vec3 uFilColor;
   // A striped backdrop only the orbs see: bent through them, and in their shine.
@@ -56,6 +63,8 @@ export const fragment = /* glsl */ `
   // The research only through the orbs, and a light grid on the page behind the phone.
   // How far the world has slid under the hero orb, in pixels: the backdrops and grid go with it.
   uniform float uWorldX, uWorldY;
+  // The headline above and the orb below it, centred: the research shows below, as when stacked.
+  uniform float uStacked;
   uniform float uResearch, uUnderGlow, uPageInk, uPageBlur;
   // A flat look at the backdrop under the orb, in a corner: where (left, top, width, height, from the middle of the page), what it centres on, and how much of the backdrop it spans; the orb's radius, to mark it.
   uniform vec4 uPreview;
@@ -206,6 +215,76 @@ export const fragment = /* glsl */ `
     normal = turn * (dot(g, g) > 1e-14 ? normalize(g) : vec3(0.0, 0.0, sign(ro.z + 1e-6)));
     return 1.0 - smoothstep(0.0, 1.2 * px, least);
   }
+  /** The reticle in 3D, for glass: its end dashes as tubes, the dots coming out of them as beads, the pole dashes as tubes and the small pole circles as donuts. How far a point (the reticle's frame, radii) is from the nearest. */
+  float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+    vec3 pa = p - a, ba = b - a;
+    return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r;
+  }
+  float reticleField(vec3 p) {
+    float R = uFilR, w = uFilWire;
+    float d = 1e9;
+    float phase = uDotPhase >= 0.0 ? uDotPhase : fract(uTime / max(0.2, uDotCycle));
+    float out_ = 1.0 - pow(1.0 - clamp(phase / 0.35, 0.0, 1.0), 3.0);
+    float gone = smoothstep(0.7, 0.85, phase);
+    for (int k = 0; k < 4; k++) {
+      vec3 dir = k == 0 ? vec3(1.0, 0.0, 0.0) : k == 1 ? vec3(-1.0, 0.0, 0.0) : k == 2 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, -1.0, 0.0);
+      float inward = k == 0 ? uDashIn.x : k == 1 ? uDashIn.y : k == 2 ? uDashIn.z : uDashIn.w;
+      d = min(d, sdCapsule(p, dir * (uCrossFrom - inward) * R, dir * (uCrossTo - inward) * R, w));
+      // Driven by the landing, only the dashes that moved give out dots.
+      if (uDotsOn > 0.5 && (uDotPhase < 0.0 || inward > 0.001)) {
+        for (int j = 0; j < 2; j++) {
+          float at = (uCrossFrom - inward) * R - uDotTravel * R * float(j + 1) * out_;
+          if (at > 0.0) d = min(d, length(p - dir * at) - w * (1.0 - gone));
+        }
+      }
+    }
+    if (uArcsOn > 0.5 && uArcTo > uArcFrom + 1e-3) {
+      // Along the circle through the dashes' inner ends, from one to the next; the second, the same turned half way round.
+      float rA = uCrossFrom * R;
+      for (int j = 0; j < 2; j++) {
+        float off = float(j) * 3.14159265;
+        float rel = mod(atan(p.y, p.x) - off - uArcFrom + 3.14159265, 6.2831853) - 3.14159265;
+        float c = clamp(rel, 0.0, uArcTo - uArcFrom) + uArcFrom + off;
+        d = min(d, length(p - vec3(cos(c), sin(c), 0.0) * rA) - 0.8 * w);
+      }
+    }
+    if (uFilPoles > 0.5) {
+      for (int j = 0; j < 2; j++) {
+        float s = j == 0 ? 1.0 : -1.0;
+        d = min(d, sdCapsule(p, vec3(0.0, 0.0, s * 0.77), vec3(0.0, 0.0, s * 0.9), w));
+        vec3 q = p - vec3(0.0, 0.0, s * 0.72);
+        d = min(d, length(vec2(length(q.xy) - 0.035, q.z)) - 0.75 * w);
+      }
+    }
+    return d;
+  }
+  /** The reticle's glass tubes, beads and donuts, met along a ray into the ball: how much of the pixel they cover, and the surface's facing where met, turned as the ball is. */
+  float reticleTubes(vec3 n, vec3 into, mat3 turn, float px, out vec3 normal, out vec3 view) {
+    view = normalize(mix(vec3(0.0, 0.0, -1.0), into, uFilBend));
+    normal = vec3(0.0, 0.0, 1.0);
+    vec3 ro = transpose(turn) * n, rd = transpose(turn) * view;
+    float t = 0.0, far = max(0.0, -2.0 * dot(ro, rd)), least = 1e9;
+    vec3 nearest = ro;
+    for (int s = 0; s < 56; s++) {
+      vec3 p = ro + rd * t;
+      float d = reticleField(p);
+      if (d < least) {
+        least = d;
+        nearest = p;
+      }
+      if (d < 1e-4) break;
+      t += max(d, 6e-4);
+      if (t > far) break;
+    }
+    if (least > 2.0 * px) return 0.0;
+    vec2 e = vec2(0.0006, 0.0);
+    vec3 g = vec3(
+      reticleField(nearest + e.xyy) - reticleField(nearest - e.xyy),
+      reticleField(nearest + e.yxy) - reticleField(nearest - e.yxy),
+      reticleField(nearest + e.yyx) - reticleField(nearest - e.yyx));
+    normal = turn * (dot(g, g) > 1e-14 ? normalize(g) : vec3(0.0, 0.0, 1.0));
+    return 1.0 - smoothstep(0.0, 1.2 * px, least);
+  }
   /** The seven glass rings, met along a ray into the ball (marched through the thin slab they lie in): how much of the pixel they cover, the surface's normal where met (turned as the ball is), and the way the ray was going. */
   float hexGlass(vec3 n, vec3 into, mat3 turn, float px, out vec3 normal, out vec3 view) {
     view = normalize(mix(vec3(0.0, 0.0, -1.0), into, uFilBend));
@@ -244,7 +323,7 @@ export const fragment = /* glsl */ `
     float tau = 6.2831853, R = uFilR;
     float d = 1e9;
     float ang = atan(q.y, q.x);
-    if (uArcLen >= 3.1410 || mod(ang - uArcStart, 3.14159265) <= uArcLen) {
+    if (uFilRing > 0.5 && (uArcLen >= 3.1410 || mod(ang - uArcStart, 3.14159265) <= uArcLen)) {
       d = abs(length(q) - R);
       float n = floor(uFilTicks + 0.5);
       if (n >= 1.0) {
@@ -295,11 +374,12 @@ export const fragment = /* glsl */ `
     return length(o + d * t - a - e * s);
   }
   /** How much of a pixel the reticle covers, seen along a ray into the glass from n, turned as the ball is. px: a pixel, in radii. */
-  float filament(vec3 n, vec3 into, mat3 turn, float px) {
+  /** How much of the pixel the reticle covers, and how near the middle of a line it is (for glass rods: bright down the middle, darker at the edges). */
+  vec2 filament(vec3 n, vec3 into, mat3 turn, float px) {
     vec3 ro = transpose(turn) * n, rd = transpose(turn) * normalize(mix(vec3(0.0, 0.0, -1.0), into, uFilBend));
     float far = max(0.0, -2.0 * dot(ro, rd));
     float wire = max(uFilWire, 0.5 * px);
-    float cover = 0.0;
+    float cover = 0.0, core = 0.0;
     if (uFilStyle > 1.5) {
       // Axes: nothing but a dash at each end of the x, y and z axes, along the axis, out toward the glass.
       for (int k = 0; k < 6; k++) {
@@ -307,21 +387,30 @@ export const fragment = /* glsl */ `
         axis *= (k == 0 || k == 2 || k == 4) ? 1.0 : -1.0;
         float d = raySegment(ro, rd, far, axis * uAxisFrom, axis * uAxisTo);
         cover = max(cover, 1.0 - smoothstep(wire - 0.6 * px, wire + 0.6 * px, d));
+        core = max(core, 1.0 - clamp(d / wire, 0.0, 1.0));
       }
-      return cover;
+      return vec2(cover, core);
     }
     if (abs(rd.z) > 1e-4) {
       // Seen at a slant, a pixel takes in more of the plane.
       float slant = 1.0 / max(0.2, abs(rd.z));
       float aa = 0.6 * px * slant, half_ = wire * sqrt(slant);
       float t = -ro.z / rd.z;
-      if (t > 0.0 && t < far) cover = 1.0 - smoothstep(half_ - aa, half_ + aa, filamentFlat((ro + rd * t).xy));
+      if (t > 0.0 && t < far) {
+        float d = filamentFlat((ro + rd * t).xy);
+        cover = 1.0 - smoothstep(half_ - aa, half_ + aa, d);
+        core = 1.0 - clamp(d / half_, 0.0, 1.0);
+      }
       if (uFilPoles > 0.5) {
         // A small flat circle at the inner end of each pole dash.
         for (int j = 0; j < 2; j++) {
           float z = j == 0 ? 0.72 : -0.72;
           float tc = (z - ro.z) / rd.z;
-          if (tc > 0.0 && tc < far) cover = max(cover, 1.0 - smoothstep(0.8 * half_ - aa, 0.8 * half_ + aa, abs(length((ro + rd * tc).xy) - 0.035)));
+          if (tc > 0.0 && tc < far) {
+            float d = abs(length((ro + rd * tc).xy) - 0.035);
+            cover = max(cover, 1.0 - smoothstep(0.8 * half_ - aa, 0.8 * half_ + aa, d));
+            core = max(core, 1.0 - clamp(d / (0.8 * half_), 0.0, 1.0));
+          }
         }
       }
     }
@@ -331,9 +420,10 @@ export const fragment = /* glsl */ `
         float s = j == 0 ? 1.0 : -1.0;
         float d = raySegment(ro, rd, far, vec3(0.0, 0.0, s * 0.77), vec3(0.0, 0.0, s * 0.9));
         cover = max(cover, 1.0 - smoothstep(wire - 0.6 * px, wire + 0.6 * px, d));
+        core = max(core, 1.0 - clamp(d / wire, 0.0, 1.0));
       }
     }
-    return cover;
+    return vec2(cover, core);
   }
 
   /** The backdrop's stripes at a place, in pixels from the middle of the page: 1 in the light, 0 in the dark. */
@@ -566,7 +656,7 @@ export const fragment = /* glsl */ `
     vec2 ink = textureGrad(uSheet, uv, dx * k, dy * k).rg;
     float shown = smoothstep(uFade.x, uFade.y, at.x / uPage.x + 0.5);
     // Stacked, the headline is above.
-    if (uPage.x <= 800.0) shown = smoothstep(0.3, 0.62, at.y / uPage.y + 0.5);
+    if (uPage.x <= 800.0 || uStacked > 0.5) shown = smoothstep(0.3, 0.62, at.y / uPage.y + 0.5);
     shown *= 1.0 - smoothstep(1.0 - uEdges, 1.0, abs(at.y) / (uPage.y * 0.5));
     shown = mix(1.0, shown, uVeil);
     // Off, no research anywhere: no ink, on the page or through the orbs.
@@ -575,7 +665,7 @@ export const fragment = /* glsl */ `
   /** How much of the field shows at a place on the page: none by the headline, fading in toward the right, and off at the top and bottom. */
   float fieldShown(vec2 at) {
     float shown = smoothstep(uFade.x, uFade.y, at.x / uPage.x + 0.5);
-    if (uPage.x <= 800.0) shown = smoothstep(0.3, 0.62, at.y / uPage.y + 0.5);
+    if (uPage.x <= 800.0 || uStacked > 0.5) shown = smoothstep(0.3, 0.62, at.y / uPage.y + 0.5);
     shown *= 1.0 - smoothstep(1.0 - uEdges, 1.0, abs(at.y) / (uPage.y * 0.5));
     return mix(1.0, shown, uVeil);
   }
@@ -727,13 +817,15 @@ export const fragment = /* glsl */ `
     // The six circles in glass: where a tube is, it bends what is seen behind it.
     float tubeCover = 0.0;
     vec3 tubeNormal = vec3(0.0, 0.0, 1.0), tubeView = vec3(0.0, 0.0, -1.0);
-    bool glassRings = uFilOn > 0.5 && uFilStyle > 0.5 && uFilStyle < 1.5 && uHexGlass > 0.5;
-    if (glassRings) tubeCover = hexGlass(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], 1.0 / (uRatio * o.z), tubeNormal, tubeView);
+    bool glassTubes = uFilOn > 0.5 && uFilStyle < 0.5 && uFilTubes > 0.5;
+    bool glassRings = (uFilOn > 0.5 && uFilStyle > 0.5 && uFilStyle < 1.5 && uHexGlass > 0.5) || glassTubes;
+    if (glassTubes) tubeCover = reticleTubes(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], 1.0 / (uRatio * o.z), tubeNormal, tubeView);
+    else if (glassRings) tubeCover = hexGlass(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], 1.0 / (uRatio * o.z), tubeNormal, tubeView);
     // Its face toward the reader.
     if (dot(tubeNormal, tubeView) > 0.0) tubeNormal = -tubeNormal;
     // Disks bend light only through their flat faces: their rounded edge, turning sharply, would bend in light from far off and draw a stroke round them.
     float tubeFace = 1.0;
-    if (glassRings && uHexShape > 0.5) tubeFace = smoothstep(0.55, 0.95, abs((transpose(uSpin[self]) * tubeNormal).z));
+    if (glassRings && !glassTubes && uHexShape > 0.5) tubeFace = smoothstep(0.55, 0.95, abs((transpose(uSpin[self]) * tubeNormal).z));
     float e = min(1.35, pow(1.0 / max(0.35, length(uLamp - vec3(uPhoneAt, o.w)) / (720.0 * uUnit)), uFalloff)) * uStrength;
     vec3 lampLight = uLampColor * e;
 
@@ -910,7 +1002,17 @@ export const fragment = /* glsl */ `
       color = mix(color, uFilColor, seenDial.x);
       color = mix(color, uDialAccent, seenDial.y);
       color = mix(color, uDialInk, seenDial.z);
-    } else if (uFilOn > 0.5) color = mix(color, uFilColor, filament(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z));
+    } else if (uFilOn > 0.5 && !glassTubes) {
+      vec2 fil = filament(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z);
+      if (uFilGlass > 0.5) {
+        // Glass rods: clear and bright down the middle, a little darker and cooler at their edges, with a soft highlight along them.
+        float rim = fil.x * (1.0 - fil.y);
+        vec3 rod = mix(color, vec3(1.0), 0.45 * fil.y);
+        rod = mix(rod, rod * vec3(0.78, 0.84, 0.95), smoothstep(0.0, 1.0, rim) * 0.85);
+        rod += vec3(0.35) * pow(fil.y, 6.0);
+        color = mix(color, min(rod, vec3(1.0)), fil.x);
+      } else color = mix(color, uFilColor, fil.x);
+    }
 
     float half_ = max(uWeight * 0.5 * o.z, 0.55);
     float off = reticle(p / uReticle, uArcs[self]) * uReticle * o.z - half_;
@@ -962,7 +1064,7 @@ export const fragment = /* glsl */ `
       vec3 seen = orb(p, min(r, 0.9995), i);
       // Quieter than all else, and quieter still where the page fades.
       vec2 c = uOrbs[i].xy;
-      float shown = uPage.x <= 800.0 ? smoothstep(0.3, 0.62, c.y / uPage.y + 0.5) : smoothstep(uFade.x, uFade.y, c.x / uPage.x + 0.5);
+      float shown = (uPage.x <= 800.0 || uStacked > 0.5) ? smoothstep(0.3, 0.62, c.y / uPage.y + 0.5) : smoothstep(uFade.x, uFade.y, c.x / uPage.x + 0.5);
       shown *= 1.0 - smoothstep(1.0 - uEdges, 1.0, abs(c.y) / (uPage.y * 0.5));
       float fade = 1.0 - (1.0 - uOrbFade) * mix(0.55, 1.0, shown) * (1.0 - uLook[i]);
       seen = mix(seen, ground(at, px), fade);

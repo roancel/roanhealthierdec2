@@ -13,6 +13,7 @@ const groups = [
     title: "December 2",
     links: [
       { label: "Reticles · Line transition (saved)", href: "/sandbox/reticle-transition-saved" },
+      { label: "High contrast orb sketch", href: "/sandbox/reticle-orbs-globe" },
     ],
   },
   {

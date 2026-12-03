@@ -125,6 +125,8 @@ export function createLenses(parts: Parts, dials: Dials) {
 
   /** The colours for the mode the page is in. */
   const colours = () => {
+    const g = dials.glass.values;
+    if (g.on) return { page: g.background, research: g.research, tick: g.tick, accent: accentHex(dials), words: g.words };
     if (dials.mode.values.dark) return { ...dials.dark.values, accent: accentHex(dials) };
     return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: accentHex(dials), words: "#000000" };
   };
@@ -312,7 +314,64 @@ export function createLenses(parts: Parts, dials: Dials) {
     });
   };
 
+  /** The frosted globe, drawn once for its settings and laid under each dial's ticks: frost over what shows through, a dark pool in its lower part, glowing above, its edge coming apart into colour, and a bright line round it. */
+  let glassDisc: HTMLCanvasElement | null = null;
+  const paintGlass = () => {
+    const g = dials.glass.values;
+    if (!g.on) return null;
+    const N = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = N;
+    const ctx = canvas.getContext("2d")!;
+    const image = ctx.createImageData(N, N);
+    const [frost, pool, glow, behind] = [g.frost, g.pool, g.glow, g.background].map((hex) => rgb(hex).map((v) => v / 255));
+    const step = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const spread = [-0.026, 0.006, 0.046].map((v) => v * g.fringe);
+    const f = g.frosting;
+    const T = [0, 0, 0];
+    const E = [0, 0, 0];
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const x = ((i + 0.5) / N) * 2 - 1;
+        const y = ((j + 0.5) / N) * 2 - 1;
+        const r = Math.hypot(x, y);
+        const cover = Math.min(1, Math.max(0, (1 - r) * (N / 2) + 0.5));
+        if (cover <= 0) continue;
+        const paler = 1 + 0.22 * r ** 4;
+        const dim = 1 - (0.5 * step(0.86, 1, r) + 0.25 * step(0.97, 1, r)) * 0.15;
+        const line = g.rim * (0.35 * step(0.82, 0.985, r) + 0.65 * step(0.965, 0.993, r));
+        for (let c = 0; c < 3; c++) {
+          // Each colour a little larger or smaller than the next, so the pool's edge comes apart.
+          const k = 1 + spread[c] * 2.2;
+          const ox = x / (0.66 * g.poolSize * k);
+          const oy = (y - 0.43) / (0.5 * g.poolSize * k);
+          const length = Math.hypot(ox, oy);
+          const e = length - 1;
+          // Soft where it meets the glow above, crisp below.
+          const soft = 0.42 + (0.035 - 0.42) * step(-0.7, 0.35, oy / Math.max(length, 1e-3));
+          const inside = 1 - step(-soft, 0.015, e);
+          const lit = Math.min(1, Math.max(0, Math.exp(-Math.max(0, e) * g.reach) * (1 - inside) * step(1, 0.2, -oy + 0.6) * g.glowing));
+          const deep = pool[c] * (0.7 + 0.3 * Math.min(1, Math.max(0, -oy)));
+          // What comes through from behind, and what the glass adds of its own.
+          T[c] = (1 - f) * (1 - lit) * (1 - inside) * dim * (1 - line);
+          E[c] = (((f * Math.min(1, frost[c] * paler)) * (1 - lit) + lit * glow[c]) * (1 - inside) + inside * deep) * dim * (1 - line) + line;
+        }
+        // As one colour over the page: exact where every colour lets the same through, close at the coloured edge.
+        const alpha = 1 - (T[0] + T[1] + T[2]) / 3;
+        const o = (j * N + i) * 4;
+        for (let c = 0; c < 3; c++) image.data[o + c] = Math.round(255 * Math.min(1, Math.max(0, (E[c] + behind[c] * (T[c] - (1 - alpha))) / Math.max(alpha, 1e-3))));
+        image.data[o + 3] = Math.round(255 * alpha * cover);
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas;
+  };
+
   const restyle = () => {
+    glassDisc = paintGlass();
     const ink = dials.lens.values;
     const c = colours();
     for (const plane of parts.planes) {
@@ -369,6 +428,11 @@ export function createLenses(parts: Parts, dials: Dials) {
     const px = r.canvas.width / room;
     g.setTransform(px, 0, 0, px, 0, 0);
     g.clearRect(0, 0, room, room);
+    // The glass under the ticks: as big as the disc, wherever it is and however big.
+    if (glassDisc) {
+      const R = DISC.r * s;
+      g.drawImage(glassDisc, cx - R, cy - R, R * 2, R * 2);
+    }
     const d = dials.dial.values;
     const ticks = Math.round(d.ticks);
     const outer = DIAL.r * s;
@@ -558,6 +622,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     dials.page.subscribe(resize),
     dials.dark.subscribe(restyle),
     dials.mode.subscribe(restyle),
+    dials.glass.subscribe(restyle),
   ];
 
   arrangePlanes();

@@ -8,6 +8,30 @@ export function mountControls(onReplay: () => void = () => {}) {
   const mode = createSettingsKit("Mode", {
     dark: false,
   }, "reticle-flat-mode-1");
+  /** From the frosted globes (High contrast orb sketch): each reticle a disc of frosted glass, a dark pool in its lower part glowing pink above and coming apart in colour at its edge, on a slate sky. Always there, never wiped in or out. Off, the flat look as it was. */
+  const glass = createSettingsKit("Glass", {
+    on: true,
+    background: "#4b5373",
+    /** How much darker it is above, and paler below. */
+    sky: [0.42, 0, 1, 0.01] as Dial,
+    phone: "#fdfdfb",
+    research: "#eceae4",
+    tick: "#ffffff",
+    words: "#f2f2f0",
+    frost: "#6a7699",
+    /** How much the frost hides what is seen through it. */
+    frosting: [0.6, 0, 1, 0.01] as Dial,
+    pool: "#0d0e17",
+    poolSize: [1, 0.5, 1.4, 0.01] as Dial,
+    glow: "#f2dfe6",
+    glowing: [0.9, 0, 1.5, 0.01] as Dial,
+    /** How far the glow reaches up from the pool, the smaller the further. */
+    reach: [3.2, 0.5, 15, 0.1] as Dial,
+    /** How far the pool's edge comes apart into colour. */
+    fringe: [1.05, 0, 3, 0.01] as Dial,
+    /** The bright line at its edge. */
+    rim: [0.55, 0, 1, 0.01] as Dial,
+  }, "reticle-flat-glass-1");
   /** The one accent, as hue, saturation and lightness: the reticles, the data, logos, phones and lines. Lightness in dark mode is its own. */
   const accent = createSettingsKit("Accent", {
     hue: [212, 0, 360, 1] as Dial,
@@ -78,7 +102,7 @@ export function mountControls(onReplay: () => void = () => {}) {
   }, "reticle-flat-entrance-1", true, (action) => {
     if (action === "replay") onReplay();
   });
-  return { mode, accent, reticles, lens, dial, page, dark, entrance };
+  return { mode, glass, accent, reticles, lens, dial, page, dark, entrance };
 }
 
 export type Dials = ReturnType<typeof mountControls>;

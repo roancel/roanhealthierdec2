@@ -58,8 +58,9 @@
 /* The small menu: a soft pill holding three, the chosen one in white. */
 .txTabs {
   position: absolute;
-  left: calc(176px * var(--u));
-  top: calc(173px * var(--u));
+  /* Placed as the phone is: across as a share of the window, and up and down from the middle. */
+  left: calc(100vw * 176 / 1728);
+  top: calc(50% - 385.5px * var(--u));
   display: flex;
   gap: calc(5px * var(--u));
   padding: calc(5px * var(--u));
@@ -126,8 +127,8 @@
 
 .txCopy {
   position: absolute;
-  left: calc(174px * var(--u));
-  top: calc(417px * var(--u));
+  left: calc(100vw * 174 / 1728);
+  top: calc(50% - 141.5px * var(--u));
   width: calc(616px * var(--u));
 }
 

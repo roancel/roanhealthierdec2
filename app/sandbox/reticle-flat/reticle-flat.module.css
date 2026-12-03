@@ -1380,10 +1380,14 @@
   letter-spacing: -0.03em;
 }
 
+/* Set like the subhead on the pages after: same size and weight, in 60% grey. */
 .flat .note {
   margin: 0;
-  font-size: 16px;
+  font-size: max(15px, calc(22 * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
   letter-spacing: -0.01em;
+  opacity: 0.6;
 }
 
 .flat .actions {
@@ -1542,7 +1546,8 @@
    blurred 5.5px, at 40% and multiplied into the page. A page-coloured fade over it (.veil) takes it off toward the bottom left. */
 .flat .blurred {
   pointer-events: none;
-  opacity: 0.4;
+  /* Not blurred now: just faint. */
+  opacity: 0.16;
   mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(90deg, transparent calc(100% * 886 / 1728), #000 calc(100% * 896 / 1728));
   mask-image: linear-gradient(90deg, transparent calc(100% * 886 / 1728), #000 calc(100% * 896 / 1728));
@@ -1550,12 +1555,11 @@
 
 /* The blur on the sheet inside, kept on a layer of its own: drawn once, not again each time the lenses move the cut-outs in front of it. */
 .flat .blurred > .plane {
-  filter: blur(5.5px);
   will-change: transform;
 }
 
 .stage.flat[data-theme="dark"] .blurred {
-  opacity: 0.35;
+  opacity: 0.14;
   mix-blend-mode: screen;
 }
 

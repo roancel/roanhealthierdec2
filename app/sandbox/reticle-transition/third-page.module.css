@@ -5,8 +5,9 @@
   --ink: #1e1e1e;
   --soft: rgb(30 30 30 / 0.5);
   position: absolute;
-  left: calc(926px * var(--u));
-  top: calc(150px * var(--u));
+  /* Where the phone is: its right edge a share of the window in, and its middle at the window's. */
+  right: calc(100vw * 162 / 1728);
+  top: calc(50% - 408.5px * var(--u));
   width: calc(640px * var(--u));
   height: calc(820px * var(--u));
   overflow: hidden;

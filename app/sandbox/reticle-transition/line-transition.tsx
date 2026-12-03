@@ -31,7 +31,7 @@ let look = { paper: "#ffffff", dark: false };
 /** Screens of scroll, once the next section is in, over which it moves on to the one after: words, menu and phone into the frame. */
 const SWAP = 1.3;
 /** Seconds the change from one tab to the next takes. */
-const CHANGE = 0.8;
+const CHANGE = 0.45;
 const smooth = (x: number) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
@@ -173,21 +173,16 @@ export default function LineTransition() {
       tabs.style.setProperty("--q", q.toFixed(4));
       [...tabs.querySelectorAll("span")].forEach((tab, k) => tab.style.setProperty("--on", String(k === 0 ? 1 - q : k === 1 ? q : 0)));
       const [before, after] = [...headsRef.current!.children] as HTMLElement[];
-      // Overlapping, so there is always a headline.
-      const out = smooth(q / 0.6);
-      const into = smooth((q - 0.4) / 0.6);
-      const lift = 16 * Number(pin.style.getPropertyValue("--u") || 1);
-      before.style.opacity = String(1 - out);
-      before.style.transform = `translateY(${(-out * lift).toFixed(2)}px)`;
-      after.style.opacity = String(into);
-      after.style.transform = `translateY(${((1 - into) * lift).toFixed(2)}px)`;
+      // A quick crossfade, in place: no movement.
+      before.style.opacity = String(1 - smooth(q / 0.4));
+      after.style.opacity = String(smooth((q - 0.3) / 0.4));
       // The phone goes quickly; then, once it has, the frame comes in.
       const phones = phoneRef.current!;
       phones.style.opacity = String(1 - smooth(q / 0.3));
       phones.style.visibility = q >= 0.3 ? "hidden" : "";
       const frame = frameRef.current!;
-      frame.style.opacity = String(smooth((q - 0.35) / 0.55));
-      frame.style.visibility = q <= 0.35 ? "hidden" : "";
+      frame.style.opacity = String(smooth((q - 0.3) / 0.5));
+      frame.style.visibility = q <= 0.3 ? "hidden" : "";
       frame.style.pointerEvents = q > 0.9 ? "" : "none";
     };
     const target = () => (innerHeight - track.getBoundingClientRect().top) / innerHeight;

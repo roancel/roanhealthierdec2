@@ -1,0 +1,526 @@
+/* One conversation on the phone, laid out exactly as the Figma frame "Phone screen (as built)" (402 wide):
+   every piece at its own place and size, and the canvas scrolled to keep the newest in view. */
+.app {
+  --ink: #1e1e1e;
+  --blue: #1a85ff;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: #fff;
+  border-radius: 56px;
+  overflow: hidden;
+}
+
+/* Figma's cap-height trim on its text. */
+.date span,
+.title,
+.copy,
+.bubble p,
+.reply,
+.quote,
+.stepCopy > span,
+.avatar span,
+.primary span,
+.secondary span {
+  text-box: trim-both cap alphabetic;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1300px;
+  transition: transform 900ms var(--ease);
+}
+
+/* The header: what scrolls under it blurs, then fades to white, from 170 down to the status bar. */
+.headerBlur {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 170px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(#000 45%, transparent);
+  pointer-events: none;
+}
+
+.statusShade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 160px;
+  background: linear-gradient(#fff 55%, rgb(255 255 255 / 0%));
+  pointer-events: none;
+}
+
+/* The logo (31.5 tall) and the avatar (55), fixed over what scrolls, their middles on one line, 93 down. */
+.logo {
+  position: absolute;
+  left: 24px;
+  top: 77.25px;
+  width: 54.539px;
+  height: auto;
+}
+
+.avatar {
+  position: absolute;
+  left: 316px;
+  top: 65.5px;
+  width: 55px;
+  height: 55px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/* Each piece comes in where it belongs. */
+.lead,
+.copy,
+.copy p,
+.card,
+.bubble,
+.reply,
+.brief,
+.buttons {
+  transition: opacity 600ms var(--ease), transform 700ms var(--ease);
+}
+
+.lead:not([data-in]),
+.copy:not([data-in]),
+.copy p[data-later],
+.card:not([data-in]),
+.bubble:not([data-in]),
+.reply:not([data-in]),
+.brief:not([data-in]),
+.buttons:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Auto layout at 24, 168, 337 wide: 24 between the lead and the copy. */
+.opening {
+  position: absolute;
+  left: 24px;
+  top: 168px;
+  width: 337px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 16 between the date and the title. */
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.date {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--blue);
+}
+
+.date i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.title {
+  margin: 0;
+  width: 323px;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -1.44px;
+  color: var(--ink);
+}
+
+.copy {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.17px;
+  color: var(--ink);
+}
+
+.copy p,
+.reply p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.muted {
+  color: rgb(30 30 30 / 60%);
+}
+
+/* Thinking, while the orbs search, in the trials' place. */
+.looking {
+  position: absolute;
+  left: 24px;
+  top: 402px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* As large as the copy above it. */
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.17px;
+  color: rgb(30 30 30 / 55%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.looking[data-in] {
+  opacity: 1;
+}
+
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid rgb(30 30 30 / 18%);
+  border-top-color: var(--blue);
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, rgb(30 30 30 / 45%) 0%, rgb(30 30 30 / 45%) 35%, rgb(30 30 30 / 90%) 50%, rgb(30 30 30 / 45%) 65%, rgb(30 30 30 / 45%) 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite, rise 500ms var(--ease) both;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The trials: 354 by 96, at 24, 402 and 24, 506; their content at 23, 23 inside, 16 between the count and the copy. */
+.card {
+  position: absolute;
+  left: 24px;
+  width: 354px;
+  height: 96px;
+  box-sizing: border-box;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card1 {
+  top: 402px;
+}
+
+.card2 {
+  top: 506px;
+}
+
+.count {
+  position: absolute;
+  left: 23px;
+  top: 23px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #f3f3f2;
+  font: 500 22px/1.25 Inter, "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.22px;
+  color: var(--ink);
+}
+
+.cardCopy {
+  position: absolute;
+  left: 87px;
+  top: 23px;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.cardCopy b {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.17px;
+  color: var(--ink);
+}
+
+.cardCopy small {
+  font-size: 13px;
+  line-height: 1.25;
+  color: rgb(30 30 30 / 50%);
+}
+
+.cardCopy em {
+  font-style: normal;
+  color: rgb(26 133 255 / 60%);
+}
+
+.cardCopy em.light {
+  color: #76b6ff;
+}
+
+/* The question: at 626, 24 from the right; 18 all round, the top right corner square. */
+.bubble {
+  position: absolute;
+  right: 24px;
+  top: 626px;
+  padding: 18px;
+  border-radius: 24px 0 24px 24px;
+  background: var(--blue);
+}
+
+.bubble p {
+  margin: 0;
+  width: 263px;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: -0.17px;
+  color: #fff;
+  text-wrap: balance;
+}
+
+/* The reply: at 24, 717, 337 wide. */
+.reply {
+  position: absolute;
+  left: 24px;
+  top: 717px;
+  width: 337px;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.17px;
+  color: var(--ink);
+}
+
+/* The research brief: at 24, 841, 354 wide; padded 24 / 24 / 8; 32 above the buttons. */
+.brief {
+  position: absolute;
+  left: 24px;
+  top: 841px;
+  width: 354px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 24px 8px;
+  border-radius: 16px;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+/* 14 under the quote. */
+.researching {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quote {
+  margin: 0;
+  width: 314px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.17px;
+  text-indent: calc(-0.45 * 17px);
+  color: var(--ink);
+}
+
+/* 12 between steps; 10 between the icon and the words, and between a step and its note. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+
+.stepCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stepNote {
+  color: rgb(30 30 30 / 50%);
+  text-box: trim-both cap alphabetic;
+}
+
+.steps li[data-state="waiting"] {
+  color: rgb(30 30 30 / 45%);
+}
+
+.steps i {
+  flex: none;
+  position: relative;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid rgb(30 30 30 / 30%);
+}
+
+.steps li[data-state="doing"] i {
+  border-color: rgb(30 30 30 / 18%);
+  border-top-color: var(--ink);
+  animation: spin 900ms linear infinite;
+}
+
+.steps li[data-state="done"] i {
+  border: 0;
+  background: var(--ink);
+  animation: pop 360ms var(--ease) both;
+}
+
+.steps li[data-state="done"] i::after {
+  content: "";
+  position: absolute;
+  left: 4.6px;
+  top: 3px;
+  width: 3.5px;
+  height: 6.5px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+/* The buttons: 338 by 56, 8 apart. */
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: grid;
+  place-items: center;
+  width: 338px;
+  height: 56px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.17px;
+}
+
+.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.secondary {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* The chat bar: 366 by 54, 18 in from either side and 31 up from the bottom; the send button 42 round, 6 in. */
+.chatShade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 120px;
+  background: linear-gradient(rgb(255 255 255 / 0%), #fff 40%);
+  pointer-events: none;
+}
+
+.chat {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 31px;
+  height: 54px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 20px;
+  border: 1px solid #e6e6e6;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 7%);
+  font-size: 17px;
+  letter-spacing: -0.17px;
+  color: #9a9a9a;
+}
+
+.chat span {
+  text-box: trim-both cap alphabetic;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #3d85f5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .spinner,
+  .shimmer,
+  .steps i {
+    transition: none;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,86 @@
+/* Visit brief: builds on the records panel (records-working.module.css); these are the extras. */
+.header {
+  align-items: flex-start;
+}
+.titles {
+  display: grid;
+  gap: 2px;
+}
+.sub {
+  font-size: 10.5px;
+  color: #8b9094;
+}
+/* The working title shimmers like the records panel's active status. */
+.working {
+  color: transparent;
+  background: linear-gradient(90deg, #1d2326 0%, #1d2326 35%, #a9aeb1 50%, #1d2326 65%, #1d2326 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/* Rows wait as "up next" (empty) until their question is written. */
+.row[data-state="next"] {
+  opacity: 0.6;
+}
+
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  background: currentColor;
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Footer in the guidance-card style (pill + meta), revealed once the brief is ready. */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 4px 2px;
+  font-size: 11px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.footer[data-ready="true"] {
+  opacity: 1;
+  transform: none;
+}
+.action {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #1d2326;
+  color: #fff;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.meta {
+  color: #8b9094;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .working,
+  .caret {
+    animation: none;
+  }
+  .working {
+    color: #1d2326;
+  }
+  .footer {
+    transition: none;
+  }
+}

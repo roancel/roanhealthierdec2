@@ -18,7 +18,7 @@ interface Trip {
 }
 
 /** look: 0 is glass, 1 the outline of a reticle. since: seconds at rest; from and turns: where its dial starts looking, and how far round it goes before it finds. */
-export interface Roller { x: number; y: number; turn: THREE.Quaternion; trip: Trip | null; rest: number; look: number; since: number; from: number; turns: number; blue?: number; /** Sent on: no longer blue, though not yet gone. */ leaving?: boolean; /** Off the page, waiting for the next question. */ away?: boolean; /** Sent off, and not yet gone. */ waiting?: boolean; /** The one it goes after, and how long it has waited for it. */ after?: Roller; held?: number }
+export interface Roller { x: number; y: number; turn: THREE.Quaternion; trip: Trip | null; rest: number; look: number; since: number; from: number; turns: number; blue?: number; /** Sent on: no longer blue, though not yet gone. */ leaving?: boolean; /** Off the page, waiting for the next question. */ away?: boolean; /** Sent off, and not yet gone. */ waiting?: boolean; /** The one it goes after, and how long it has waited for it. */ after?: Roller; held?: number; /** How far its rings of dots have fanned apart, while it rolls. */ spread?: number }
 
 const SAME = new THREE.Quaternion();
 

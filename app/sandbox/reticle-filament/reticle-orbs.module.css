@@ -30,9 +30,13 @@
 }
 
 .stage {
+  /* The content column: 70vw, never under 1000px (or the window less 24px a side, where that is narrower), centred. */
+  --column: max(70vw, min(1000px, 100vw - 48px));
+  --margin: calc((100vw - var(--column)) / 2);
   --fg: #eee;
   position: relative;
-  height: 100svh;
+  /* A first screen, and 200 more below it for the orbs to roam into and the page to fade out over, out of sight. */
+  height: calc(100svh + 200px);
   overflow: hidden;
   background: var(--paper, #0b0b0a);
 }
@@ -278,6 +282,8 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  /* Softly into the paper at the bottom, so the shadows (and the field) do not end on a hard edge where the next section starts. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
 }
 
 
@@ -289,8 +295,9 @@
 
 .device {
   position: absolute;
-  right: calc(100vw * 259.76 / 1728);
-  top: calc(50% + 0.5px);
+  right: var(--margin);
+  /* 36 below the middle of the first screen, leaving room above it for the view pill. */
+  top: calc(50svh + 36.5px);
   width: calc(353.245 * var(--u));
   height: calc(768 * var(--u));
   border-radius: calc(61.51 * var(--u));
@@ -320,12 +327,13 @@
   text-box: trim-both cap alphabetic;
 }
 
+/* The wordmark, then the links beside it, all 32 apart; the one call to act out on the right. */
 .top {
-  top: calc(50 * var(--u));
-  inset-inline: 5.903vw;
+  top: 24px;
+  inset-inline: var(--margin);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 32px;
 }
 
 .top a {
@@ -333,24 +341,41 @@
   text-decoration: none;
 }
 
+/* Everything in the header at 16px, but the wordmark: the mark, then the name, its capitals as tall as the mark. */
+.top .name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top .name img {
+  display: block;
+}
+
 .name {
-  font-size: max(15px, calc(20 * var(--u)));
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
 
 .top nav {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: calc(64 * var(--u));
-  font-size: max(15px, calc(20 * var(--u)));
+  gap: 32px;
+  font-size: 16px;
   letter-spacing: -0.02em;
 }
 
 /* The one call to act, as a button. */
+/* Log in, as the links are, pushed out to the right beside Sign Up. */
+.top nav a[data-login] {
+  margin-left: auto;
+}
+
 .top nav a[data-strong] {
-  padding: calc(20 * var(--u)) calc(28 * var(--u));
-  border-radius: calc(12 * var(--u));
+  padding: 13px 20px;
+  border-radius: 999px;
   background: #0d0d0d;
   color: #fff;
 }
@@ -360,9 +385,9 @@
 }
 
 .hero {
-  left: 5.903vw;
+  left: var(--margin);
   width: min(705px, 44vw);
-  top: 50%;
+  top: 50svh;
   transform: translateY(-50%);
 }
 
@@ -372,7 +397,7 @@
 }
 
 .headline {
-  margin: 32px 0 0;
+  margin: 0;
   white-space: nowrap;
   display: flex;
   flex-direction: column;
@@ -380,6 +405,27 @@
   font: inherit;
   font-size: clamp(26px, 2.78vw, 48px);
   letter-spacing: -0.03em;
+}
+
+/* HIPAA-grade encryption, small, in the brand blue, 28 above the headline. */
+.hero .trust {
+  margin: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  font-size: 14px;
+  letter-spacing: -0.005em;
+  color: #1a85ff;
+}
+
+.trust svg {
+  flex: none;
+  display: block;
+}
+
+.trust span {
+  text-box: trim-both cap alphabetic;
 }
 
 .note {
@@ -399,11 +445,11 @@
   gap: 8px;
 }
 
+/* Pills side by side, padded 20 all round; Get started in black. */
 .actions a {
   box-sizing: border-box;
-  border-radius: 12px;
-  width: min(240px, 14vw);
-  padding: 20px 0;
+  border-radius: 999px;
+  padding: 20px;
   background: color-mix(in srgb, var(--fg) 4%, transparent);
   color: inherit;
   text-align: center;
@@ -413,6 +459,15 @@
 
 .actions a:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+.actions a:first-child {
+  background: #11110f;
+  color: #fff;
+}
+
+.actions a:first-child:is(:hover, :focus-visible) {
+  background: #2a2a27;
 }
 
 :is(.top, .hero) a:focus-visible {
@@ -566,7 +621,7 @@
 
 .compliance {
   position: absolute;
-  left: 5.903vw;
+  left: var(--margin);
   bottom: 48px;
   display: flex;
   align-items: center;
@@ -1267,7 +1322,8 @@
 
 /* Orb instances to tab through (← / → too), and save the panels as a new one. */
 .orbStyles {
-  position: absolute;
+  /* Fixed: it stays at hand as the page scrolls on below the hero. */
+  position: fixed;
   left: 50%;
   bottom: 28px;
   z-index: 5;
@@ -1440,7 +1496,7 @@
 
 /* Hide or show the tools (the bar, the panels, the preview), top left. Faint while they are hidden, until hovered. */
 .toolsToggle {
-  position: absolute;
+  position: fixed;
   left: 10px;
   top: 10px;
   z-index: 6;
@@ -1477,4 +1533,59 @@
   height: 100%;
   pointer-events: none;
   z-index: 4;
+}
+
+/* The phone's views: one pill, centred over the phone, 20 above it; the chosen one raised in white. */
+.views {
+  --u: min(100vw / 1728, 100svh / 1000);
+  position: absolute;
+  left: calc(100vw - var(--margin) - 353.245 * var(--u) / 2);
+  top: calc(50svh + 36.5px - 384 * var(--u) - 20px);
+  transform: translate(-50%, -100%);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  /* Solid, not see-through. */
+  background: #ebebe8;
+  font: 500 14px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  z-index: 3;
+}
+
+/* The same padding all round; its icon 6 to the left of its name. */
+.views button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #73736e;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.views button span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+.views button svg {
+  flex: none;
+  display: block;
+}
+
+.views button[aria-selected="true"] {
+  background: #fff;
+  color: #11110f;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 4px 12px rgb(0 0 0 / 5%);
+}
+
+@media (max-width: 800px) {
+  .views {
+    display: none;
+  }
 }

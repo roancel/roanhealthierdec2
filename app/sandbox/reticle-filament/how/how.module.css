@@ -1,0 +1,73 @@
+/* How Healthier works: three cards up, their labels below. */
+.row {
+  --font-support: "ABC Diatype";
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.step {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The card: a soft sky, in the colors of the orb, under each piece of UI. */
+.card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #eef3ff 0%, #d3e0fd 52%, #a9bff2 100%);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 1 / 0.92;
+  --illustration-inset: 28px;
+}
+
+/* A hairline under each card that fills while it plays. */
+.progress {
+  display: block;
+  height: 2px;
+  margin: 20px 0 22px;
+  border-radius: 999px;
+  background: rgb(17 17 15 / 8%);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: #1a85ff;
+  transform-origin: left center;
+  transition: transform 60ms linear;
+}
+
+.label {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-box: trim-both cap alphabetic;
+}
+
+.note {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 1.4;
+  color: rgb(17 17 15 / 55%);
+}
+
+.step:not([data-active]) .card {
+  filter: saturate(0.85);
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}

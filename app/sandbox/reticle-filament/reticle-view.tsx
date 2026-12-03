@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { createDialRoot } from "dialkit/vanilla";
 import "dialkit/vanilla/styles.css";
@@ -9,8 +9,11 @@ import { DIAL_LABELS } from "./dial-motion";
 import { applyInstance, captureInstance, INSTANCES, loadSavedInstances, storeSavedInstances, type Instance } from "./instances";
 import { entranceFrames } from "./entrance";
 import { createOrbs } from "./orbs";
-import Compliance from "./compliance";
 import PhoneScreen from "./phone-screen";
+import ConversationScreen from "./conversation-screen";
+import SummaryScreen from "./summary-screen";
+import ResearchUpdateScreen from "./research-screen";
+import Sections from "./sections";
 import { SHEET } from "./sheet-size";
 import styles from "./reticle-orbs.module.css";
 
@@ -20,13 +23,21 @@ const FONTS = ['400 17px "ABC Diatype"', '500 40px "ABC Diatype"', '700 17px "AB
 
 type Theme = "dark" | "light";
 
+/** The phone's three views, in order. */
+const PHONE_VIEWS = ["Guidance", "Summary", "Research"] as const;
+/** An icon for each: a compass for guidance, a page of lines for the summary, a magnifier for research. */
+const VIEW_ICONS: Record<(typeof PHONE_VIEWS)[number], string> = {
+  Guidance: "M8 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 1 0 0-12.5z M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8z",
+  Summary: "M4 1.75h8a.75.75 0 0 1 .75.75v11a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75v-11A.75.75 0 0 1 4 1.75z M5.75 5.25h4.5 M5.75 8h4.5 M5.75 10.75h2.75",
+  Research: "M7 2.25a4.75 4.75 0 1 0 0 9.5a4.75 4.75 0 1 0 0-9.5z M10.4 10.4 13.75 13.75",
+};
+
 export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
   const floorRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
-  const qrRef = useRef<HTMLDivElement>(null);
   const deviceRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -34,6 +45,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const labelsRef = useRef<HTMLDivElement>(null);
   const vizRef = useRef<SVGSVGElement>(null);
   const patchesRef = useRef<SVGSVGElement>(null);
+  const tracesRef = useRef<SVGSVGElement>(null);
   const topRef = useRef<HTMLCanvasElement>(null);
   // Where the phone has got to, for the orbs, whenever they are ready.
   const orbsRef = useRef<ReturnType<typeof createOrbs>>(null);
@@ -46,8 +58,20 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   // Instances: whole orb setups we are working on, tabbed through in the bar (← / → too); earlier ones, and any saved from the panels, in the archive.
   const dialsRef = useRef<ReturnType<typeof mountReticleControls>>(null);
   const [saved, setSaved] = useState<Instance[]>([]);
-  const [current, setCurrent] = useState(0);
+  // Opens on the first instance in the bar (not one in the archive).
+  const [current, setCurrent] = useState(Math.max(0, INSTANCES.findIndex((i) => !i.archived)));
   const [archiveOpen, setArchiveOpen] = useState(false);
+  // What the phone shows.
+  const [app, setApp] = useState("Research");
+  /** Which of the phone's three views is shown: Guidance (the blood test conversation), Summary (Janet's case) or Research (new ESR1 research). */
+  const [phoneView, setPhoneView] = useState<(typeof PHONE_VIEWS)[number]>("Guidance");
+  /** The views play one after another: once one has played through, the next. */
+  const nextView = () => setPhoneView((view) => PHONE_VIEWS[(PHONE_VIEWS.indexOf(view) + 1) % PHONE_VIEWS.length]);
+  // A new screen in the phone takes its scale too: drawn at the size of the phone it was sketched on.
+  useLayoutEffect(() => {
+    const device = deviceRef.current;
+    if (device && screenRef.current) screenRef.current.style.setProperty("--s", String(device.offsetHeight / 874));
+  }, [app, phoneView]);
   // Tools hidden: no bar, no panels, no preview; just the page, as it would be seen.
   const [toolsHidden, setToolsHidden] = useState(false);
   useEffect(() => {
@@ -140,7 +164,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     const dials = mountReticleControls(() => play());
     dialsRef.current = dials;
     // Starts on the first instance.
-    applyInstance(dials, INSTANCES[0]);
+    applyInstance(dials, INSTANCES.find((i) => !i.archived) ?? INSTANCES[0]);
     const { appearance, entrance, page, day } = dials;
     const readMode = () => {
       themeRef.current = appearance.values.lightMode ? "light" : "dark";
@@ -179,12 +203,14 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         else delete stage.dataset.layout;
         arrange();
       }
-      const hidden = dials.heroOrb.values.show ? "hidden" : "";
+      const hidden = dials.heroOrb.values.show && !dials.heroOrb.values.phone ? "hidden" : "";
       deviceRef.current!.style.visibility = hidden;
       screenRef.current!.style.visibility = hidden;
     };
     showPhone();
-    const subscriptions = [dials.heroOrb.subscribe(showPhone), appearance.subscribe(() => {
+    const readApp = () => setApp(String(dials.screen.values.app));
+    readApp();
+    const subscriptions = [dials.screen.subscribe(readApp), dials.heroOrb.subscribe(showPhone), appearance.subscribe(() => {
       readMode();
       arrange();
     }), page.subscribe(arrange), day.subscribe(arrange)];
@@ -192,7 +218,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (!live) return;
       ready = true;
       arrange();
-      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current, patches: patchesRef.current, top: topRef.current }, dials, isDay);
+      orbs = createOrbs({ stage, plane, canvas: canvasRef.current!, veil: fadeRef.current!, device: deviceRef.current!, hero: heroRef.current!, nav: navRef.current!, labels: labelsRef.current, viz: vizRef.current, patches: patchesRef.current, traces: tracesRef.current, top: topRef.current }, dials, isDay);
       orbsRef.current = orbs;
       orbs?.cue(...stepRef.current);
       // The scene draws the sheet; without one, the page shows its own.
@@ -214,16 +240,30 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   }, []);
 
   return (
+    <>
     <main ref={stageRef} className={styles.stage} data-theme={theme}>
       <div ref={floorRef} className={styles.floor} aria-hidden="true">
         <div ref={planeRef} className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
       <div ref={fadeRef} className={styles.fade} />
       <div ref={deviceRef} className={styles.device} aria-hidden="true" />
+      {/* The phone's three views, one pill above it; the one shown raised in white. */}
+      <div className={styles.views} role="tablist" aria-label="What Healthier shows you">
+        {PHONE_VIEWS.map((view) => (
+          <button key={view} type="button" role="tab" aria-selected={view === phoneView} onClick={() => setPhoneView(view)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={VIEW_ICONS[view]} />
+            </svg>
+            <span>{view}</span>
+          </button>
+        ))}
+      </div>
       <canvas ref={canvasRef} className={styles.orbs} aria-hidden="true" />
       {/* Hero viz: the dash ring and callouts round the hero orb. */}
       <svg ref={vizRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
       <svg ref={patchesRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
+      {/* Thinking traces: a line out of an orb to a tag of what it found. */}
+      <svg ref={tracesRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
       {/* The Figma dial's step labels, centred on the hero orb and played with it. */}
       <div ref={labelsRef} className={styles.dialLabels} aria-hidden="true" style={{ visibility: "hidden" }}>
         {DIAL_LABELS.map((l) => (
@@ -233,21 +273,41 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           </div>
         ))}
       </div>
-      <PhoneScreen ref={screenRef} onStep={onStep} hold={() => !(orbsRef.current?.settled() ?? true)} />
+      {app === "Conversation" ? (
+        phoneView === "Summary" ? (
+          <SummaryScreen ref={screenRef} onStep={onStep} onDone={nextView} />
+        ) : phoneView === "Research" ? (
+          <ResearchUpdateScreen ref={screenRef} onStep={onStep} onDone={nextView} />
+        ) : (
+          <ConversationScreen ref={screenRef} onStep={onStep} hold={() => !(orbsRef.current?.settled() ?? true)} onDone={nextView} />
+        )
+      ) : (
+        <PhoneScreen ref={screenRef} onStep={onStep} hold={() => !(orbsRef.current?.settled() ?? true)} />
+      )}
       <header ref={navRef} className={styles.top}>
-        <Link href="/" className={styles.name}><span>Healthier</span></Link>
+        <Link href="/" className={styles.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/healthier-mark-blue.svg" width="36.36" height="21" alt="" />
+          <span>Healthier</span>
+        </Link>
         <nav aria-label="Main">
           <a href="/landing"><span>How it works</span></a>
           <a href="/landing"><span>What you get</span></a>
           <a href="/landing"><span>FAQ</span></a>
+          <a href="/landing" data-login="true"><span>Log in</span></a>
           <a href="/landing#case" data-strong="true"><span>Sign Up</span></a>
         </nav>
       </header>
       <div ref={heroRef} className={styles.hero}>
-        <Link href="/" aria-label="Healthier home" className={styles.mark}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/healthier-mark-blue.svg" width="36.36" height="21" alt="" />
-        </Link>
+        {/* A small word of trust above the headline, with the rod of Asclepius. */}
+        <p className={styles.trust}>
+          <svg viewBox="0 0 12 28" width="10" height="23" aria-hidden="true">
+            <path d="M6 3.2V26.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M6.4 24.2C2.6 23.2 2.6 20.4 6 19.5C9.4 18.6 9.4 15.8 6 14.9C2.6 14 2.6 11.2 6 10.3C8.4 9.6 9.3 8 8.6 6.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            <ellipse cx="8.2" cy="5.5" rx="1.45" ry="1.05" transform="rotate(-28 8.2 5.5)" fill="currentColor" />
+          </svg>
+          <span>HIPAA-grade encryption</span>
+        </p>
         <h1 className={styles.headline}>
           <span>The entire world of clinical research,</span>
           <span>Put to work on your case.</span>
@@ -258,7 +318,6 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           <a href="/landing"><span>Learn more</span></a>
         </div>
       </div>
-      <Compliance ref={qrRef} />
       {/* A layer over everything, for an orb that goes over the headline and the phone. */}
       <canvas ref={topRef} className={styles.orbsTop} aria-hidden="true" />
       <button type="button" className={styles.toolsToggle} data-hidden={toolsHidden || undefined} onClick={() => setToolsHidden((h) => !h)} aria-pressed={toolsHidden}>
@@ -300,5 +359,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         </button>
       </div>
     </main>
+    {/* The page goes on below the hero. */}
+    <Sections />
+    </>
   );
 }

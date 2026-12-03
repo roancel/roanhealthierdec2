@@ -1,0 +1,261 @@
+/* The page below the hero: the same paper, type and column. */
+.page {
+  /* The hero's unit: its Figma frame, 1728 by 1000, scaled to the window. */
+  --u: min(100vw / 1728, 100svh / 1000);
+  /* The content column, as the hero's: 70vw, never under 1000px (or the window less 24px a side), centred. */
+  --column: max(70vw, min(1000px, 100vw - 48px));
+  --margin: calc((100vw - var(--column)) / 2);
+  background: #f7f7f5;
+  color: #11110f;
+  font: 500 18px/1.4 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.section {
+  box-sizing: border-box;
+  padding: calc(140 * var(--u)) var(--margin);
+}
+
+/* As the hero's headline: two lines, 10 apart, trimmed to the capitals. */
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: inherit;
+  font-size: clamp(26px, 2.78vw, 48px);
+  letter-spacing: -0.03em;
+}
+
+.headline span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+.centred {
+  align-items: center;
+  text-align: center;
+}
+
+/* What Healthier does: headline, dial and points all on the centre line. */
+.understand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(48 * var(--u));
+  padding-top: calc(20 * var(--u));
+}
+
+.pointsWrap {
+  width: 100%;
+}
+
+.points {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.points button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pointNumber {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #1a85ff;
+  text-box: trim-both cap alphabetic;
+}
+
+.pointText {
+  max-width: 30ch;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: rgb(17 17 15 / 38%);
+  transition: color 400ms ease;
+}
+
+.points li[data-active] .pointText {
+  color: #11110f;
+}
+
+.points li:not([data-active]) .pointNumber {
+  color: rgb(17 17 15 / 30%);
+}
+
+.pointProgress {
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin-top: auto;
+  border-radius: 999px;
+  background: rgb(17 17 15 / 8%);
+  overflow: hidden;
+}
+
+.pointProgress span {
+  display: block;
+  height: 100%;
+  background: #1a85ff;
+  transform-origin: left center;
+  transition: transform 60ms linear;
+}
+
+/* Alice: one white card, her portrait full bleed on the left; the text inset evenly all round, by half the old 56 between photo and text. */
+.caseCard {
+  --case-inset: calc(28 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 20px 60px rgb(20 30 60 / 6%);
+  overflow: hidden;
+}
+
+.portrait {
+  margin: 0;
+  min-height: 100%;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.caseText {
+  display: flex;
+  flex-direction: column;
+  padding: var(--case-inset);
+}
+
+.eyebrow {
+  margin: 0 0 28px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: #1a85ff;
+  text-box: trim-both cap alphabetic;
+}
+
+/* In the card, the headline a size down and wrapping on its own. */
+.caseHeadline {
+  display: block;
+  font-size: clamp(24px, 2.2vw, 38px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  margin-top: auto;
+  padding-top: 48px;
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: rgb(17 17 15 / 55%);
+}
+
+.story p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.story p:first-child,
+.ink {
+  color: #11110f;
+}
+
+/* How it works. */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: calc(64 * var(--u));
+}
+
+/* Privacy: the headline, 48 below it the badges, 72 below them the promises, 44 apart; each a size down from the headline. */
+.privacy {
+  padding-bottom: calc(180 * var(--u));
+}
+
+.badges {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badges li {
+  padding: 15px 20px;
+  border: 1px solid rgb(17 17 15 / 8%);
+  border-radius: 8px;
+  background: #ecece9;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.promises {
+  margin: 72px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  font-size: clamp(22px, 2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.promises li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.promises span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+@media (max-width: 900px) {
+  .section {
+    padding: 88px 24px;
+  }
+  .points {
+    grid-template-columns: 1fr;
+  }
+  .caseCard {
+    grid-template-columns: 1fr;
+  }
+  .caseText {
+    padding: 24px;
+  }
+}

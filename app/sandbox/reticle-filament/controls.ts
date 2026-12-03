@@ -5,7 +5,7 @@ import { MAX_ORBS } from "./orbit";
 type Dial = [number, number, number, number];
 
 /** The filaments that can be held in the glass. */
-export const FILAMENTS = ["Reticle", "Six circles", "Axes", "Dial"] as const;
+export const FILAMENTS = ["Reticle", "Six circles", "Axes", "Dial", "Dot rings"] as const;
 
 /** Backdrops only the orbs see. */
 export const BACKDROPS = ["Stripes", "Gradient", "Prism"] as const;
@@ -41,6 +41,12 @@ export function mountReticleControls(onReplay: () => void) {
     stagger: [0.4, 0, 1, 0.05] as Dial,
     /** Seconds of roaming it does on the way somewhere new, at its even pace; 0 goes straight there. */
     roam: [2.1, 0, 4, 0.1] as Dial,
+    /** Where they go between searches: off the page by its edges, or home under the phone. */
+    home: { type: "select" as const, options: ["Edges", "Phone"], default: "Edges" },
+    /** Shrinking as they go under the phone, and growing as they come out from it. */
+    shrinkHome: false,
+    /** Thinking traces: one orb a step, once it lands, pulses an arc of its dots inward, then a line comes out of it to a tag of what it found. */
+    traces: false,
     /** Over everything (headline, phone, nav), on a layer of its own. */
     onTop: false,
     /** The whole page to roam: words, phone and all. */
@@ -86,6 +92,11 @@ export function mountReticleControls(onReplay: () => void) {
     dots: false,
     dotCycle: [2.4, 0.4, 8, 0.1] as Dial,
     dotTravel: [0.07, 0.02, 0.3, 0.005] as Dial,
+    /** Dot rings: dots a ring, how far out (a share of the ball), how large each dot, and how far (degrees) the rings fan apart as it rolls. */
+    ringDots: [48, 12, 96, 1] as Dial,
+    ringRadius: [0.86, 0.3, 0.98, 0.01] as Dial,
+    ringDot: [0.024, 0.005, 0.08, 0.001] as Dial,
+    ringTilt: [62, 0, 90, 1] as Dial,
     /** Dial (the Figma motion frame): the indicator and check disc's color, the check's ink, and how heavy its lines are. */
     dialAccent: "#e7fe55",
     dialInk: "#05070b",
@@ -194,8 +205,8 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-filament-backdrop");
   /** The page: the research is only seen through the orbs, which reveal it; a light grid behind the phone instead. */
   const field = createSettingsKit("Field", {
-    /** A flat look at the backdrop under the orb, in the bottom-left corner, the orb's place marked. */
-    preview: true,
+    /** A flat look at the backdrop under the orb, in the bottom-left corner, the orb's place marked. Hidden for now. */
+    preview: false,
     /** The research at all; off, only the grid and the backdrop. */
     research: true,
     /** The research only through the orbs. */
@@ -218,6 +229,8 @@ export function mountReticleControls(onReplay: () => void) {
     speed: [90, 0, 600, 1] as Dial,
     /** Degrees: the way it rolls (-90 up the page); the world slides the other way. */
     direction: [-90, -180, 180, 1] as Dial,
+    /** Keep the phone (and its chat) in front of it, rather than taking its place. */
+    phone: false,
     /** Side: the headline left, the orb right, where the phone was. Centered: the headline centred along the top, the orb centred below it. */
     layout: { type: "select" as const, options: ["Side", "Centered"], default: "Side" },
     /** Snap: aim each move so a piece of research comes to rest right under the middle of the orb. */
@@ -251,6 +264,8 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-filament-cross-7");
   /** Through the glass the page turns the blue of the mark, as if seen on a screen. */
   const screen = createSettingsKit("Screen", {
+    /** What the phone shows: the research chat, or the blood test conversation (from the Figma frame). */
+    app: { type: "select" as const, options: ["Research", "Conversation"], default: "Research" },
     on: true,
     /** The print seen through the glass. */
     rolling: "#161616",
@@ -285,6 +300,12 @@ export function mountReticleControls(onReplay: () => void) {
     magnify: [1.5, 0.6, 4, 0.05] as Dial,
     refraction: [1.32, 1.05, 1.8, 0.01] as Dial,
     dispersion: [0.003, 0, 0.1, 0.001] as Dial,
+    /** The color of the glass as seen: how saturated and how bright (1, as it is). */
+    saturation: [1, 0.5, 2, 0.01] as Dial,
+    brightness: [1, 0.7, 1.4, 0.01] as Dial,
+    /** A glow just outside its edge, in the colors of the glass there; how strong, and how far out (a share of the radius). */
+    edgeGlow: [0, 0, 1, 0.01] as Dial,
+    edgeGlowWidth: [0.18, 0.02, 0.6, 0.01] as Dial,
     ink: [0.66, 0, 1, 0.01] as Dial,
     chartInk: "#16140d",
     /** How much of what has faded from the page is seen through the glass. */

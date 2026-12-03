@@ -49,14 +49,14 @@ export const INSTANCES: Instance[] = [
   // Every orb with a bright line and blue crossing it, wherever it is: the look of the best spot, everywhere.
   // Its backdrop the same as Hero dots: level stripes of blue ground, a soft horizon, and a long white sky.
   // Stripes scaled to its smaller orbs (121 to the hero orb's 330), so the stripes sit against each orb exactly as on Hero dots.
-  { name: "Gradient prism", set: { backdrop: { ...HERO_DOTS_BACKDROP, gradientScale: Math.round((900 * 121) / 330) } } },
+  { name: "Gradient prism", set: { backdrop: { ...HERO_DOTS_BACKDROP, gradientScale: Math.round((900 * 121) / 330) } }, archived: true },
   // Gradient prism with the reticle started again: a dash at each end of the x, y and z axes, and nothing else.
-  { name: "Axes", set: { filament: { style: "Axes" }, backdrop: GRADIENT_PRISM } },
-  { name: "Six circles", set: { filament: { style: "Six circles", poles: false }, backdrop: GRADIENT_PRISM } },
+  { name: "Axes", set: { filament: { style: "Axes" }, backdrop: GRADIENT_PRISM }, archived: true },
+  { name: "Six circles", set: { filament: { style: "Six circles", poles: false }, backdrop: GRADIENT_PRISM }, archived: true },
   // No phone: one great orb in its place, rolling on the spot over the gradient prism.
-  { name: "Hero orb", set: { heroOrb: { show: true }, backdrop: GRADIENT_PRISM } },
+  { name: "Hero orb", set: { heroOrb: { show: true }, backdrop: GRADIENT_PRISM }, archived: true },
   // The hero orb moving a stretch at a time, snapping, and holding; no research behind it.
-  { name: "Hero snap", set: { heroOrb: { show: true, motion: "Snap" }, backdrop: GRADIENT_PRISM, field: { research: false } } },
+  { name: "Hero snap", set: { heroOrb: { show: true, motion: "Snap" }, backdrop: GRADIENT_PRISM, field: { research: false } }, archived: true },
   // Hero snap over a dramatic horizon, as in the glass-icon reference, in our colors and never dark: a light sky, a hard bright band, a deep blue ground.
   {
     name: "Hero horizon",
@@ -84,6 +84,7 @@ export const INSTANCES: Instance[] = [
         gradientIridescence: 0.03,
       },
     },
+    archived: true,
   },
   // Hero horizon with the end dashes held still, two dots coming out of each one's inner end and fading away.
   {
@@ -112,6 +113,7 @@ export const INSTANCES: Instance[] = [
         gradientIridescence: 0.03,
       },
     },
+    archived: true,
   },
   // Hero dots with only the gradient's color changed: violet ground, lilac sky, a warm horizon.
   {
@@ -142,6 +144,7 @@ export const INSTANCES: Instance[] = [
         gradientRim: 0.3,
       },
     },
+    archived: true,
   },
   // Hero viz: a ring of dashes round the hero orb that pulses as it lands on a spot in the research, and callouts with what it found.
   {
@@ -174,6 +177,7 @@ export const INSTANCES: Instance[] = [
         gradientRim: 0.3,
       },
     },
+    archived: true,
   },
   // Hero viz with the reticle refined: no ring (it read as navigation), the dashes out at the edge of the glass as on the Axes orbs, and the lines in clear glass.
   {
@@ -206,6 +210,7 @@ export const INSTANCES: Instance[] = [
         gradientRim: 0.3,
       },
     },
+    archived: true,
   },
   // Hero viz glass with the headline, note and buttons centred along the top, and the orb, a little larger, centred below.
   {
@@ -223,6 +228,80 @@ export const INSTANCES: Instance[] = [
         kind: "Gradient",
         gradientProfile: "Horizon",
         gradientScale: 900,
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+    archived: true,
+  },
+  // The two columns with the phone and its conversation; the small orbs, styled as on Hero viz centered, come out from under the phone to search while it thinks.
+  {
+    name: "Hero viz phone",
+    set: {
+      // The small orbs again, at home under the phone: out to search while it thinks, back under once it has answered.
+      // Smaller again (15% twice); straight, quick moves to somewhere new on each step of the thinking.
+      roll: { home: "Phone", size: 88, roam: 0, speed: 560 },
+      // The phone shows the blood test conversation.
+      screen: { app: "Conversation" },
+      field: { research: true, pageResearch: 0.22, pageBlur: 6 },
+      // Rings of dots near the edge of the glass: one ring at rest, three as it rolls (after the new orb in Diego’s photos).
+      filament: { style: "Dot rings", color: "#1e1e1e", poles: false, ringDot: 0.018 },
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        // Stripes scaled to the small orbs as they are to the hero orb.
+        gradientScale: Math.round((900 * 121) / 275),
+        gradientTop: "#ffffff",
+        gradientBottom: "#14347b",
+        horizonSkyFar: "#cee2fc",
+        horizonGroundFar: "#dee3fe",
+        horizonSplit: 0.29,
+        horizonHold: 0.45,
+        band: "#fff2e8",
+        bandWidth: 0.06,
+        bandGlow: 0.9,
+        gradientRefract: 0.75,
+        gradientReflect: 0.6,
+        gradientDispersion: 0.05,
+        gradientIridescence: 0.03,
+        gradientRim: 0.3,
+      },
+    },
+    archived: true,
+  },
+  // Hero viz phone, the orbs growing as they come out from under the phone and shrinking as they go back.
+  {
+    name: "Hero viz phone grow",
+    set: {
+      // The small orbs again, at home under the phone: out to search while it thinks, back under once it has answered.
+      // Smaller again (15% twice); straight, quick moves to somewhere new on each step of the thinking.
+      roll: { home: "Phone", shrinkHome: true, size: 88, roam: 0, speed: 560, traces: true, count: 1 },
+      // A little less shadow under the orbs (0.36 by default).
+      day: { shadow: 0.22 },
+      // Clearer in the middle (less magnified and bent), brighter and more saturated, and a glow round the edge in its own colors.
+      glass: { magnify: 1.12, refraction: 1.2, saturation: 1.3, brightness: 1.05, edgeGlow: 0.55, edgeGlowWidth: 0.22 },
+      // The phone shows the blood test conversation.
+      screen: { app: "Conversation" },
+      field: { research: true, pageResearch: 0.22, pageBlur: 6 },
+      // Rings of dots near the edge of the glass: one ring at rest, three as it rolls (after the new orb in Diego’s photos).
+      filament: { style: "Dot rings", color: "#1e1e1e", poles: false, ringDot: 0.018 },
+      backdrop: {
+        kind: "Gradient",
+        gradientProfile: "Horizon",
+        // Stripes scaled to the small orbs as they are to the hero orb.
+        gradientScale: Math.round((900 * 121) / 275),
         gradientTop: "#ffffff",
         gradientBottom: "#14347b",
         horizonSkyFar: "#cee2fc",
@@ -267,6 +346,7 @@ export const INSTANCES: Instance[] = [
         gradientRim: 0.3,
       },
     },
+    archived: true,
   },
   // Hero dots with the six glass circles inside instead of the reticle.
   {
@@ -295,6 +375,7 @@ export const INSTANCES: Instance[] = [
         gradientIridescence: 0.03,
       },
     },
+    archived: true,
   },
   // Hero circles with flat glass disks, like coins, in place of the rings.
   {
@@ -323,6 +404,7 @@ export const INSTANCES: Instance[] = [
         gradientIridescence: 0.03,
       },
     },
+    archived: true,
   },
   // Earlier looks, kept in the archive.
   { name: "Stripes", set: { backdrop: { kind: "Stripes" } }, archived: true },

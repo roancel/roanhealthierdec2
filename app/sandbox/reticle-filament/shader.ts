@@ -25,6 +25,8 @@ export const fragment = /* glsl */ `
   uniform float uArcs[${MAX_ORBS}];
   uniform int uCount;
   uniform float uMagnify, uIor, uDispersion, uInkAmount;
+  // The glass as seen: saturation and brightness; and the glow round its edge.
+  uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uHeight, uBow, uReach, uSoft, uGather, uFringe, uBand;
   uniform float uShowLine, uWeight, uReticle;
   uniform mat3 uSpin[${MAX_ORBS}];
@@ -33,6 +35,12 @@ export const fragment = /* glsl */ `
   uniform float uSeek[${MAX_ORBS}];
   uniform float uFound[${MAX_ORBS}];
   uniform float uBlue[${MAX_ORBS}];
+  // Rings of dots: how far the three rings of each orb have fanned apart (0, one ring; 1, three).
+  uniform float uRingSpread[${MAX_ORBS}];
+  // Thinking traces: how far through its pulse each orb is (0, none), and which way its tag lies.
+  uniform float uPulse[${MAX_ORBS}];
+  uniform float uPulseDir[${MAX_ORBS}];
+  uniform float uRingDots, uRingRadius, uRingDot, uRingTilt;
   uniform vec3 uRollColor;
   uniform vec3 uCubeColor;
   uniform float uScreen, uScreenTint, uScreenGlow;
@@ -614,6 +622,62 @@ export const fragment = /* glsl */ `
     return dialLayers((ro + rd * t).xy, pxr / max(0.2, abs(rd.z)));
   }
 
+  /** One dot of a ring: how much of the pixel it covers along the ray, the far side fainter. */
+  float ringDot(vec3 ro, vec3 rd, float far, vec3 c, mat3 turn, float rDot, float aa, float pulse, float dir) {
+    // A thinking trace: as the wave passes it, the dot swells and leans in a little.
+    vec3 seen = turn * c;
+    float swell = 0.0;
+    if (pulse > 0.0 && pulse < 1.0) {
+      float off = abs(atan(sin(atan(seen.y, seen.x) - dir), cos(atan(seen.y, seen.x) - dir)));
+      // Two crests, from either side, running in to where the line comes out.
+      float crest = radians(80.0) * (1.0 - pulse);
+      swell = exp(-pow((off - crest) / radians(11.0), 2.0)) * sin(3.14159 * sqrt(pulse)) * step(off, radians(95.0));
+    }
+    c *= 1.0 - 0.07 * swell;
+    rDot *= 1.0 + 1.3 * swell;
+    float t = dot(c - ro, rd);
+    if (t < 0.0 || t > far) return 0.0;
+    float d = length(ro + rd * t - c);
+    if (d > rDot + aa) return 0.0;
+    // Toward the reader full, away from them fainter.
+    return (1.0 - smoothstep(rDot - aa, rDot + aa, d)) * mix(0.35, 1.0, smoothstep(-0.4, 0.4, seen.z));
+  }
+  /** Rings of dots, held in the glass near its edge: three rings, one over the other at rest, that fan apart (two tilting away, on different axes) as the ball rolls.
+      Every dot lies on a sphere of the rings' radius, so only the dots nearest where the ray crosses that sphere can be in its way: a handful, not all of them. */
+  float dotRings(vec3 n, vec3 into, mat3 turn, float px, float spread, float pulse, float dir) {
+    vec3 ro = transpose(turn) * n, rd = normalize(transpose(turn) * normalize(mix(vec3(0.0, 0.0, -1.0), into, uFilBend)));
+    float far = max(0.0, -2.0 * dot(ro, rd));
+    float rDot = max(uRingDot, 0.6 * px);
+    float aa = 0.7 * px;
+    float R = uRingRadius;
+    float a = radians(uRingTilt) * spread;
+    float ca = cos(a), sa = sin(a);
+    float count = floor(uRingDots + 0.5);
+    float step_ = 6.2831853 / count;
+    // Where the ray crosses the rings' sphere (in and out), or where it comes nearest it.
+    float b = dot(ro, rd), h = b * b - (dot(ro, ro) - R * R);
+    float sq = sqrt(max(h, 0.0));
+    vec3 hits[2];
+    hits[0] = ro + rd * (-b - sq);
+    hits[1] = ro + rd * (-b + sq);
+    float cover = 0.0;
+    for (int k = 0; k < 3; k++) {
+      // Each ring's plane: the second tilts about x, the third about y.
+      vec3 u = k == 2 ? vec3(ca, 0.0, -sa) : vec3(1.0, 0.0, 0.0);
+      vec3 v = k == 1 ? vec3(0.0, ca, sa) : vec3(0.0, 1.0, 0.0);
+      for (int e = 0; e < 2; e++) {
+        if (e == 1 && h <= 0.0) break;
+        vec3 q = hits[e];
+        float near_i = floor(atan(dot(q, v), dot(q, u)) / step_ + 0.5);
+        for (int j = -1; j <= 1; j++) {
+          float th = (near_i + float(j)) * step_;
+          cover = max(cover, ringDot(ro, rd, far, (cos(th) * u + sin(th) * v) * R, turn, rDot, aa, pulse, dir));
+        }
+      }
+    }
+    return cover;
+  }
+
   float phone(vec2 at) {
     vec2 q = abs(at - uPhoneAt) - uPhoneHalf + uPhoneRound;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uPhoneRound;
@@ -998,6 +1062,9 @@ export const fragment = /* glsl */ `
       // Frosted a little: a faint white haze through the glass, so the rings read over plain glass too.
       glass = mix(glass, vec3(1.0), uHexFrost);
       color = mix(color, glass, tubeCover);
+    } else if (uFilOn > 0.5 && uFilStyle > 3.5) {
+      // Rings of dots, near the edge of the glass.
+      color = mix(color, uFilColor, dotRings(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z, uRingSpread[self], uPulse[self], uPulseDir[self]));
     } else if (uFilOn > 0.5 && uFilStyle > 2.5) {
       // The dial from the Figma frame, in the glass.
       vec3 seenDial = dialSeen(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z);
@@ -1029,6 +1096,25 @@ export const fragment = /* glsl */ `
     return uPaper;
   }
 
+  /** The glass as seen, more (or less) saturated and bright. */
+  vec3 boosted(vec3 c) {
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return clamp(mix(vec3(l), c, uOrbSat) * uOrbBright, 0.0, 1.0);
+  }
+  /** The glow just outside an orb's edge, in the colors of the glass at that edge: what color, and how much. */
+  vec4 edgeGlow(vec2 at, int i) {
+    if (uEdgeGlow <= 0.0) return vec4(0.0);
+    vec2 p = (at - uOrbs[i].xy) / uOrbs[i].z;
+    float r = length(p);
+    if (r <= 1.0 || r > 1.0 + uEdgeGlowWidth) return vec4(0.0);
+    vec3 rim = boosted(orb(p / r * 0.965, 0.965, i));
+    // Its colors brought out, so the glow reads as a color and not as a grey.
+    float l = dot(rim, vec3(0.2126, 0.7152, 0.0722));
+    rim = clamp(mix(vec3(l), rim, 1.7), 0.0, 1.0);
+    float k = (r - 1.0) / uEdgeGlowWidth;
+    return vec4(rim, uEdgeGlow * exp(-k * 3.2) * (1.0 - k));
+  }
+
   void main() {
     vec2 at = (gl_FragCoord.xy / uRatio - uPage * 0.5) * vec2(1.0, -1.0);
     float px = 1.0 / uRatio;
@@ -1055,8 +1141,15 @@ export const fragment = /* glsl */ `
         float r = length(p);
         float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
         if (cover <= 0.0 || clear_ <= 0.0) continue;
-        seenAll += orb(p, min(r, 0.9995), i) * cover * clear_;
+        seenAll += boosted(orb(p, min(r, 0.9995), i)) * cover * clear_;
         clear_ *= 1.0 - cover;
+      }
+      // The glow round each, over what is clear.
+      for (int i = 0; i < uCount; i++) {
+        vec4 g = edgeGlow(at, i);
+        if (g.a <= 0.0) continue;
+        seenAll += g.rgb * g.a * clear_;
+        clear_ *= 1.0 - g.a;
       }
       outColor = vec4(seenAll, 1.0 - clear_);
       return;
@@ -1078,7 +1171,7 @@ export const fragment = /* glsl */ `
       float r = length(p);
       float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
       if (cover <= 0.0 || left <= 0.0) continue;
-      vec3 seen = orb(p, min(r, 0.9995), i);
+      vec3 seen = boosted(orb(p, min(r, 0.9995), i));
       // Quieter than all else, and quieter still where the page fades.
       vec2 c = uOrbs[i].xy;
       float shown = (uPage.x <= 800.0 || uStacked > 0.5) ? smoothstep(0.3, 0.62, c.y / uPage.y + 0.5) : smoothstep(uFade.x, uFade.y, c.x / uPage.x + 0.5);
@@ -1093,6 +1186,13 @@ export const fragment = /* glsl */ `
       left *= 1.0 - inPhone;
     }
     if (left > 0.0) color += ground(at, px) * left;
+    // A glow round each orb's edge, in its own colors; behind the phone, as the orb is.
+    for (int i = 0; i < uCount; i++) {
+      vec4 g = edgeGlow(at, i);
+      if (g.a <= 0.0) continue;
+      if (uOrbs[i].w < 0.0) g.a *= 1.0 - inPhone;
+      color = mix(color, g.rgb, g.a);
+    }
     // Any orb at rest drawn in outline, over everything near it.
     for (int i = 0; i < uCount; i++) {
       float k = uLook[i];

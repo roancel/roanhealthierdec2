@@ -1,0 +1,155 @@
+/* The Summary view's own pieces, on the conversation's styles. Measured off the mock on the 402-wide frame. */
+
+/* Two paragraphs, 24 apart. */
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.looking {
+  top: 402px;
+}
+
+/* PET/CT Scan: in the trials' place. */
+.scan {
+  top: 402px;
+  gap: 22px;
+}
+
+.scanTitle {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.17px;
+  color: #1e1e1e;
+}
+
+.scanTitle span {
+  text-box: trim-both cap alphabetic;
+}
+
+.when {
+  font-size: 13px;
+  font-weight: 400;
+  color: #1a85ff;
+}
+
+.bubble {
+  top: 623px;
+}
+
+.bubble p {
+  width: auto;
+}
+
+.reply {
+  top: 691px;
+}
+
+/* The care plan. */
+.plan {
+  position: absolute;
+  left: 24px;
+  top: 757px;
+  width: 354px;
+  height: 198px;
+  box-sizing: border-box;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  background: #fff;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plan:not([data-in]) {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Four stops along a hairline, 89 apart, the dots 53 down; the label under each, its note greyer. */
+.timeline {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 46px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 89px);
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 30px;
+  top: 6.5px;
+  height: 1px;
+  background: #ececec;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.15;
+  color: #1e1e1e;
+}
+
+.timeline i {
+  width: 14px;
+  height: 14px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: #ececec;
+  transition: background-color 400ms ease, transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.timeline li[data-lit][data-state="now"] i {
+  background: #3d85f5;
+  transform: scale(1.08);
+}
+
+.timeline li[data-state="past"] {
+  color: rgb(30 30 30 / 45%);
+}
+
+.timeline b {
+  font-weight: 400;
+}
+
+.timeline small {
+  font-size: 13px;
+  color: rgb(30 30 30 / 45%);
+}
+
+.timeline li[data-state="past"] small {
+  color: rgb(30 30 30 / 25%);
+}
+
+.timeline li:not([data-lit]) :is(b, small) {
+  opacity: 0;
+}
+
+.timeline :is(b, small) {
+  transition: opacity 400ms ease;
+}
+
+.planButton {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  transition: opacity 500ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.planButton:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(6px);
+}

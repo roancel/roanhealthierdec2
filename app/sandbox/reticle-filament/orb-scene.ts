@@ -17,11 +17,15 @@ export function createOrbScene(canvas: HTMLCanvasElement, overlay = false) {
   const seeks = new Array<number>(MAX_ORBS).fill(0);
   const founds = new Array<number>(MAX_ORBS).fill(0);
   const blues = new Array<number>(MAX_ORBS).fill(0);
+  const spreads = new Array<number>(MAX_ORBS).fill(0);
+  const pulses = new Array<number>(MAX_ORBS).fill(0);
+  const pulseDirs = new Array<number>(MAX_ORBS).fill(0);
   const spins = Array.from({ length: MAX_ORBS }, () => new THREE.Matrix3());
   const page = new THREE.Vector2();
+  let empty = false;
   const dashIn = new THREE.Vector4();
-  const uniforms: Record<string, { value: unknown }> = { uSheet: { value: null }, uPage: { value: page }, uOrbs: { value: orbs }, uArcs: { value: arcs }, uSpin: { value: spins }, uLook: { value: looks }, uSeek: { value: seeks }, uFound: { value: founds }, uBlue: { value: blues }, uPhoneAt: { value: new THREE.Vector2() }, uPhoneHalf: { value: new THREE.Vector2() }, uCount: { value: 0 }, uRatio: { value: 1 }, uFade: { value: new THREE.Vector2() }, uPan: { value: new THREE.Vector2() }, uPreview: { value: new THREE.Vector4() }, uDashIn: { value: dashIn }, uPreviewCentre: { value: new THREE.Vector2() } };
-  for (const name of ["uDay", "uScale", "uVeil", "uOpacity", "uEdges", "uReveal", "uPhoneRound", "uUnit", "uStrength", "uFalloff", "uHaze", "uSpill", "uBounce", "uShadow", "uAmbient", "uSolid", "uReflect", "uMagnify", "uIor", "uDispersion", "uInkAmount", "uHeight", "uBow", "uReach", "uSoft", "uGather", "uFringe", "uBand", "uShowLine", "uWeight", "uReticle", "uCubeOn", "uCubeSize", "uOrbFade", "uTime", "uScreen", "uScreenTint", "uScreenGlow", "uFilRing", "uFilGlass", "uFilTubes", "uFilOn", "uFilR", "uFilWire", "uFilTicks", "uFilTickLen", "uFilPoles", "uFilBend", "uArcStart", "uArcLen", "uDashScale", "uWorldX", "uWorldY", "uStacked", "uOverlay", "uResearch", "uUnderGlow", "uPageInk", "uPageBlur", "uPreviewSpan", "uPreviewOrb", "uHideField", "uGridOn", "uGridOpacity", "uGridSize", "uGridWeight", "uDialAlpha", "uDialScale", "uDialHead", "uDialEmblem", "uDialRadiusA", "uDialRadiusAng", "uDialCheckA", "uDialCheckS", "uDialMarkA", "uDialMarkRot", "uDialMarkS", "uDialLogoA", "uDialLogoS", "uDialWeight", "uAxisFrom", "uAxisTo", "uCrossStyle", "uDotsOn", "uDotPhase", "uArcsOn", "uArcFrom", "uArcTo", "uDotCycle", "uDotTravel", "uCrossFrom", "uCrossTo", "uFilStyle", "uHexCenter", "uHexTurn", "uHexGap", "uHexGlass", "uHexTube", "uHexBend", "uHexShine", "uHexEdge", "uHexFrost", "uHexShape", "uEnvKind", "uPrismGlowAmount", "uPrismRim", "uPrismStreaks", "uPrismSpacing", "uPrismSharp", "uIridescence", "uGradScale", "uGradProfile", "uGradShoulder", "uGradBlue", "uHorizonSplit", "uHorizonHold", "uGradSoft", "uGradBandAt", "uGradBandWidth", "uGradBandGlow", "uEnvRefract", "uEnvReflect", "uEnvPeriod", "uEnvSharp", "uEnvAngle", "uEnvDepth", "uEnvDispersion", "uEnvDrift"]) uniforms[name] = { value: 1 };
+  const uniforms: Record<string, { value: unknown }> = { uSheet: { value: null }, uPage: { value: page }, uOrbs: { value: orbs }, uArcs: { value: arcs }, uSpin: { value: spins }, uLook: { value: looks }, uSeek: { value: seeks }, uFound: { value: founds }, uBlue: { value: blues }, uRingSpread: { value: spreads }, uPulse: { value: pulses }, uPulseDir: { value: pulseDirs }, uPhoneAt: { value: new THREE.Vector2() }, uPhoneHalf: { value: new THREE.Vector2() }, uCount: { value: 0 }, uRatio: { value: 1 }, uFade: { value: new THREE.Vector2() }, uPan: { value: new THREE.Vector2() }, uPreview: { value: new THREE.Vector4() }, uDashIn: { value: dashIn }, uPreviewCentre: { value: new THREE.Vector2() } };
+  for (const name of ["uDay", "uScale", "uVeil", "uOpacity", "uEdges", "uReveal", "uPhoneRound", "uUnit", "uStrength", "uFalloff", "uHaze", "uSpill", "uBounce", "uShadow", "uAmbient", "uSolid", "uReflect", "uMagnify", "uOrbSat", "uOrbBright", "uEdgeGlow", "uEdgeGlowWidth", "uIor", "uDispersion", "uInkAmount", "uHeight", "uBow", "uReach", "uSoft", "uGather", "uFringe", "uBand", "uShowLine", "uWeight", "uReticle", "uCubeOn", "uCubeSize", "uOrbFade", "uTime", "uScreen", "uScreenTint", "uScreenGlow", "uFilRing", "uFilGlass", "uFilTubes", "uFilOn", "uFilR", "uFilWire", "uFilTicks", "uFilTickLen", "uFilPoles", "uFilBend", "uArcStart", "uArcLen", "uDashScale", "uWorldX", "uWorldY", "uStacked", "uOverlay", "uResearch", "uUnderGlow", "uPageInk", "uPageBlur", "uPreviewSpan", "uPreviewOrb", "uHideField", "uGridOn", "uGridOpacity", "uGridSize", "uGridWeight", "uRingDots", "uRingRadius", "uRingDot", "uRingTilt", "uDialAlpha", "uDialScale", "uDialHead", "uDialEmblem", "uDialRadiusA", "uDialRadiusAng", "uDialCheckA", "uDialCheckS", "uDialMarkA", "uDialMarkRot", "uDialMarkS", "uDialLogoA", "uDialLogoS", "uDialWeight", "uAxisFrom", "uAxisTo", "uCrossStyle", "uDotsOn", "uDotPhase", "uArcsOn", "uArcFrom", "uArcTo", "uDotCycle", "uDotTravel", "uCrossFrom", "uCrossTo", "uFilStyle", "uHexCenter", "uHexTurn", "uHexGap", "uHexGlass", "uHexTube", "uHexBend", "uHexShine", "uHexEdge", "uHexFrost", "uHexShape", "uEnvKind", "uPrismGlowAmount", "uPrismRim", "uPrismStreaks", "uPrismSpacing", "uPrismSharp", "uIridescence", "uGradScale", "uGradProfile", "uGradShoulder", "uGradBlue", "uHorizonSplit", "uHorizonHold", "uGradSoft", "uGradBandAt", "uGradBandWidth", "uGradBandGlow", "uEnvRefract", "uEnvReflect", "uEnvPeriod", "uEnvSharp", "uEnvAngle", "uEnvDepth", "uEnvDispersion", "uEnvDrift"]) uniforms[name] = { value: 1 };
   for (const name of ["uPaper", "uPhone", "uCharts", "uAccent", "uBody", "uInk", "uLine", "uLamp", "uLampColor", "uCubeColor", "uScreenColor", "uRollColor", "uFilColor", "uEnvLight", "uEnvDark", "uPrismLow", "uPrismHigh", "uPrismGlow", "uHorizonSkyFar", "uHorizonGroundFar", "uDialTrailA", "uDialTrailS", "uDialAccent", "uDialInk", "uGradTop", "uGradBottom", "uGradBand"]) uniforms[name] = { value: new THREE.Vector3() };
   uniforms.uOverlay.value = overlay ? 1 : 0;
   const material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms, depthTest: false, transparent: overlay, premultipliedAlpha: true });
@@ -56,6 +60,13 @@ export function createOrbScene(canvas: HTMLCanvasElement, overlay = false) {
     },
     draw(list: Placed[], phone: Phone, width: number, height: number, fade: [number, number], numbers: Record<string, number>, colors: Record<string, number[]>) {
       if (!sheet) return;
+      // Over the page with nothing on it: cleared once, then left alone (it was a full-screen pass every frame for nothing).
+      if (overlay && !list.length) {
+        if (!empty) renderer.clear();
+        empty = true;
+        return;
+      }
+      empty = false;
       // Where it cannot keep up, a little less fine.
       const now = performance.now();
       const took = now - before;
@@ -66,7 +77,8 @@ export function createOrbScene(canvas: HTMLCanvasElement, overlay = false) {
         eased = now;
         pace = 16.7;
       }
-      const ratio = Math.max(1, Math.min(devicePixelRatio, 2) * fine);
+      // At most 1.5 device pixels to a CSS pixel: on a Retina screen nearly as sharp as 2, at a little over half the pixels.
+      const ratio = Math.max(1, Math.min(devicePixelRatio, 1.5) * fine);
       if (page.x !== width || page.y !== height || renderer.getPixelRatio() !== ratio) {
         renderer.setPixelRatio(ratio);
         renderer.setSize(width, height, false);
@@ -90,6 +102,9 @@ export function createOrbScene(canvas: HTMLCanvasElement, overlay = false) {
         seeks[i] = orb.seek;
         founds[i] = orb.found;
         blues[i] = orb.blue;
+        spreads[i] = orb.spread ?? 0;
+        pulses[i] = orb.pulse ?? 0;
+        pulseDirs[i] = orb.pulseDir ?? 0;
       });
       renderer.render(scene, eye);
     },

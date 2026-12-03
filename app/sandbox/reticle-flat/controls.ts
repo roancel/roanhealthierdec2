@@ -31,7 +31,7 @@ export function mountControls(onReplay: () => void = () => {}) {
     spin: [0, 0, 3, 1] as Dial,
     /** How far the ticks draw in while it moves. */
     contract: [0.7, 0, 1, 0.01] as Dial,
-  }, "reticle-flat-reticles-3");
+  }, "reticle-flat-reticles-5");
   /** What shows through: the research, clear in the middle and fading toward its edge. */
   const lens = createSettingsKit("Lens", {
     ink: "#000000",

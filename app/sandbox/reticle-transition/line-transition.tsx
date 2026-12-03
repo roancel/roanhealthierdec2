@@ -5,6 +5,8 @@ import { mountTransitionControls, PALETTES, type TransitionDials } from "./contr
 import hero from "../reticle-flat/reticle-flat.module.css";
 import NextPhone from "./next-phone";
 import CornerDial from "./corner-dial";
+import PulledFrame from "./third-page";
+import { shared } from "./line-look";
 import styles from "./line-transition.module.css";
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -26,6 +28,15 @@ const rgba = (colour: string, a: number) => {
 
 /** The page it sits on, as the hero above has it: its colour, and whether it is dark. */
 let look = { paper: "#ffffff", dark: false };
+/** Screens of scroll, once the next section is in, over which it moves on to the one after: words, menu and phone into the frame. */
+const SWAP = 1.3;
+/** Seconds the change from one tab to the next takes. */
+const CHANGE = 0.8;
+const smooth = (x: number) => {
+  const t = clamp(x);
+  return t * t * (3 - 2 * t);
+};
+
 /** How far behind a line is, across the page: the middle when a is positive, the edges when not. */
 const lag = (a: number, u: number) => (a >= 0 ? a * (1 - u * u) : -a * u * u);
 
@@ -121,6 +132,10 @@ export default function LineTransition() {
   const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const headsRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const track = trackRef.current!;
@@ -129,6 +144,7 @@ export default function LineTransition() {
     const next = nextRef.current!;
     const ctx = canvas.getContext("2d")!;
     const dials = mountTransitionControls();
+    shared.dials = dials;
     let [w, h, shown, frame, dirty] = [0, 0, -1, 0, true];
 
     const size = () => {
@@ -139,8 +155,40 @@ export default function LineTransition() {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       pin.style.setProperty("--u", String(Math.min(w / 1728, h / 1117)));
-      track.style.height = `${dials.motion.values.length * 100}svh`;
+      track.style.height = `${(dials.motion.values.length + SWAP) * 100}svh`;
+      // Where the scroll settles: with this section all in, and with the next tab in.
+      const [first, second] = [...track.querySelectorAll<HTMLElement>(`.${styles.txSnap}`)];
+      first.style.top = `${(dials.motion.values.length + 0.02 - 1) * 100}svh`;
+      second.style.top = `${(dials.motion.values.length + SWAP - 1) * 100}svh`;
       dirty = true;
+    };
+    /** On to the section after, by q from 0 to 1: the menu's highlight slides to the next tab, the headline changes, and the phone opens out into the frame. */
+    let lastQ = -1;
+    /** Which tab it is on, and how far it has got changing to it. */
+    let [state, moved, lastTick] = [0, 0, performance.now()];
+    const swap = (q: number) => {
+      if (Math.abs(q - lastQ) < 0.0005) return;
+      lastQ = q;
+      const tabs = tabsRef.current!;
+      tabs.style.setProperty("--q", q.toFixed(4));
+      [...tabs.querySelectorAll("span")].forEach((tab, k) => tab.style.setProperty("--on", String(k === 0 ? 1 - q : k === 1 ? q : 0)));
+      const [before, after] = [...headsRef.current!.children] as HTMLElement[];
+      // Overlapping, so there is always a headline.
+      const out = smooth(q / 0.6);
+      const into = smooth((q - 0.4) / 0.6);
+      const lift = 16 * Number(pin.style.getPropertyValue("--u") || 1);
+      before.style.opacity = String(1 - out);
+      before.style.transform = `translateY(${(-out * lift).toFixed(2)}px)`;
+      after.style.opacity = String(into);
+      after.style.transform = `translateY(${((1 - into) * lift).toFixed(2)}px)`;
+      // The phone goes quickly; then, once it has, the frame comes in.
+      const phones = phoneRef.current!;
+      phones.style.opacity = String(1 - smooth(q / 0.3));
+      phones.style.visibility = q >= 0.3 ? "hidden" : "";
+      const frame = frameRef.current!;
+      frame.style.opacity = String(smooth((q - 0.35) / 0.55));
+      frame.style.visibility = q <= 0.35 ? "hidden" : "";
+      frame.style.pointerEvents = q > 0.9 ? "" : "none";
     };
     const target = () => (innerHeight - track.getBoundingClientRect().top) / innerHeight;
     const tick = () => {
@@ -149,6 +197,7 @@ export default function LineTransition() {
       const paper = stage ? getComputedStyle(stage).backgroundColor : "#ffffff";
       if (dark !== look.dark || paper !== look.paper) {
         look = { paper, dark };
+        shared.dark = dark;
         pin.style.background = track.style.background = paper;
         pin.dataset.dark = dark ? "true" : "";
         const phone = next.querySelector<HTMLElement>("[data-phone]");
@@ -165,6 +214,15 @@ export default function LineTransition() {
         next.style.opacity = String(reveal);
         next.style.setProperty("--rise", `${(1 - reveal) * 40}px`);
       }
+      // Not a scrub: past halfway through its stretch of scroll it goes on to the next tab, and back before halfway, in its own time.
+      const now = performance.now();
+      const dt = Math.max(0, Math.min(0.05, (now - lastTick) / 1000));
+      lastTick = now;
+      const into = goal - dials.motion.values.length;
+      if (into > SWAP * 0.55) state = 1;
+      else if (into < SWAP * 0.45) state = 0;
+      moved = clamp(moved + (state ? 1 : -1) * (dt / CHANGE));
+      swap(smooth(moved));
       frame = requestAnimationFrame(tick);
     };
 
@@ -172,9 +230,14 @@ export default function LineTransition() {
     observer.observe(pin);
     const unsubscribe = [dials.lines.subscribe(() => (dirty = true)), dials.motion.subscribe(size)];
     size();
+    // The page settles on either tab rather than between them.
+    const root = document.documentElement;
+    const snapBefore = root.style.scrollSnapType;
+    root.style.scrollSnapType = "y proximity";
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      root.style.scrollSnapType = snapBefore;
       observer.disconnect();
       unsubscribe.forEach((off) => off());
       dials.lines.destroy();
@@ -183,24 +246,33 @@ export default function LineTransition() {
   }, []);
 
   return (
-    <section ref={trackRef} className={styles.txTrack} style={{ height: "170svh" }}>
+    <section ref={trackRef} className={styles.txTrack} style={{ height: "300svh" }}>
+      <i className={styles.txSnap} aria-hidden="true" />
+      <i className={styles.txSnap} aria-hidden="true" />
       <div ref={pinRef} className={styles.txPin}>
         <div ref={nextRef} className={`${styles.txNext} ${hero.flat}`}>
-          <div className={styles.txTabs}>
-            <span data-on="true"><b>X</b>Guidance</span>
+          <div ref={tabsRef} className={styles.txTabs}>
+            <i className={styles.txSlide} />
+            <span><b>X</b>Guidance</span>
             <span><b>X</b>Your case</span>
             <span><b>X</b>Your case</span>
           </div>
           <div className={styles.txCopy}>
-            <h2>Thorough, relevant reports.</h2>
+            <div ref={headsRef} className={styles.txHeads}>
+              <h2>Thorough, relevant reports.</h2>
+              <h2>Every option, side by side.</h2>
+            </div>
             <p>Healthier finds the latest answers about your case, relevant clinical trials, and surfaces questions for your upcoming appointments.</p>
             <ul>
               <li><b>X</b><span>Knows your context.<small>Something about it. And so on and so forth.</small></span></li>
               <li><b>X</b><span>Trial comparison.<small>Something about it. And so on and so forth.</small></span></li>
             </ul>
           </div>
-          <CornerDial />
-          <NextPhone />
+          <div ref={phoneRef} className={styles.txPhones}>
+            <CornerDial />
+            <NextPhone />
+          </div>
+          <PulledFrame ref={frameRef} />
         </div>
         <canvas ref={canvasRef} className={styles.txLines} aria-hidden="true" />
       </div>

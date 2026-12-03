@@ -60,6 +60,8 @@ interface Reticle {
   lines: Line[];
   /** The step it shows on arrival. */
   pending: number | null;
+  /** What was last drawn, so a still dial is not drawn again. */
+  drawn: string;
 }
 
 interface Parts {
@@ -171,7 +173,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       over.append(canvas, words);
       parts.over.append(over);
       const size = sizes()[1];
-      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null });
+      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "" });
     }
     // Placed at once, as if they had been there all along.
     reticles.forEach((r, i) => {
@@ -235,8 +237,11 @@ export function createLenses(parts: Parts, dials: Dials) {
       const y = r + 8 + Math.random() * (h - 2 * r - 16);
       if (x - r < w / 2 || x + r > w) continue;
       if (keepOff.some((box) => fromBox(x, y, box) < r)) continue;
-      // Partly behind the phone at most: its middle never is.
-      if (fromBox(x, y, phone) < (loose ? 0 : r * 0.12)) continue;
+      // Against the phone: tucked in by a clear amount, or well clear of it; never its middle behind it, and never just grazing its edge.
+      const byPhone = fromBox(x, y, phone);
+      const tucked = byPhone >= r * 0.3 && byPhone <= r * 0.65;
+      const clearOf = byPhone >= r + (loose ? 8 : 28) * unit();
+      if (!(tucked || clearOf || (loose === 2 && byPhone >= r * 0.3))) continue;
       // Its words on the side away from the phone, or else the other side, so long as they are clear.
       const away = x < (phone.left + phone.right) / 2;
       const flip = [away, !away].find((side) => {
@@ -247,7 +252,8 @@ export function createLenses(parts: Parts, dials: Dials) {
       const words = wordsBox(x, y, size, flip);
       const crowded = reticles.some((o, j) => {
         if (j === i || !o || o.x < -1e3) return false;
-        const gap = (o.sizeTo / 2 + r) * 1.08;
+        // Well apart: never near enough to look stuck together.
+        const gap = (o.sizeTo / 2 + r) * (loose ? 1.2 : 1.35);
         if (Math.hypot(x - o.to[0], y - o.to[1]) < gap) return true;
         // Words never on another lens, nor another lens on its words: where it is going, or anywhere on its way there.
         const theirs = wordsBox(o.to[0], o.to[1], o.sizeTo, o.nextFlip);
@@ -324,6 +330,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     const room = sizes()[1] * (1 + (PAD * 2) / FRAME);
     const u = type() / WORDS.size;
     for (const r of reticles) {
+      r.drawn = "";
       r.over.style.width = r.over.style.height = `${room}px`;
       const dpr = Math.min(2, devicePixelRatio || 1);
       r.canvas.width = r.canvas.height = Math.round(room * dpr);
@@ -342,6 +349,9 @@ export function createLenses(parts: Parts, dials: Dials) {
   };
 
   const draw = (r: Reticle) => {
+    const key = `${r.x.toFixed(1)}|${r.y.toFixed(1)}|${r.size.toFixed(2)}|${r.needle.toFixed(4)}|${r.reach.toFixed(3)}|${r.flip}`;
+    if (key === r.drawn) return;
+    r.drawn = key;
     const size = r.size;
     const s = size / FRAME;
     const flip = r.flip ? -1 : 1;
@@ -390,6 +400,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     }
   };
 
+  let lastMask = "";
   const masks = () => {
     const l = dials.lens.values;
     const sharp: string[] = [];
@@ -408,6 +419,9 @@ export function createLenses(parts: Parts, dials: Dials) {
     });
     const none = "linear-gradient(transparent, transparent)";
     const value = sharp.join(", ") || none;
+    // Only when one has moved: setting them again makes the page paint them again.
+    if (value === lastMask) return;
+    lastMask = value;
     parts.sharp.style.maskImage = value;
     parts.sharp.style.setProperty("-webkit-mask-image", value);
     // Where it starts, on the right of the page, then every lens cut out of it.
@@ -423,6 +437,8 @@ export function createLenses(parts: Parts, dials: Dials) {
     frame = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    // Nothing to do while the page has scrolled on past it.
+    if (stage.getBoundingClientRect().bottom < 0) return;
     const o = dials.reticles.values;
 
     reticles.forEach((r) => {

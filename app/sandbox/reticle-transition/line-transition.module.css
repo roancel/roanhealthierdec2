@@ -4,6 +4,16 @@
   background: #fff;
 }
 
+/* Where the page settles as it scrolls: on page two, and on the tab after it. */
+.txSnap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+
 .txPin {
   --u: 1;
   position: sticky;
@@ -62,7 +72,23 @@
   letter-spacing: -0.01em;
 }
 
+/* The highlight under the chosen tab: it slides along as the page moves on. */
+.txSlide {
+  position: absolute;
+  left: calc(5px * var(--u));
+  top: calc(5px * var(--u));
+  width: calc(135px * var(--u));
+  height: calc(47px * var(--u));
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: 40px;
+  background: #fff;
+  transform: translateX(calc(var(--q, 0) * 140px * var(--u)));
+}
+
 .txTabs span {
+  --on: 0;
+  position: relative;
   display: flex;
   align-items: center;
   gap: calc(7px * var(--u));
@@ -72,21 +98,30 @@
   padding-left: calc(20px * var(--u));
   border: 1px solid transparent;
   border-radius: 40px;
-  color: rgb(0 0 0 / 0.3);
+  color: color-mix(in srgb, rgb(0 0 0 / 0.8) calc(var(--on) * 100%), rgb(0 0 0 / 0.3));
 }
 
 .txTabs span b {
-  color: inherit;
+  color: color-mix(in srgb, var(--brand, #1a85ff) calc(var(--on) * 100%), rgb(0 0 0 / 0.3));
 }
 
-.txTabs span[data-on] {
-  border-color: #fff;
-  background: #fff;
-  color: rgb(0 0 0 / 0.8);
+/* The two headlines in one place: one goes as the other comes. */
+.txHeads {
+  display: grid;
 }
 
-.txTabs span[data-on] b {
-  color: var(--brand, #1a85ff);
+.txHeads > h2 {
+  grid-area: 1 / 1;
+}
+
+.txHeads > h2 + h2 {
+  opacity: 0;
+}
+
+/* The phone and its dial, which go as the frame opens. */
+.txPhones {
+  position: absolute;
+  inset: 0;
 }
 
 .txCopy {
@@ -166,13 +201,16 @@
 }
 
 .txPin[data-dark="true"] .txTabs span {
-  color: rgb(255 255 255 / 0.35);
+  color: color-mix(in srgb, rgb(255 255 255 / 0.9) calc(var(--on) * 100%), rgb(255 255 255 / 0.35));
 }
 
-.txPin[data-dark="true"] .txTabs span[data-on] {
+.txPin[data-dark="true"] .txTabs span b {
+  color: color-mix(in srgb, var(--brand, #1a85ff) calc(var(--on) * 100%), rgb(255 255 255 / 0.35));
+}
+
+.txPin[data-dark="true"] .txSlide {
   border-color: rgb(255 255 255 / 0.1);
   background: rgb(255 255 255 / 0.1);
-  color: rgb(255 255 255 / 0.9);
 }
 
 @media (max-width: 760px) {

@@ -1,5 +1,6 @@
 import { accentHex, type Dials } from "./controls";
 import styles from "./reticle-flat.module.css";
+import { createGlass } from "./glass";
 
 /** What each step of the research says beside the reticle that went after it: while at it, and once done. */
 const LINES: [string, string][] = [
@@ -18,7 +19,8 @@ const FRAME = 395;
 const DISC = { x: 0, y: 0, r: 176.5 };
 const DIAL = { x: 0, y: 0, r: 203 };
 /** Room around the frame for the ticks, which reach a little past it. */
-const PAD = 14;
+/** The longest a tick reaches out, past where it starts. */
+const LONGEST = 34;
 /** Where its newest line of words starts, from the middle of the dial: its left edge, or right when turned round, and the top of its capitals. Each older line a step back toward the dial and up. */
 const WORDS = { x: 199.05, y: -119.7, stepX: 28.79, stepY: 21.21, size: 15.154 };
 /** Kept clear of the headline, the menu and the logos, by this much. */
@@ -62,6 +64,14 @@ interface Reticle {
   pending: number | null;
   /** What was last drawn, so a still dial is not drawn again. */
   drawn: string;
+  /** Which side of the phone it keeps to, and whether it is the big one of the pair. */
+  right: boolean;
+  big: boolean;
+  /** The pool inside: how far it is thrown, in shares of the radius, how fast that is changing, how fast the globe is going, and where it was. */
+  slosh: [number, number];
+  sloshBy: [number, number];
+  speed: number;
+  was: [number, number];
 }
 
 interface Parts {
@@ -76,6 +86,8 @@ interface Parts {
   hero: HTMLElement;
   logos: HTMLElement;
   nav: HTMLElement;
+  /** The live layer the globes are drawn on, under what each one shows of the research. */
+  glass: HTMLCanvasElement;
 }
 
 /** Solves a cubic-bezier from (0,0) to (1,1) for x, by halving. */
@@ -121,12 +133,17 @@ export function createLenses(parts: Parts, dials: Dials) {
   let last = performance.now();
 
   // Where the needle rests: toward the words, on whichever side they are.
+  /** How far out its ticks can reach, as drawn, and where its words start, kept clear of them. */
+  const outer = () => DISC.r + dials.dial.values.gap + LONGEST;
+  const wordsX = () => WORDS.x + dials.dial.values.gap;
+  const glass = createGlass(parts.glass);
+
   const rest = (flip: boolean) => ((flip ? 360 - ACCENT : ACCENT) * Math.PI) / 180;
 
   /** The colours for the mode the page is in. */
   const colours = () => {
     const g = dials.glass.values;
-    if (g.on) return { page: g.background, research: g.research, tick: g.tick, accent: accentHex(dials), words: g.words };
+    if (g.on) return { page: g.skyBottom, research: g.research, tick: g.tick, accent: accentHex(dials), words: g.words };
     if (dials.mode.values.dark) return { ...dials.dark.values, accent: accentHex(dials) };
     return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: accentHex(dials), words: "#000000" };
   };
@@ -165,6 +182,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     }
     reticles = [];
     const count = dials.reticles.values.count;
+    const coin = Math.random() < 0.5;
     for (let i = 0; i < count; i++) {
       const under = document.createElement("div");
       const over = document.createElement("div");
@@ -175,7 +193,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       over.append(canvas, words);
       parts.over.append(over);
       const size = sizes()[1];
-      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "" });
+      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", slosh: [0, 0], sloshBy: [0, 0], speed: 0, was: [-1e4, -1e4], right: i % 2 === 0, big: (i % 2 === 0) === coin });
     }
     // Placed at once, as if they had been there all along.
     reticles.forEach((r, i) => {
@@ -196,12 +214,12 @@ export function createLenses(parts: Parts, dials: Dials) {
     const [stepX, stepY] = [WORDS.stepX * u, WORDS.stepY * u];
     const top = y + WORDS.y * s - 2 * stepY;
     const bottom = y + WORDS.y * s + type();
-    const anchor = flip ? x - WORDS.x * s : x + WORDS.x * s;
+    const anchor = flip ? x - wordsX() * s : x + wordsX() * s;
     return flip ? { left: anchor - longest, right: anchor + 2 * stepX, top, bottom } : { left: anchor - 2 * stepX, right: anchor + longest, top, bottom };
   };
 
   /** How far from its middle a lens reaches, ticks and all, with a little room. */
-  const reach = (size: number) => (DIAL.r / FRAME) * size + 10;
+  const reach = (size: number) => (outer() / FRAME) * size + 10;
 
   const grow = (box: { left: number; right: number; top: number; bottom: number }, by: number) => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by });
 
@@ -228,11 +246,15 @@ export function createLenses(parts: Parts, dials: Dials) {
     const phone = local(parts.device);
     const [smallest, largest] = sizes();
     const me = reticles[i];
+    const o = dials.reticles.values;
+    const pair = o.pair && reticles.length >= 2;
     const here: [number, number] = [me?.x ?? w / 2, me?.y ?? h / 2];
     const candidates: (Spot & { far: number })[] = [];
     for (let k = 0; k < 600 && candidates.length < 40; k++) {
       // Smaller ones, the harder it is to find room.
-      const size = smallest + (largest - smallest) * Math.random() ** (1 + loose);
+      // As a pair, one from the big end of the sizes and one from the small, so one is always clearly the bigger.
+      const share = Math.min(0.5, o.contrast + loose * 0.1) * Math.random();
+      const size = pair && me ? (me.big ? largest - (largest - smallest) * share : smallest + (largest - smallest) * share) : smallest + (largest - smallest) * Math.random() ** (1 + loose);
       const r = size / 2;
       // All of it in the right half, and in the window.
       const x = w / 2 + r + Math.random() * (w / 2 - 2 * r - 8);
@@ -245,6 +267,10 @@ export function createLenses(parts: Parts, dials: Dials) {
       const clearOf = byPhone >= r + (loose ? 8 : 28) * unit();
       if (!(tucked || clearOf || (loose === 2 && byPhone >= r * 0.3))) continue;
       // Its words on the side away from the phone, or else the other side, so long as they are clear.
+      // As a pair, each keeps to its own side of the phone: one left of it, one right.
+      // Clearly to that side: its middle no further in than a quarter of the way across the phone.
+      const quarter = (phone.right - phone.left) / 4;
+      if (pair && me && (me.right ? x < phone.right - quarter : x > phone.left + quarter)) continue;
       const away = x < (phone.left + phone.right) / 2;
       const flip = [away, !away].find((side) => {
         const box = wordsBox(x, y, size, side);
@@ -283,10 +309,18 @@ export function createLenses(parts: Parts, dials: Dials) {
     return candidates[Math.floor(Math.random() * Math.min(candidates.length, 6))];
   };
 
-  const send = (i: number, wait: number) => {
+  /** Free, it may be either size; otherwise, as a pair, the other size to the one across the phone from it. */
+  const send = (i: number, wait: number, free = false) => {
     const r = reticles[i];
+    if (!r) return false;
+    const was = r.big;
+    const across = reticles.find((o) => o !== r && o.right !== r.right);
+    if (dials.reticles.values.pair && across) r.big = free ? Math.random() < 0.5 : !across.big;
     const spot = pick(i);
-    if (!r || !spot) return false;
+    if (!spot) {
+      r.big = was;
+      return false;
+    }
     r.from = [r.x, r.y];
     r.to = [spot.x, spot.y];
     r.sizeFrom = r.size;
@@ -314,64 +348,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     });
   };
 
-  /** The frosted globe, drawn once for its settings and laid under each dial's ticks: frost over what shows through, a dark pool in its lower part, glowing above, its edge coming apart into colour, and a bright line round it. */
-  let glassDisc: HTMLCanvasElement | null = null;
-  const paintGlass = () => {
-    const g = dials.glass.values;
-    if (!g.on) return null;
-    const N = 512;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = N;
-    const ctx = canvas.getContext("2d")!;
-    const image = ctx.createImageData(N, N);
-    const [frost, pool, glow, behind] = [g.frost, g.pool, g.glow, g.background].map((hex) => rgb(hex).map((v) => v / 255));
-    const step = (a: number, b: number, x: number) => {
-      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-      return t * t * (3 - 2 * t);
-    };
-    const spread = [-0.026, 0.006, 0.046].map((v) => v * g.fringe);
-    const f = g.frosting;
-    const T = [0, 0, 0];
-    const E = [0, 0, 0];
-    for (let j = 0; j < N; j++) {
-      for (let i = 0; i < N; i++) {
-        const x = ((i + 0.5) / N) * 2 - 1;
-        const y = ((j + 0.5) / N) * 2 - 1;
-        const r = Math.hypot(x, y);
-        const cover = Math.min(1, Math.max(0, (1 - r) * (N / 2) + 0.5));
-        if (cover <= 0) continue;
-        const paler = 1 + 0.22 * r ** 4;
-        const dim = 1 - (0.5 * step(0.86, 1, r) + 0.25 * step(0.97, 1, r)) * 0.15;
-        const line = g.rim * (0.35 * step(0.82, 0.985, r) + 0.65 * step(0.965, 0.993, r));
-        for (let c = 0; c < 3; c++) {
-          // Each colour a little larger or smaller than the next, so the pool's edge comes apart.
-          const k = 1 + spread[c] * 2.2;
-          const ox = x / (0.66 * g.poolSize * k);
-          const oy = (y - 0.43) / (0.5 * g.poolSize * k);
-          const length = Math.hypot(ox, oy);
-          const e = length - 1;
-          // Soft where it meets the glow above, crisp below.
-          const soft = 0.42 + (0.035 - 0.42) * step(-0.7, 0.35, oy / Math.max(length, 1e-3));
-          const inside = 1 - step(-soft, 0.015, e);
-          const lit = Math.min(1, Math.max(0, Math.exp(-Math.max(0, e) * g.reach) * (1 - inside) * step(1, 0.2, -oy + 0.6) * g.glowing));
-          const deep = pool[c] * (0.7 + 0.3 * Math.min(1, Math.max(0, -oy)));
-          // What comes through from behind, and what the glass adds of its own.
-          T[c] = (1 - f) * (1 - lit) * (1 - inside) * dim * (1 - line);
-          E[c] = (((f * Math.min(1, frost[c] * paler)) * (1 - lit) + lit * glow[c]) * (1 - inside) + inside * deep) * dim * (1 - line) + line;
-        }
-        // As one colour over the page: exact where every colour lets the same through, close at the coloured edge.
-        const alpha = 1 - (T[0] + T[1] + T[2]) / 3;
-        const o = (j * N + i) * 4;
-        for (let c = 0; c < 3; c++) image.data[o + c] = Math.round(255 * Math.min(1, Math.max(0, (E[c] + behind[c] * (T[c] - (1 - alpha))) / Math.max(alpha, 1e-3))));
-        image.data[o + 3] = Math.round(255 * alpha * cover);
-      }
-    }
-    ctx.putImageData(image, 0, 0);
-    return canvas;
-  };
-
   const restyle = () => {
-    glassDisc = paintGlass();
     const ink = dials.lens.values;
     const c = colours();
     for (const plane of parts.planes) {
@@ -380,13 +357,19 @@ export function createLenses(parts: Parts, dials: Dials) {
       plane.style.setProperty("--paper", c.page);
     }
     parts.sharp.style.opacity = String(ink.opacity);
+    const g = dials.glass.values;
+    const inside = parts.sharp.querySelector<HTMLElement>(`.${styles.plane}`);
+    // With the glass, what passes through each globe is added on as light: bright against the glass and the sky.
+    parts.sharp.style.mixBlendMode = g.on ? "plus-lighter" : "";
+    if (g.on) parts.sharp.style.opacity = String(g.throughOpacity);
+    if (g.on && inside) for (const name of ["--text", "--diagram", "--second", "--accent"]) inside.style.setProperty(name, g.through);
     stage.style.setProperty("--accent", c.accent);
     // The one brand colour, for everything that was blue: logos, the phones, the lines below.
     document.documentElement.style.setProperty("--brand", c.accent);
     stage.style.setProperty("--words", c.words);
     measure();
     // Room for it at its largest: it grows and shrinks inside that.
-    const room = sizes()[1] * (1 + (PAD * 2) / FRAME);
+    const room = sizes()[1] * ((outer() + 4) * 2) / FRAME;
     const u = type() / WORDS.size;
     for (const r of reticles) {
       r.drawn = "";
@@ -421,21 +404,17 @@ export function createLenses(parts: Parts, dials: Dials) {
     const cx = room / 2 + DIAL.x * s * flip;
     const cy = room / 2 + DIAL.y * s;
     // The words, beside where the needle rests: placed by the dial's size, set in type of one size.
-    r.words.style.left = `${cx + WORDS.x * s * flip}px`;
+    r.words.style.left = `${cx + wordsX() * s * flip}px`;
     r.words.style.top = `${cy + WORDS.y * s}px`;
 
     const g = r.canvas.getContext("2d")!;
     const px = r.canvas.width / room;
     g.setTransform(px, 0, 0, px, 0, 0);
     g.clearRect(0, 0, room, room);
-    // The glass under the ticks: as big as the disc, wherever it is and however big.
-    if (glassDisc) {
-      const R = DISC.r * s;
-      g.drawImage(glassDisc, cx - R, cy - R, R * 2, R * 2);
-    }
     const d = dials.dial.values;
     const ticks = Math.round(d.ticks);
-    const outer = DIAL.r * s;
+    // Each tick starts a clear gap out from the glass, and reaches outward from there: never into it.
+    const inner = (DISC.r + d.gap) * s;
     // Every tick the same weight, square ended, at its own fixed place: only their lengths change.
     g.lineCap = "butt";
     g.lineWidth = Math.max(1, 1.1 * s);
@@ -458,8 +437,8 @@ export function createLenses(parts: Parts, dials: Dials) {
       g.strokeStyle = `rgba(${color.join(", ")}, ${Math.max(alpha, lit).toFixed(3)})`;
       const [sx, sy] = [Math.sin(angle), -Math.cos(angle)];
       g.beginPath();
-      g.moveTo(cx + sx * (outer - length), cy + sy * (outer - length));
-      g.lineTo(cx + sx * outer, cy + sy * outer);
+      g.moveTo(cx + sx * inner, cy + sy * inner);
+      g.lineTo(cx + sx * (inner + length), cy + sy * (inner + length));
       g.stroke();
     }
   };
@@ -495,6 +474,35 @@ export function createLenses(parts: Parts, dials: Dials) {
     parts.blurred.style.setProperty("-webkit-mask-image", blurred);
     parts.blurred.style.maskComposite = "intersect";
     parts.blurred.style.setProperty("-webkit-mask-composite", [edge, ...holes].map(() => "source-in").join(", "));
+  };
+
+  /** The globes, each frame: the pool in each thrown against the way it is going, on a spring, so it rocks back as it settles. */
+  let blank = false;
+  const paintGlass = (dt: number) => {
+    const g = dials.glass.values;
+    if (!glass) return;
+    if (!g.on) {
+      if (!blank) glass.draw([], g as never);
+      blank = true;
+      return;
+    }
+    blank = false;
+    const discs = reticles.filter((r) => r.x > -1e3).map((r) => {
+      const radius = (DISC.r / FRAME) * r.size;
+      const [vx, vy] = r.was[0] > -1e3 && dt > 0 ? [(r.x - r.was[0]) / dt / (radius * 2), (r.y - r.was[1]) / dt / (radius * 2)] : [0, 0];
+      r.was = [r.x, r.y];
+      r.speed += (Math.hypot(vx, vy) - r.speed) * Math.min(1, dt * 8);
+      // Pulled toward lagging behind its motion; stiff enough to settle in a second or so, looser the more it wobbles.
+      const target = [Math.max(-0.8, Math.min(0.8, -vx * 0.35 * g.react)), Math.max(-0.3, Math.min(0.3, -Math.abs(vx) * 0.08 * g.react + vy * 0.12 * g.react))];
+      const stiff = 70;
+      const damp = 2 * Math.sqrt(stiff) * (1 - 0.85 * g.wobble);
+      for (const k of [0, 1]) {
+        r.sloshBy[k] += ((target[k] - r.slosh[k]) * stiff - r.sloshBy[k] * damp) * dt;
+        r.slosh[k] += r.sloshBy[k] * dt;
+      }
+      return { x: r.x, y: r.y, r: radius, sloshX: r.slosh[0], sloshY: r.slosh[1], speed: r.speed };
+    });
+    glass.draw(discs, g);
   };
 
   const loop = (now: number) => {
@@ -544,6 +552,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       draw(r);
     });
     masks();
+    paintGlass(dt);
   };
 
   let lastStep = -1;
@@ -566,7 +575,8 @@ export function createLenses(parts: Parts, dials: Dials) {
       }
       // All of them, one just after another.
       const order = reticles.map((_, i) => i).sort(() => Math.random() - 0.5);
-      order.forEach((i, k) => send(i, k * dials.reticles.values.stagger));
+      // The first to go may swap which is the big one; the rest follow suit.
+      order.forEach((i, k) => send(i, k * dials.reticles.values.stagger, k === 0));
       reticles[step % reticles.length].pending = step;
       return;
     }
@@ -635,6 +645,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     settled: () => reticles.every((r) => !r.moving),
     destroy() {
       cancelAnimationFrame(frame);
+      glass?.destroy();
       for (const unsubscribe of subscriptions) unsubscribe();
       for (const r of reticles) {
         r.under.remove();

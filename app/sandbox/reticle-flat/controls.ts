@@ -11,15 +11,19 @@ export function mountControls(onReplay: () => void = () => {}) {
   /** From the frosted globes (High contrast orb sketch): each reticle a disc of frosted glass, a dark pool in its lower part glowing pink above and coming apart in colour at its edge, on a slate sky. Always there, never wiped in or out. Off, the flat look as it was. */
   const glass = createSettingsKit("Glass", {
     on: true,
-    background: "#4b5373",
-    /** How much darker it is above, and paler below. */
-    sky: [0.42, 0, 1, 0.01] as Dial,
+    /** The sky, at its top and its bottom. */
+    skyTop: "#0f1339",
+    skyBottom: "#7782b0",
     phone: "#fdfdfb",
+    /** The research outside the globes, and the ticks and words. */
     research: "#eceae4",
     tick: "#ffffff",
     words: "#f2f2f0",
+    /** What passes through the inside of each globe: added on as light, so it is bright against anything. */
+    through: "#ffffff",
+    throughOpacity: [1, 0, 1, 0.01] as Dial,
     frost: "#6a7699",
-    /** How much the frost hides what is seen through it. */
+    /** How much the frost hides what is behind it. */
     frosting: [0.6, 0, 1, 0.01] as Dial,
     pool: "#0d0e17",
     poolSize: [1, 0.5, 1.4, 0.01] as Dial,
@@ -27,11 +31,19 @@ export function mountControls(onReplay: () => void = () => {}) {
     glowing: [0.9, 0, 1.5, 0.01] as Dial,
     /** How far the glow reaches up from the pool, the smaller the further. */
     reach: [3.2, 0.5, 15, 0.1] as Dial,
-    /** How far the pool's edge comes apart into colour. */
-    fringe: [1.05, 0, 3, 0.01] as Dial,
+    /** The band of colour round the pool's lower edge, from the pool outward. */
+    edgeInner: "#d62a2a",
+    edgeMiddle: "#ff8a1e",
+    edgeOuter: "#ffd76a",
+    edgeWidth: [0.14, 0.02, 0.5, 0.01] as Dial,
+    edgeStrength: [0.9, 0, 1, 0.01] as Dial,
     /** The bright line at its edge. */
     rim: [0.55, 0, 1, 0.01] as Dial,
-  }, "reticle-flat-glass-1");
+    /** How much the pool sloshes, glows and spreads as it moves. */
+    react: [1, 0, 3, 0.01] as Dial,
+    /** How freely it rocks back and forth as it settles: higher, more. */
+    wobble: [0.5, 0, 1, 0.01] as Dial,
+  }, "reticle-flat-glass-2");
   /** The one accent, as hue, saturation and lightness: the reticles, the data, logos, phones and lines. Lightness in dark mode is its own. */
   const accent = createSettingsKit("Accent", {
     hue: [212, 0, 360, 1] as Dial,
@@ -55,7 +67,11 @@ export function mountControls(onReplay: () => void = () => {}) {
     spin: [0, 0, 3, 1] as Dial,
     /** How far the ticks draw in while it moves. */
     contract: [0.7, 0, 1, 0.01] as Dial,
-  }, "reticle-flat-reticles-5");
+    /** Two of them: one each side of the phone, one from the big end of the sizes and one from the small. */
+    pair: true,
+    /** How much of the size range each end takes: smaller, the more they differ. */
+    contrast: [0.3, 0.05, 0.5, 0.01] as Dial,
+  }, "reticle-flat-reticles-6");
   /** What shows through: the research, clear in the middle and fading toward its edge. */
   const lens = createSettingsKit("Lens", {
     ink: "#000000",
@@ -73,7 +89,9 @@ export function mountControls(onReplay: () => void = () => {}) {
     swell: [1, 0, 2, 0.01] as Dial,
     spread: [9, 2, 30, 0.5] as Dial,
     labels: true,
-  }, "reticle-flat-dial-5");
+    /** The clear gap between the glass and where the ticks start: they reach outward from there. */
+    gap: [10, 0, 40, 0.5] as Dial,
+  }, "reticle-flat-dial-6");
   const page = createSettingsKit("Page", {
     page: "#f8f8f7",
     phone: "#ffffff",

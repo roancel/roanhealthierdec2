@@ -4,6 +4,7 @@ type Dial = [number, number, number, number];
 
 /** The colours a line runs through after the ink, toward where it fades out: neighbours, so it shades rather than spots. */
 export const PALETTES: Record<string, string[]> = {
+  "Healthier orange": ["#6b3a00", "#b96d00", "#f0a81c", "#fbdca0"],
   "Healthier blue": ["#003f93", "#1479ff", "#94c2ff"],
   "Blue to violet": ["#1a2f8a", "#2f5bea", "#5a6cf0", "#b3b9ff"],
   "Violet": ["#2a1a6e", "#4b3bd6", "#7d6cf2", "#d2caff"],
@@ -18,7 +19,7 @@ export function mountTransitionControls() {
     /** Gap between lines, at 1728 wide. Every line is drawn the same width throughout. */
     spacing: [16, 6, 40, 1] as Dial,
     weight: [1, 0.5, 2, 0.1] as Dial,
-    palette: { type: "select", options: NAMES, default: "Healthier blue" },
+    palette: { type: "select", options: NAMES, default: "Healthier orange" },
     ink: "#000000",
     /** The ink in dark mode, which the hero above sets. */
     darkInk: "#ffffff",
@@ -27,7 +28,7 @@ export function mountTransitionControls() {
     second: "#1479ff",
     third: "#5a6cf0",
     fourth: "#c4ccff",
-  }, "reticle-transition-lines-4");
+  }, "reticle-transition-lines-5");
   const motion = createSettingsKit("Slide", {
     /** How many screens of scrolling the sweep takes, from when the lines first show. */
     length: [1.7, 1.2, 4, 0.05] as Dial,

@@ -113,8 +113,7 @@ setT(BEFORE + TOTAL + 1);
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
           <span className={styles.chatTitle}>{question.title}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/healthier-mark-blue.svg" width="38" height="22" alt="" />
+          <i className={styles.brandMark} style={{ width: 38, height: 22 }} />
         </div>
 
         <p key={cycle} className={styles.sent} data-in={into > -0.9 || undefined}>{question.asked}</p>

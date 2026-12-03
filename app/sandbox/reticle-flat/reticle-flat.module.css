@@ -615,7 +615,7 @@
 
 .app {
   --ink: #1e1e1e;
-  --blue: #1a85ff;
+  --blue: var(--brand, #b96d00);
   position: absolute;
   top: 0;
   left: 0;
@@ -1449,4 +1449,140 @@
 .stage.flat[data-theme="dark"] .top nav a[data-strong] {
   background: #f2f2f0;
   color: #0b0b0c;
+}
+
+/* The compliance logos, greyed out: dim in the dark, light grey by day. */
+.stage.flat .compliance image {
+  filter: url(#compliance-dim);
+}
+
+.stage.flat[data-theme="light"] .compliance image {
+  filter: url(#compliance-grey);
+}
+
+/* The menu stays at the top of the window as the page scrolls. */
+.stage.flat .top {
+  position: fixed;
+  z-index: 20;
+}
+
+/* The phone's own dark mode, when the page is dark: set on the phone as data-dark, so a phone further down the page can follow too. */
+.screen[data-dark="true"] .app {
+  --ink: #f2f2f0;
+}
+
+.screen[data-dark="true"] .battery {
+  box-shadow: inset 0 0 0 1.5px #161617, inset 0 0 0 12px currentColor;
+}
+
+.screen[data-dark="true"] .round {
+  background: #2a2a2c;
+}
+
+.screen[data-dark="true"] .thinking {
+  color: rgb(242 242 240 / 0.5);
+}
+
+.screen[data-dark="true"] .trace[data-answered] li {
+  color: rgb(242 242 240 / 0.4);
+}
+
+.screen[data-dark="true"] .trace li[data-done] {
+  color: rgb(242 242 240 / 0.5);
+}
+
+.screen[data-dark="true"] .trace li:not(:last-child)::before {
+  background: #333335;
+}
+
+.screen[data-dark="true"] .trace li[data-done] small {
+  color: rgb(242 242 240 / 0.8);
+}
+
+.screen[data-dark="true"] .composer {
+  background: rgb(44 44 46 / 0.72);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  color: rgb(242 242 240 / 0.4);
+}
+
+.screen[data-dark="true"] .composer[data-typing] {
+  color: var(--ink);
+}
+
+.screen[data-dark="true"] .answer span {
+  color: #161617;
+}
+
+/* A dark phone on a dark page: a faint edge instead of a shadow. */
+.lifted[data-dark="true"],
+.stage.flat[data-theme="dark"] .lifted[data-dark="true"] {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* As set in Figma (1813:3901): the first line of the headline in grey, square-ish 4 corners, the phone a little smaller and lower. */
+.flat .headline span {
+  white-space: nowrap;
+}
+
+.flat .headline .lead {
+  opacity: 0.4;
+}
+
+.flat .actions a,
+.flat .top nav a[data-strong] {
+  border-radius: 4px;
+}
+
+.flat .device {
+  right: calc(100vw * 321 / 1728);
+  top: calc(50% + 24 * var(--u));
+}
+
+/* The research behind the right of the page, as Figma 1813:3901 sets it: a box 840 wide from x 888 to the right edge,
+   blurred 5.5px, at 40% and multiplied into the page. A page-coloured fade over it (.veil) takes it off toward the bottom left. */
+.flat .blurred {
+  pointer-events: none;
+  opacity: 0.4;
+  filter: blur(5.5px);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(100% * 886 / 1728), #000 calc(100% * 896 / 1728));
+  mask-image: linear-gradient(90deg, transparent calc(100% * 886 / 1728), #000 calc(100% * 896 / 1728));
+}
+
+.stage.flat[data-theme="dark"] .blurred {
+  opacity: 0.35;
+  mix-blend-mode: screen;
+}
+
+/* Figma's Vector 100: page colour, solid at the bottom left of the research and gone by its middle. */
+.veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--paper, #f8f8f7);
+}
+
+/* Under the fixed menu, so it reads over whatever scrolls beneath it. */
+.navFade {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 19;
+  height: calc(150 * var(--u));
+  pointer-events: none;
+  background: linear-gradient(var(--paper, #f8f8f7) 45%, color-mix(in srgb, var(--paper, #f8f8f7) 0%, transparent));
+}
+
+.flat .navFade {
+  --u: min(100vw / 1728, 100svh / 1000);
+}
+
+/* The Healthier mark, in the brand colour. */
+.brandMark {
+  display: block;
+  flex: none;
+  background: var(--brand, #b96d00);
+  -webkit-mask: url("/logos/healthier-mark-blue.svg") center / contain no-repeat;
+  mask: url("/logos/healthier-mark-blue.svg") center / contain no-repeat;
 }

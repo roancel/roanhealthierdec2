@@ -3,7 +3,11 @@ import { createSettingsKit } from "../settings-kit";
 type Dial = [number, number, number, number];
 
 /** Lengths are for a window 1728 wide, and follow its size. */
-export function mountControls() {
+export function mountControls(onReplay: () => void = () => {}) {
+  /** First in the panel: light or dark, for the whole page. */
+  const mode = createSettingsKit("Mode", {
+    dark: false,
+  }, "reticle-flat-mode-1");
   const reticles = createSettingsKit("Reticles", {
     count: [2, 1, 4, 1] as Dial,
     /** Across, at 1728 wide: each move it takes a new size between these. */
@@ -34,32 +38,42 @@ export function mountControls() {
     ticks: [120, 24, 240, 1] as Dial,
     tick: "#000000",
     strength: [0.45, 0, 1, 0.01] as Dial,
-    accent: "#5a2fed",
+    accent: "#b96d00",
     /** How much the ticks reach out toward the needle, and over how many degrees either side. */
     swell: [1, 0, 2, 0.01] as Dial,
     spread: [9, 2, 30, 0.5] as Dial,
     labels: true,
-  }, "reticle-flat-dial-3");
+  }, "reticle-flat-dial-4");
   const page = createSettingsKit("Page", {
-    /** Dark mode: the colours in the Dark panel instead. */
-    dark: false,
-    page: "#ffffff",
+    page: "#f8f8f7",
     phone: "#ffffff",
     /** How big the phone is, against how it was drawn. */
-    phoneSize: [0.82, 0.6, 1, 0.01] as Dial,
+    phoneSize: [0.86, 0.6, 1.1, 0.01] as Dial,
     /** How big the research is set, against the window. */
     size: [1.2, 1, 2.2, 0.01] as Dial,
-  }, "reticle-flat-page-4");
+  }, "reticle-flat-page-6");
   /** The colours in dark mode. */
   const dark = createSettingsKit("Dark", {
     page: "#0b0b0c",
-    phone: "#ffffff",
+    phone: "#161617",
     research: "#ecebe6",
     tick: "#ffffff",
-    accent: "#8f78ff",
+    accent: "#f0a81c",
     words: "#f2f2f0",
-  }, "reticle-flat-dark-1", true);
-  return { reticles, lens, dial, page, dark };
+  }, "reticle-flat-dark-3", true);
+  /** How the research comes in on load, as on Reticles · Phone (saved): straight toward the reader, very quickly, then the last of the way very slowly. */
+  const entrance = createSettingsKit("Entrance", {
+    replay: { type: "action" as const, label: "Replay" },
+    startSize: [0.6, 0.1, 1.5, 0.01] as Dial,
+    hold: [0, 0, 6, 0.05] as Dial,
+    seconds: [3, 0.3, 8, 0.05] as Dial,
+    quick: [26, 1, 40, 0.5] as Dial,
+    slow: [0.22, 0, 1, 0.01] as Dial,
+    fadeIn: [0.15, 0.05, 6, 0.05] as Dial,
+  }, "reticle-flat-entrance-1", true, (action) => {
+    if (action === "replay") onReplay();
+  });
+  return { mode, reticles, lens, dial, page, dark, entrance };
 }
 
 export type Dials = ReturnType<typeof mountControls>;

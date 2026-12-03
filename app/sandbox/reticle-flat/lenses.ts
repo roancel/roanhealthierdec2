@@ -121,7 +121,7 @@ export function createLenses(parts: Parts, dials: Dials) {
 
   /** The colours for the mode the page is in. */
   const colours = () => {
-    if (dials.page.values.dark) return dials.dark.values;
+    if (dials.mode.values.dark) return dials.dark.values;
     return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: dials.dial.values.accent, words: "#000000" };
   };
 
@@ -214,7 +214,11 @@ export function createLenses(parts: Parts, dials: Dials) {
   const pickAt = (i: number, first: boolean, loose: number) => {
     const { clientWidth: w, clientHeight: h } = stage;
     const clear = CLEAR * unit();
-    const keepOff = [local(parts.hero), local(parts.nav), local(parts.logos)].map((box) => grow(box, clear));
+    // The menu stays at the top of the window as the page scrolls: kept clear of where it is with the page at the top.
+    const nav = local(parts.nav);
+    const scrolled = scrollY;
+    const menu = { ...nav, top: nav.top - scrolled, bottom: nav.bottom - scrolled };
+    const keepOff = [local(parts.hero), menu, local(parts.logos)].map((box) => grow(box, clear));
     const phone = local(parts.device);
     const [smallest, largest] = sizes();
     const me = reticles[i];
@@ -305,11 +309,13 @@ export function createLenses(parts: Parts, dials: Dials) {
     const c = colours();
     for (const plane of parts.planes) {
       for (const name of ["--text", "--diagram", "--second"]) plane.style.setProperty(name, c.research);
-      plane.style.setProperty("--accent", c.research);
+      plane.style.setProperty("--accent", c.accent);
       plane.style.setProperty("--paper", c.page);
     }
     parts.sharp.style.opacity = String(ink.opacity);
     stage.style.setProperty("--accent", c.accent);
+    // The one brand colour, for everything that was blue: logos, the phones, the lines below.
+    document.documentElement.style.setProperty("--brand", c.accent);
     stage.style.setProperty("--words", c.words);
     measure();
     // Room for it at its largest: it grows and shrinks inside that.
@@ -521,6 +527,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     dials.dial.subscribe(restyle),
     dials.page.subscribe(resize),
     dials.dark.subscribe(restyle),
+    dials.mode.subscribe(restyle),
   ];
 
   arrangePlanes();

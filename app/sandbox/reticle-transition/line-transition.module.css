@@ -24,24 +24,39 @@
   pointer-events: none;
 }
 
+/* The next part of the page, on its own background. The words rise into place as it shows; the phone stays where the one above was. */
 .txNext {
+  --rise: 0px;
+  --page-two: #f8f8f7;
   position: absolute;
   inset: 0;
   opacity: 0;
-  will-change: transform, opacity;
+  background: var(--page-two);
+  will-change: opacity;
+}
+
+.txTabs,
+.txCopy {
+  transform: translateY(var(--rise));
 }
 
 .txNext b {
   font-weight: 500;
-  color: #1a85ff;
+  color: var(--brand, #b96d00);
 }
 
+/* The small menu: a soft pill holding three, the chosen one in white. */
 .txTabs {
   position: absolute;
-  left: calc(181px * var(--u));
-  top: calc(178px * var(--u));
+  left: calc(176px * var(--u));
+  top: calc(173px * var(--u));
   display: flex;
   gap: calc(5px * var(--u));
+  padding: calc(5px * var(--u));
+  border: 1px solid #fff;
+  border-radius: 48px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.05);
   font-size: max(13px, calc(18px * var(--u)));
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -51,11 +66,13 @@
   display: flex;
   align-items: center;
   gap: calc(7px * var(--u));
+  box-sizing: border-box;
   width: calc(135px * var(--u));
   height: calc(47px * var(--u));
   padding-left: calc(20px * var(--u));
+  border: 1px solid transparent;
   border-radius: 40px;
-  opacity: 0.45;
+  color: rgb(0 0 0 / 0.3);
 }
 
 .txTabs span b {
@@ -63,11 +80,13 @@
 }
 
 .txTabs span[data-on] {
-  opacity: 1;
+  border-color: #fff;
+  background: #fff;
+  color: rgb(0 0 0 / 0.8);
 }
 
 .txTabs span[data-on] b {
-  color: #1a85ff;
+  color: var(--brand, #b96d00);
 }
 
 .txCopy {
@@ -131,17 +150,33 @@
   text-box: trim-both cap alphabetic;
 }
 
-.txPhone {
-  position: absolute;
-  left: calc(970px * var(--u));
-  top: calc(121px * var(--u));
-  width: calc(418px * var(--u));
-  height: auto;
+/* Dark mode, which the hero above sets. */
+.txPin[data-dark="true"] {
+  color: #f2f2f0;
+}
+
+.txPin[data-dark="true"] .txNext {
+  --page-two: #141416;
+}
+
+.txPin[data-dark="true"] .txTabs {
+  border-color: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: none;
+}
+
+.txPin[data-dark="true"] .txTabs span {
+  color: rgb(255 255 255 / 0.35);
+}
+
+.txPin[data-dark="true"] .txTabs span[data-on] {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.9);
 }
 
 @media (max-width: 760px) {
-  .txTabs,
-  .txPhone {
+  .txTabs {
     display: none;
   }
 
@@ -155,12 +190,4 @@
   .txCopy p {
     width: auto;
   }
-}
-
-.txPin[data-dark="true"] {
-  color: #f2f2f0;
-}
-
-.txPin[data-dark="true"] .txTabs span:not([data-on]) {
-  opacity: 0.5;
 }

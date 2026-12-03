@@ -12,8 +12,8 @@ export default function Compliance({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div ref={ref} className={styles.compliance} data-shown={loaded >= LOGOS.length || undefined}>
       <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
-        {/* White in the dark, 30% grey by day. */}
-        {[["compliance-white", 1], ["compliance-grey", 0.7]].map(([id, level]) => (
+        {/* Greyed out: a dim grey in the dark, a light grey by day. */}
+        {[["compliance-white", 1], ["compliance-grey", 0.8], ["compliance-dim", 0.4]].map(([id, level]) => (
           <filter key={id} id={String(id)} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={`0 0 0 0 ${level}  0 0 0 0 ${level}  0 0 0 0 ${level}  -0.47 -1.57 -0.16 0 2.2`} result="flat" />
             <feComposite in="flat" in2="SourceGraphic" operator="in" />

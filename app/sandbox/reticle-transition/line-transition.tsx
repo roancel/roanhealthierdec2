@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { mountTransitionControls, PALETTES, type TransitionDials } from "./controls";
+import hero from "../reticle-flat/reticle-flat.module.css";
+import NextPhone from "./next-phone";
+import CornerDial from "./corner-dial";
 import styles from "./line-transition.module.css";
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -34,7 +37,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
   ctx.clearRect(0, 0, w, h);
 
   // On a dark page it runs the other way: from the light ink down through the palette into the dark.
-  const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier blue"]);
+  const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier orange"]);
   const colours = look.dark ? [...chosen].reverse() : chosen;
   const fadeTo = colours[colours.length - 1];
   const ink = look.dark ? L.darkInk : L.ink;
@@ -148,6 +151,8 @@ export default function LineTransition() {
         look = { paper, dark };
         pin.style.background = track.style.background = paper;
         pin.dataset.dark = dark ? "true" : "";
+        const phone = next.querySelector<HTMLElement>("[data-phone]");
+        if (phone) phone.dataset.dark = String(dark);
         dirty = true;
       }
       const goal = target();
@@ -158,7 +163,7 @@ export default function LineTransition() {
         dirty = false;
         const reveal = draw(ctx, w, h, shown, dials);
         next.style.opacity = String(reveal);
-        next.style.transform = `translateY(${(1 - reveal) * 40}px)`;
+        next.style.setProperty("--rise", `${(1 - reveal) * 40}px`);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -180,7 +185,7 @@ export default function LineTransition() {
   return (
     <section ref={trackRef} className={styles.txTrack} style={{ height: "170svh" }}>
       <div ref={pinRef} className={styles.txPin}>
-        <div ref={nextRef} className={styles.txNext}>
+        <div ref={nextRef} className={`${styles.txNext} ${hero.flat}`}>
           <div className={styles.txTabs}>
             <span data-on="true"><b>X</b>Guidance</span>
             <span><b>X</b>Your case</span>
@@ -194,8 +199,8 @@ export default function LineTransition() {
               <li><b>X</b><span>Trial comparison.<small>Something about it. And so on and so forth.</small></span></li>
             </ul>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.txPhone} src="/sandbox/reticle-transition/phone.png" alt="The Healthier app, with today's blood test results" />
+          <CornerDial />
+          <NextPhone />
         </div>
         <canvas ref={canvasRef} className={styles.txLines} aria-hidden="true" />
       </div>

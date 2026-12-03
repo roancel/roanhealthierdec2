@@ -1,6 +1,7 @@
 import { accentHex, type Dials } from "./controls";
 import styles from "./reticle-flat.module.css";
 import { createGlass } from "./glass";
+import { createRefraction } from "./refract";
 
 /** What each step of the research says beside the reticle that went after it: while at it, and once done. */
 const LINES: [string, string][] = [
@@ -67,11 +68,6 @@ interface Reticle {
   /** Which side of the phone it keeps to, and whether it is the big one of the pair. */
   right: boolean;
   big: boolean;
-  /** The pool inside: how far it is thrown, in shares of the radius, how fast that is changing, how fast the globe is going, and where it was. */
-  slosh: [number, number];
-  sloshBy: [number, number];
-  speed: number;
-  was: [number, number];
 }
 
 interface Parts {
@@ -137,6 +133,8 @@ export function createLenses(parts: Parts, dials: Dials) {
   const outer = () => DISC.r + dials.dial.values.gap + LONGEST;
   const wordsX = () => WORDS.x + dials.dial.values.gap;
   const glass = createGlass(parts.glass);
+  /** What each globe shows of the research, bent by its glass. */
+  const refraction = createRefraction(stage, parts.sharp);
 
   const rest = (flip: boolean) => ((flip ? 360 - ACCENT : ACCENT) * Math.PI) / 180;
 
@@ -193,7 +191,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       over.append(canvas, words);
       parts.over.append(over);
       const size = sizes()[1];
-      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", slosh: [0, 0], sloshBy: [0, 0], speed: 0, was: [-1e4, -1e4], right: i % 2 === 0, big: (i % 2 === 0) === coin });
+      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", right: i % 2 === 0, big: (i % 2 === 0) === coin });
     }
     // Placed at once, as if they had been there all along.
     reticles.forEach((r, i) => {
@@ -363,6 +361,10 @@ export function createLenses(parts: Parts, dials: Dials) {
     parts.sharp.style.mixBlendMode = g.on ? "plus-lighter" : "";
     if (g.on) parts.sharp.style.opacity = String(g.throughOpacity);
     if (g.on && inside) for (const name of ["--text", "--diagram", "--second", "--accent"]) inside.style.setProperty(name, g.through);
+    // With the glass, each globe shows its own bent copy instead.
+    parts.sharp.style.visibility = g.on ? "hidden" : "";
+    refraction.look(g.on, g.magnify, g.throughOpacity, dials.lens.values.sharp);
+    refraction.sync(styles.plane);
     stage.style.setProperty("--accent", c.accent);
     // The one brand colour, for everything that was blue: logos, the phones, the lines below.
     document.documentElement.style.setProperty("--brand", c.accent);
@@ -388,6 +390,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     const { clientWidth: w, clientHeight: h } = stage;
     const zoom = Math.max(w / 1740, h / 1080) * dials.page.values.size;
     for (const plane of parts.planes) plane.style.zoom = String(zoom);
+    refraction.sync(styles.plane);
   };
 
   const draw = (r: Reticle) => {
@@ -419,7 +422,8 @@ export function createLenses(parts: Parts, dials: Dials) {
     g.lineCap = "butt";
     g.lineWidth = Math.max(1, 1.1 * s);
     const c = colours();
-    const [ink, accent] = [rgb(c.tick), rgb(c.accent)];
+    // With the glass, the needle is white like the rest of the ticks.
+    const [ink, accent] = [rgb(c.tick), rgb(dials.glass.values.on ? c.tick : c.accent)];
     for (let k = 0; k < ticks; k++) {
       const angle = (k / ticks) * Math.PI * 2;
       const major = k % 5 === 0;
@@ -476,33 +480,23 @@ export function createLenses(parts: Parts, dials: Dials) {
     parts.blurred.style.setProperty("-webkit-mask-composite", [edge, ...holes].map(() => "source-in").join(", "));
   };
 
-  /** The globes, each frame: the pool in each thrown against the way it is going, on a spring, so it rocks back as it settles. */
+  /** The globes, each frame: each reflects the one landscape from where it is, so nothing in them needs moving but the globes. */
   let blank = false;
-  const paintGlass = (dt: number) => {
+  const paintGlass = () => {
     const g = dials.glass.values;
-    if (!glass) return;
     if (!g.on) {
-      if (!blank) glass.draw([], g as never);
+      if (!blank) {
+        glass?.draw([], null);
+        refraction.place([]);
+      }
       blank = true;
       return;
     }
     blank = false;
-    const discs = reticles.filter((r) => r.x > -1e3).map((r) => {
-      const radius = (DISC.r / FRAME) * r.size;
-      const [vx, vy] = r.was[0] > -1e3 && dt > 0 ? [(r.x - r.was[0]) / dt / (radius * 2), (r.y - r.was[1]) / dt / (radius * 2)] : [0, 0];
-      r.was = [r.x, r.y];
-      r.speed += (Math.hypot(vx, vy) - r.speed) * Math.min(1, dt * 8);
-      // Pulled toward lagging behind its motion; stiff enough to settle in a second or so, looser the more it wobbles.
-      const target = [Math.max(-0.8, Math.min(0.8, -vx * 0.35 * g.react)), Math.max(-0.3, Math.min(0.3, -Math.abs(vx) * 0.08 * g.react + vy * 0.12 * g.react))];
-      const stiff = 70;
-      const damp = 2 * Math.sqrt(stiff) * (1 - 0.85 * g.wobble);
-      for (const k of [0, 1]) {
-        r.sloshBy[k] += ((target[k] - r.slosh[k]) * stiff - r.sloshBy[k] * damp) * dt;
-        r.slosh[k] += r.sloshBy[k] * dt;
-      }
-      return { x: r.x, y: r.y, r: radius, sloshX: r.slosh[0], sloshY: r.slosh[1], speed: r.speed };
-    });
-    glass.draw(discs, g);
+    const list = reticles.filter((r) => r.x > -1e3).map((r) => ({ x: r.x, y: r.y, r: (DISC.r / FRAME) * r.size }));
+    glass?.draw(list, g);
+    // A new copy takes on the research as it is set now.
+    if (refraction.place(list)) refraction.sync(styles.plane);
   };
 
   const loop = (now: number) => {
@@ -552,7 +546,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       draw(r);
     });
     masks();
-    paintGlass(dt);
+    paintGlass();
   };
 
   let lastStep = -1;
@@ -637,6 +631,8 @@ export function createLenses(parts: Parts, dials: Dials) {
 
   arrangePlanes();
   build();
+  // The globes' copies of the research made now, so the entrance brings them in with the rest.
+  paintGlass();
   frame = requestAnimationFrame(loop);
 
   return {
@@ -646,6 +642,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     destroy() {
       cancelAnimationFrame(frame);
       glass?.destroy();
+      refraction.destroy();
       for (const unsubscribe of subscriptions) unsubscribe();
       for (const r of reticles) {
         r.under.remove();

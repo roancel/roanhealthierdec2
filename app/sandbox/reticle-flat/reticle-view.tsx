@@ -79,6 +79,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       const g = dials.glass.values;
       const veil = veilRef.current!;
       stage.dataset.theme = dark || g.on ? "dark" : "light";
+      // For the page below: the glass is the hero's own; after it the page is light.
+      stage.dataset.glass = String(g.on);
       stage.style.background = dark ? d.page : p.page;
       // The page colour, for the fades that hand things back to it.
       stage.style.setProperty("--paper", dark ? d.page : p.page);

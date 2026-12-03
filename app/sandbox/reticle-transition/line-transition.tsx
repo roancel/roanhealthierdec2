@@ -27,7 +27,15 @@ const rgba = (colour: string, a: number) => {
 };
 
 /** The page it sits on, as the hero above has it: its colour, and whether it is dark. */
-let look = { paper: "#ffffff", dark: false };
+let look = { paper: "#ffffff", dark: false, sky: "" };
+/** Under a glass hero, the page behind the lines from top to bottom, as the sky fades to white. */
+let behind = { top: "", bottom: "" };
+/** Between two colours, hex or rgb(), by a share. */
+const blend = (a: string, b: string, k: number) => {
+  const parts = (c: string) => (c.startsWith("#") ? [16, 8, 0].map((s) => (parseInt(c.slice(1, 7), 16) >> s) & 255) : (c.match(/[\d.]+/g) ?? ["255", "255", "255"]).slice(0, 3).map(Number));
+  const [x, y] = [parts(a), parts(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * clamp(k))).join(",")})`;
+};
 /** Screens of scroll, once the next section is in, over which it moves on to the one after: words, menu and phone into the frame. */
 const SWAP = 1.3;
 /** Seconds the change from one tab to the next takes. */
@@ -74,6 +82,8 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
     tails.push(Math.max(0, head - cover) * h);
   }
 
+  // The page colour at a height: one colour, or under a glass hero the sky going to white.
+  const pageAt = (y: number) => (look.sky ? blend(behind.top, behind.bottom, y / h) : look.paper);
   // The next section shows above the colour, softly; below it the page stays white.
   for (let i = 0; i < count; i++) {
     const x = left + i * gap - gap / 2 - 0.5;
@@ -81,12 +91,17 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
     if (top >= h) continue;
     if (soft > 0 && tails[i] > 0) {
       const fade = ctx.createLinearGradient(0, top, 0, tails[i]);
-      fade.addColorStop(0, rgba(look.paper, 0));
-      fade.addColorStop(1, look.paper);
+      fade.addColorStop(0, rgba(pageAt(top), 0));
+      fade.addColorStop(1, pageAt(tails[i]));
       ctx.fillStyle = fade;
       ctx.fillRect(x, top, gap + 1, tails[i] - top);
     }
-    ctx.fillStyle = look.paper;
+    if (look.sky) {
+      const below = ctx.createLinearGradient(0, 0, 0, h);
+      below.addColorStop(0, behind.top);
+      below.addColorStop(1, behind.bottom);
+      ctx.fillStyle = below;
+    } else ctx.fillStyle = look.paper;
     ctx.fillRect(x, Math.max(0, tails[i]), gap + 1, h);
   }
 
@@ -188,10 +203,15 @@ export default function LineTransition() {
     const target = () => (innerHeight - track.getBoundingClientRect().top) / innerHeight;
     const tick = () => {
       const stage = document.querySelector<HTMLElement>("main[data-theme]");
-      const dark = stage?.dataset.theme === "dark";
-      const paper = stage ? getComputedStyle(stage).backgroundColor : "#ffffff";
-      if (dark !== look.dark || paper !== look.paper) {
-        look = { paper, dark };
+      // Under a glass hero the rest of the page is light: the hero's sky fades to white as the lines come down.
+      const glass = stage?.dataset.glass === "true";
+      const dark = stage?.dataset.theme === "dark" && !glass;
+      const sky = glass && stage ? getComputedStyle(stage).backgroundColor : "";
+      const paper = glass ? "#ffffff" : stage ? getComputedStyle(stage).backgroundColor : "#ffffff";
+      if (dark !== look.dark || paper !== look.paper || sky !== look.sky) {
+        look = { paper, dark, sky };
+        // Under a glass hero the next part has no white of its own: the sky fading to white behind it is its page.
+        next.style.background = sky ? "transparent" : "";
         shared.dark = dark;
         pin.style.background = track.style.background = paper;
         pin.dataset.dark = dark ? "true" : "";
@@ -205,6 +225,24 @@ export default function LineTransition() {
       if (dirty || Math.abs(step - shown) > 0.0003) {
         shown = Math.abs(goal - step) < 0.0003 ? goal : step;
         dirty = false;
+        if (look.sky) {
+          // Straight on from the bottom of the sky while the hero is still in view, lighter further down; then all of it to white.
+          const length = Math.max(0.5, dials.motion.values.length);
+          const top = blend(look.sky, "#ffffff", smooth((shown - 1) / Math.max(0.5, length - 1)));
+          const bottom = blend(look.sky, "#ffffff", smooth(shown / length));
+          behind = { top, bottom };
+          pin.style.background = `linear-gradient(${top}, ${bottom})`;
+          // The menu, fixed at the top, takes the colour under it once the hero has gone, and goes light when that does.
+          const under = smooth((shown - 1) / Math.max(0.5, length - 1));
+          if (stage && shown >= 1) {
+            stage.style.setProperty("--nav-paper", top);
+            if (under > 0.5) stage.dataset.below = "true";
+            else delete stage.dataset.below;
+          } else if (stage) {
+            stage.style.removeProperty("--nav-paper");
+            delete stage.dataset.below;
+          }
+        }
         const reveal = draw(ctx, w, h, shown, dials);
         next.style.opacity = String(reveal);
         next.style.setProperty("--rise", `${(1 - reveal) * 40}px`);

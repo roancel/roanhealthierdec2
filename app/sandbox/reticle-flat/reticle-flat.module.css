@@ -1349,8 +1349,9 @@
 .words p[data-age="1"] { --k: 1; opacity: 0.5; animation: none; }
 .words p[data-age="2"] { --k: 2; opacity: 0.3; animation: none; }
 
+/* The one being worked on: white like the rest, the newest at full strength. */
 .words p[data-live] {
-  color: var(--accent);
+  color: var(--words);
 }
 
 @keyframes word-in {
@@ -1439,6 +1440,20 @@
   width: calc(353.245 * var(--u) * var(--phone, 1));
   height: calc(768 * var(--u) * var(--phone, 1));
   border-radius: calc(61.51 * var(--u) * var(--phone, 1));
+}
+
+/* Below a glass hero, once the page under the menu has gone light, the menu goes light with it. */
+.stage.flat[data-below][data-theme] {
+  --fg: #11110f;
+}
+
+.stage.flat[data-below][data-theme] .top nav a[data-strong] {
+  background: #0d0d0d;
+  color: #fff;
+}
+
+.stage.flat[data-below][data-theme] .top nav a:not([data-strong]) {
+  opacity: 0.6;
 }
 
 /* Dark mode: the page's own dark colours, and no shadow under the phone. */
@@ -1580,7 +1595,7 @@
   z-index: 19;
   height: calc(150 * var(--u));
   pointer-events: none;
-  background: linear-gradient(var(--paper, #f8f8f7) 45%, color-mix(in srgb, var(--paper, #f8f8f7) 0%, transparent));
+  background: linear-gradient(var(--nav-paper, var(--paper, #f8f8f7)) 45%, color-mix(in srgb, var(--nav-paper, var(--paper, #f8f8f7)) 0%, transparent));
 }
 
 .flat .navFade {

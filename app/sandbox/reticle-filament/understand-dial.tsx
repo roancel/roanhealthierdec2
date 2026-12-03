@@ -31,18 +31,27 @@ const TRAILS = [
   { angle: 250, label: "Blood work" },
 ];
 const QUESTIONS = [
-  { text: "Am I a candidate for the ETX-636 trial?", x: 418, y: 120, side: -1 },
-  { text: "Should we re-test ESR1 at progression?", x: 800, y: 232, side: 1 },
-  { text: "What would switching treatments change?", x: 412, y: 380, side: -1 },
+  { text: "You could qualify for the ETX-636 trial.", x: 418, y: 120, side: -1, icon: "trial" },
+  { text: "Your next CT scan is coming up in 2 weeks.", x: 800, y: 232, side: 1, icon: "date" },
+  { text: "Based on your last blood test, your treatment is progressing well!", x: 412, y: 380, side: -1, icon: "well" },
 ];
+/** An icon for each piece of guidance: a flask for the trial, a calendar for the scan, a tick for how it is going. */
+const GUIDANCE_ICONS: Record<string, string> = {
+  trial: "M6 2h4 M6.8 2v4.2L3.4 12.6a1 1 0 0 0 .9 1.4h7.4a1 1 0 0 0 .9-1.4L9.2 6.2V2 M4.8 10h6.4",
+  date: "M3 4.5h10v9H3z M3 7.5h10 M5.5 2.5v3 M10.5 2.5v3",
+  well: "M3.5 8.5l3 3 6-7",
+};
+
 /** The thinking trace on the orb: one line at a time, as each beat goes on. */
 function thinking(active: number, t: number) {
   const count = (n: number, from: number, to: number) => Math.round(n * Math.min(1, Math.max(0, (t - from) / (to - from)))).toLocaleString("en-US");
   if (active === 0) return ["Reading pathology", "Reading genomics", "Reading blood work"][Math.min(2, Math.max(0, Math.floor((t - 0.4) / 2.2)))];
   if (active === 1) return t < 2.2 ? "Searching oncology" : t < 4.6 ? `Reading ${count(48210, 2.2, 4.4)} papers` : `Searching ${count(2936, 4.6, 6.4)} trials`;
-  return `Question ${Math.min(3, Math.max(1, Math.floor((t - 0.4) / 2.1) + 1))} of 3`;
+  // One for each callout as it comes out: the trial is research, the scan is case guidance, the blood test is reporting.
+  return ["Researching trials", "Guiding your case", "Reporting progress"][Math.min(2, Math.max(0, Math.floor((t - 0.4) / 2.1)))];
 }
 const FINDS = ["Trial", "Paper", "Treatment", "Test"];
+
 
 /** Where a point on the dial (dial units from its centre, y toward the reader) is drawn on the frame. */
 function project(x: number, y: number) {
@@ -72,7 +81,11 @@ function turn(axis: [number, number, number], angle: number) {
 
 type Particle = { born: number; angle: number; from: number; find?: string; crossed: boolean };
 
-export default function UnderstandDial({ active }: { active: number }) {
+export default function UnderstandDial({ active, hero = false }: { active: number; hero?: boolean }) {
+  // As the hero: the orb 15% larger, the rings round and under it 5% larger, and the field of research on the plane.
+  const orbR = ORB.r * (hero ? 1.15 : 1);
+  const ds = hero ? 1.05 : 1;
+  const qx = (q: (typeof QUESTIONS)[number]) => q.x + q.side * (orbR - ORB.r);
   const boxRef = useRef<HTMLDivElement>(null);
   const underRef = useRef<HTMLCanvasElement>(null);
   const overRef = useRef<HTMLCanvasElement>(null);
@@ -96,6 +109,8 @@ export default function UnderstandDial({ active }: { active: number }) {
     const slot: OrbSlot = { canvas: orbCanvas, width: 0, height: 0, visible: false, orbs: [] };
     orbSlots.add(slot);
     let s = 1;
+    /** A point on the dial, its rings 5% larger as the hero. */
+    const dial = (deg: number, r: number) => onDial(deg, r * ds);
     const resize = () => {
       s = box.clientWidth / FRAME.w;
       setScale(s);
@@ -104,7 +119,7 @@ export default function UnderstandDial({ active }: { active: number }) {
         canvas.width = Math.round(FRAME.w * s * dpr);
         canvas.height = Math.round(FRAME.h * s * dpr);
       }
-      slot.width = ORB.r * 2 * 1.4 * s;
+      slot.width = orbR * 2 * 1.4 * s;
       slot.height = slot.width;
     };
     resize();
@@ -126,6 +141,8 @@ export default function UnderstandDial({ active }: { active: number }) {
     let particles: Particle[] = [];
     let spawned = 0;
     const flashes: { at: number; angle: number }[] = [];
+    /** Waves of swelling round the ring of dots: when, and from where (degrees round the dial). */
+    const waves: { at: number; angle: number }[] = [];
     let head = 0;
     let rolledAt = -1e9;
     // At rest the rings lie flat, facing you; on an event the orb spins once (its rings fanning out, then closing flat again).
@@ -187,7 +204,7 @@ export default function UnderstandDial({ active }: { active: number }) {
       const ring = (r: number, stroke: string, fill?: string, width = 1) => {
         g.beginPath();
         for (let a = 0; a <= 96; a++) {
-          const p = onDial((a / 96) * 360, r);
+          const p = dial((a / 96) * 360, r);
           if (a) g.lineTo(p.x, p.y);
           else g.moveTo(p.x, p.y);
         }
@@ -204,7 +221,7 @@ export default function UnderstandDial({ active }: { active: number }) {
       const pulseAge = Math.max(0, time - pulse.at);
       const lit = 0.55 + 0.45 * Math.exp(-pulseAge * 2.2);
       const pool = project(0, 0);
-      const grad = g.createRadialGradient(pool.x, pool.y, 0, pool.x, pool.y, 260);
+      const grad = g.createRadialGradient(pool.x, pool.y, 0, pool.x, pool.y, 260 * ds);
       grad.addColorStop(0, `rgba(${BLUE}, ${0.16 * lit})`);
       grad.addColorStop(1, `rgba(${BLUE}, 0)`);
       g.save();
@@ -213,68 +230,44 @@ export default function UnderstandDial({ active }: { active: number }) {
       g.translate(-pool.x, -pool.y);
       g.fillStyle = grad;
       g.beginPath();
-      g.arc(pool.x, pool.y, 260, 0, Math.PI * 2);
+      g.arc(pool.x, pool.y, 260 * ds, 0, Math.PI * 2);
       g.fill();
       g.restore();
       // The bezel, the knob and its ring as hairlines only (no fill); no outer hairline.
       ring(300, `rgba(${INK}, 0.07)`);
       ring(220, `rgba(${INK}, 0.08)`);
       ring(196, `rgba(${INK}, 0.12)`);
-      // Ticks: 120, every fifth longer; brighter near the read head.
-      g.lineCap = "round";
+      // A ring of dots, as the ring in the orb: 120, darker near the read head; they swell in a wave out from wherever something happens, and turn blue where things cross.
+      for (let w = waves.length - 1; w >= 0; w--) if (time - waves[w].at > 1.4) waves.splice(w, 1);
+      for (let f = flashes.length - 1; f >= 0; f--) if (time - flashes[f].at > 0.8) flashes.splice(f, 1);
+      const apart = (x: number, y: number) => Math.abs(((((x - y) % 360) + 540) % 360) - 180);
       for (let i = 0; i < 120; i++) {
         const deg = i * 3;
-        const long = i % 5 === 0;
-        const near = Math.exp(-Math.pow(((((deg - head) % 360) + 540) % 360 - 180) / 10, 2));
-        const a = project(Math.sin((deg * Math.PI) / 180) * 356, -Math.cos((deg * Math.PI) / 180) * 356);
-        const b = onDial(deg, long ? 376 : 368);
-        g.strokeStyle = `rgba(${INK}, ${(long ? 0.5 : 0.24) + 0.4 * near})`;
-        g.lineWidth = (long ? 2.2 : 1.6) / s;
-        g.beginPath();
-        g.moveTo(a.x, a.y);
-        g.lineTo(b.x, b.y);
-        g.stroke();
-      }
-      // Where things crossed the ring: a short blue arc on the hairline, fading.
-      for (let f = flashes.length - 1; f >= 0; f--) {
-        const age = time - flashes[f].at;
-        if (age > 0.8) {
-          flashes.splice(f, 1);
-          continue;
+        const near = Math.exp(-Math.pow(apart(deg, head) / 10, 2));
+        let swell = 0;
+        for (const w of waves) {
+          const age = time - w.at;
+          // Two crests running out from where it began, either way round, fading as they go.
+          const crest = age * 150;
+          swell = Math.max(swell, Math.exp(-Math.pow((apart(deg, w.angle) - crest) / 9, 2)) * (1 - age / 1.4));
         }
-        g.strokeStyle = `rgba(${BLUE}, ${0.9 * (1 - age / 0.8)})`;
-        g.lineWidth = 2.4 / s;
-        g.beginPath();
-        for (let a = -7; a <= 7; a++) {
-          const p = onDial(flashes[f].angle + a, 380);
-          if (a > -7) g.lineTo(p.x, p.y);
-          else g.moveTo(p.x, p.y);
-        }
-        g.stroke();
-      }
-      // The read head: the lens ticks either side, and the indicator in blue.
-      [-9, -6, -3, 3, 6, 9].forEach((off, j) => {
-        const len = [22, 30, 40, 40, 30, 22][j];
-        const a = onDial(head + off, 352);
-        const b = onDial(head + off, 352 + len);
-        g.strokeStyle = `rgba(${INK}, ${[0.3, 0.45, 0.65, 0.65, 0.45, 0.3][j] * (shown === 0 ? 1 : 0.6)})`;
-        g.lineWidth = 2.4 / s;
+        let blue = 0;
+        for (const f of flashes) blue = Math.max(blue, Math.exp(-Math.pow(apart(deg, f.angle) / 6, 2)) * (1 - (time - f.at) / 0.8));
+        // Near the read head, a dot draws out along the radius into a fully rounded pill, longest (and blue) at the head itself: the read head is the ring, nothing laid over it.
+        const reach = 44 * Math.exp(-Math.pow(apart(deg, head) / 7, 2)) * (shown === 0 ? 1 : 0.7);
+        const atHead = i === ((Math.round(head / 3) % 120) + 120) % 120;
+        const a = dial(deg, 368 - reach / 2);
+        const b = dial(deg, 368 + reach / 2);
+        const p = dial(deg, 368);
+        const r = (2.1 + 2.2 * swell) * p.k;
+        g.strokeStyle = atHead || blue > 0.05 ? `rgba(${BLUE}, ${atHead ? 1 : 0.35 + 0.65 * blue})` : `rgba(${INK}, ${0.32 + 0.4 * near + 0.25 * swell})`;
+        g.lineCap = "round";
+        g.lineWidth = r * 2;
         g.beginPath();
         g.moveTo(a.x, a.y);
-        g.lineTo(b.x, b.y);
-        g.stroke();
-      });
-      {
-        const a = onDial(head, 346);
-        const b = onDial(head, 400);
-        g.strokeStyle = `rgba(${BLUE}, 1)`;
-        g.lineWidth = 3.4 / s;
-        g.beginPath();
-        g.moveTo(a.x, a.y);
-        g.lineTo(b.x, b.y);
+        g.lineTo(b.x + 0.01, b.y);
         g.stroke();
       }
-
       // Research: findings stream in from beyond the dial, under the orb.
       // The research beat opens with a spin.
       if (shown === 1 && t >= 0.15 && t < 0.15 + dt + 0.02) spinNow(time);
@@ -290,11 +283,12 @@ export default function UnderstandDial({ active }: { active: number }) {
           if (!p.crossed && r < 380) {
             p.crossed = true;
             flashes.push({ at: time, angle: p.angle });
-            const at = onDial(p.angle, 380);
+            if (!waves.length || time - waves[waves.length - 1].at > 0.3) waves.push({ at: time, angle: p.angle });
+            const at = dial(p.angle, 380);
             take(time, Math.atan2(at.y - ORB.y, at.x - ORB.x));
           }
-          const head_ = onDial(p.angle, r);
-          const tail = onDial(p.angle, r + 70);
+          const head_ = dial(p.angle, r);
+          const tail = dial(p.angle, r + 70);
           const inside = r < 380;
           const fade = clamp01((r - 40) / 160) * clamp01(age / 0.3);
           const trail = g.createLinearGradient(tail.x, tail.y, head_.x, head_.y);
@@ -340,14 +334,17 @@ export default function UnderstandDial({ active }: { active: number }) {
           const at = 0.4 + j * 2.2;
           const pop = t - (at + 0.5);
           if (pop < 0) return;
-          // Each point lights up with a spin of the orb.
-          if (pop < dt + 0.02) spinNow(time);
-          const p = onDial(trail.angle, 404);
+          // Each point lights up with a spin of the orb, and a wave round the ring from it.
+          if (pop < dt + 0.02) {
+            spinNow(time);
+            waves.push({ at: time, angle: trail.angle });
+          }
+          const p = dial(trail.angle, 404);
           const grow = pop < 0.12 ? 1 + 1.2 * (pop / 0.12) : 2.2 - 1.2 * ease((pop - 0.12) / 0.4);
           // The line into the orb, then the orb takes it in.
           const draw_ = ease((pop - 0.1) / 0.6);
           const toward = Math.atan2(p.y - ORB.y, p.x - ORB.x);
-          const end = { x: ORB.x + Math.cos(toward) * ORB.r * 0.52, y: ORB.y + Math.sin(toward) * ORB.r * 0.52 };
+          const end = { x: ORB.x + Math.cos(toward) * orbR * 0.52, y: ORB.y + Math.sin(toward) * orbR * 0.52 };
           const ex = p.x + (end.x - p.x) * draw_;
           const ey = p.y + (end.y - p.y) * draw_;
           const line = o.createLinearGradient(p.x, p.y, end.x, end.y);
@@ -373,7 +370,7 @@ export default function UnderstandDial({ active }: { active: number }) {
         for (const p of particles) {
           if (!p.find || p.crossed) continue;
           const r = p.from - (t - p.born) * 250;
-          const at = onDial(p.angle, r);
+          const at = dial(p.angle, r);
           const right = at.x >= CENTER.x;
           tag(at.x + (right ? 12 : -12), at.y - 14, p.find, clamp01((t - p.born) / 0.3) * clamp01((r - 380) / 60), right ? "left" : "right");
         }
@@ -382,18 +379,22 @@ export default function UnderstandDial({ active }: { active: number }) {
         QUESTIONS.forEach((q, j) => {
           // A spin first, then the question comes out of the ring.
           const spinAt = 0.4 + j * 2.1;
-          if (t >= spinAt && t - spinAt < dt + 0.02) spinNow(time);
+          if (t >= spinAt && t - spinAt < dt + 0.02) {
+            spinNow(time);
+            // The wave starts on the ring below where the question will come out.
+            waves.push({ at: time, angle: (Math.atan2(q.y - ORB.y, qx(q) - ORB.x) * 180) / Math.PI + 90 });
+          }
           const pop = t - (spinAt + SPIN);
           if (pop < 0) return;
-          const toward = Math.atan2(q.y - ORB.y, q.x - ORB.x);
+          const toward = Math.atan2(q.y - ORB.y, qx(q) - ORB.x);
           // From the ring of dots inside the glass, which swells toward it as it pops.
-          const from = { x: ORB.x + Math.cos(toward) * ORB.r * 0.86, y: ORB.y + Math.sin(toward) * ORB.r * 0.86 };
+          const from = { x: ORB.x + Math.cos(toward) * orbR * 0.86, y: ORB.y + Math.sin(toward) * orbR * 0.86 };
           const drawn = ease(pop / 0.35);
           o.strokeStyle = `rgba(${INK}, ${0.45 * out})`;
           o.lineWidth = 1.2 / s;
           o.beginPath();
           o.moveTo(from.x, from.y);
-          o.lineTo(from.x + (q.x - from.x) * drawn, from.y + (q.y - from.y) * drawn);
+          o.lineTo(from.x + (qx(q) - from.x) * drawn, from.y + (q.y - from.y) * drawn);
           o.stroke();
           o.fillStyle = `rgba(${BLUE}, ${out})`;
           o.beginPath();
@@ -409,8 +410,10 @@ export default function UnderstandDial({ active }: { active: number }) {
       const spinP = clamp01((time - spinEvent.at) / SPIN);
       const spinning = spinP > 0 && spinP < 1 && !reduced;
       const eased = spinP < 0.5 ? 4 * spinP ** 3 : 1 - Math.pow(-2 * spinP + 2, 3) / 2;
-      const orb: Placed = { x: slot.width / 2, y: slot.height / 2, z: ORB.r * s * 2, radius: ORB.r * s, arcs: 0, spin: turn(spinEvent.axis, spinning ? eased * Math.PI * 2 : 0), look: 0, seek: 0, found: 0, blue: 0, spread: spinning ? Math.pow(Math.sin(Math.PI * spinP), 0.7) : 0, pulse: pulseT > 0 && pulseT < 1 ? pulseT : 0, pulseDir: pulse.dir };
+      const orb: Placed = { x: slot.width / 2, y: slot.height / 2, z: orbR * s * 2, radius: orbR * s, arcs: 0, spin: turn(spinEvent.axis, spinning ? eased * Math.PI * 2 : 0), look: 0, seek: 0, found: 0, blue: 0, spread: spinning ? Math.pow(Math.sin(Math.PI * spinP), 0.7) : 0, pulse: pulseT > 0 && pulseT < 1 ? pulseT : 0, pulseDir: pulse.dir };
       slot.orbs = [orb];
+      // One band of the gradient a little under three times the orb's radius, whatever its size (the look of the section's orb).
+      slot.stripe = orbR * s * 2.7;
       // Between beats, one full repeat of the gradient, eased in and out (so it ends as it began).
       const roll = clamp01((now - rolledAt) / 1400);
       slot.cycle = reduced ? 0 : roll < 1 ? (roll < 0.5 ? 4 * roll ** 3 : 1 - Math.pow(-2 * roll + 2, 3) / 2) : 0;
@@ -429,16 +432,23 @@ export default function UnderstandDial({ active }: { active: number }) {
       seen.disconnect();
       orbSlots.delete(slot);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- qx follows from orbR
+  }, [hero, orbR, ds]);
 
   const out = beat.t < BEAT_SECONDS - 0.5;
   return (
-    <div ref={boxRef} className={styles.dial} style={{ aspectRatio: `${FRAME.w} / ${FRAME.h}` }} aria-hidden="true">
+    <div
+      ref={boxRef}
+      className={styles.dial}
+      data-hero={hero || undefined}
+      style={{ aspectRatio: `${FRAME.w} / ${FRAME.h}` }}
+      aria-hidden="true"
+    >
       <canvas ref={underRef} className={styles.layer} />
       <canvas
         ref={orbRef}
         className={styles.orb}
-        style={{ left: `${(ORB.x / FRAME.w) * 100}%`, top: `${(ORB.y / FRAME.h) * 100}%`, width: `${((ORB.r * 2 * 1.4) / FRAME.w) * 100}%` }}
+        style={{ left: `${(ORB.x / FRAME.w) * 100}%`, top: `${(ORB.y / FRAME.h) * 100}%`, width: `${((orbR * 2 * 1.4) / FRAME.w) * 100}%` }}
       />
       <canvas ref={overRef} className={styles.layer} />
       {/* Guidance: the questions, popping out of the orb in turn. */}
@@ -448,14 +458,18 @@ export default function UnderstandDial({ active }: { active: number }) {
           className={styles.question}
           data-side={q.side > 0 ? "right" : "left"}
           data-in={(beat.active === 2 && beat.t >= 0.4 + j * 2.1 + 1.1 + 0.2 && out) || undefined}
-          style={{ left: `${(q.x / FRAME.w) * 100}%`, top: `${(q.y / FRAME.h) * 100}%`, fontSize: scale ? Math.max(12, 15 * Math.min(1, scale * 1.1)) : undefined }}
+          style={{ left: `${(qx(q) / FRAME.w) * 100}%`, top: `${(q.y / FRAME.h) * 100}%`, fontSize: scale ? Math.max(12, 15 * Math.min(1, scale * 1.1)) : undefined }}
         >
-          <i>?</i>
+          <i>
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={GUIDANCE_ICONS[q.icon]} />
+            </svg>
+          </i>
           <span>{q.text}</span>
         </p>
       ))}
       {/* What it is doing, under the dial. */}
-      <p className={styles.caption} data-in={out || undefined} style={{ ["--caption-top" as string]: `${(ORB.y / FRAME.h) * 100}%`, ["--caption-width" as string]: `${((ORB.r * 1.3) / FRAME.w) * 100}%` }}>
+      <p className={styles.caption} data-in={out || undefined} style={{ ["--caption-top" as string]: `${(ORB.y / FRAME.h) * 100}%`, ["--caption-width" as string]: `${((orbR * 1.3) / FRAME.w) * 100}%` }}>
         <span key={`${beat.active}-${thinking(beat.active, beat.t).replace(/[\d,]/g, "")}`}>{thinking(beat.active, beat.t)}…</span>
       </p>
     </div>

@@ -51,6 +51,12 @@ export function mountReticleControls(onReplay: () => void) {
     onTop: false,
     /** The whole page to roam: words, phone and all. */
     anywhere: false,
+    /** Two (or more) kept on opposite sides: the first ones left of the phone's middle, the next right of it, and so on. */
+    sides: false,
+    /** At rest, the band of the gradient slides to cross the orb: bright in the middle, its colours above and below, never one colour over most of it. */
+    centerBand: false,
+    /** Where it crosses, in radii from the middle (less than nothing, above). */
+    bandAt: [-0.05, -0.8, 0.8, 0.01] as Dial,
   }, "reticle-filament-roll-6");
   /** The reticle from the December 1st glass Spheros: a ring of hash marks that splits into two arcs and closes again, a cross with dashes at its ends, and a dash at each pole, held inside the glass and turning as it rolls. */
   const filament = createSettingsKit("Filament", {
@@ -266,6 +272,10 @@ export function mountReticleControls(onReplay: () => void) {
   const screen = createSettingsKit("Screen", {
     /** What the phone shows: the research chat, or the blood test conversation (from the Figma frame). */
     app: { type: "select" as const, options: ["Research", "Conversation"], default: "Research" },
+    /** The hero: the phone with its orb, or the orb on its dial (the centred "understand your case" section) with Roan's line transition under it. */
+    hero: { type: "select" as const, options: ["Phone", "Orb"], default: "Phone" },
+    /** The page behind the hero: the paper, or dusk (a slate-blue gradient, top to bottom, the words in white). */
+    background: { type: "select" as const, options: ["Paper", "Dusk"], default: "Paper" },
     on: true,
     /** The print seen through the glass. */
     rolling: "#161616",
@@ -378,5 +388,17 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-filament-entrance", false, (action) => {
     if (action === "replay") onReplay();
   });
-  return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance };
+  /** The dusk page (Screen › background: Dusk): three colours down the page, where the middle one falls, and a tilt. */
+  const dusk = createSettingsKit("Dusk gradient", {
+    top: "#200A1A",
+    middle: "#57465E",
+    bottom: "#8C8BA0",
+    /** How far down the page the middle colour sits. */
+    middleAt: [0.5, 0.05, 0.95, 0.01] as Dial,
+    /** Degrees the gradient is turned from straight down. */
+    angle: [0, -60, 60, 1] as Dial,
+    /** Where (down the page) the bottom colour is reached; past it the gradient fades into the paper of the page below. The three colours keep to above it. */
+    fadeAt: [0.72, 0.4, 1, 0.01] as Dial,
+  }, "reticle-filament-dusk");
+  return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance, dusk };
 }

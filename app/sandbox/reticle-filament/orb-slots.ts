@@ -13,6 +13,8 @@ export interface OrbSlot {
   orbs: Placed[];
   /** How far the backdrop under the glass has rolled on, in whole repeats of its gradient (1, once round and back where it began). */
   cycle?: number;
+  /** How long one repeat of the backdrop's gradient is, in pixels: set from the orb's size, so a larger orb shows the same bands, not more of them. */
+  stripe?: number;
 }
 
 export const orbSlots = new Set<OrbSlot>();

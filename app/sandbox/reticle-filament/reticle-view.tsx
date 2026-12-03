@@ -13,7 +13,7 @@ import PhoneScreen from "./phone-screen";
 import ConversationScreen from "./conversation-screen";
 import SummaryScreen from "./summary-screen";
 import ResearchUpdateScreen from "./research-screen";
-import Sections from "./sections";
+import Sections, { Understand } from "./sections";
 import { SHEET } from "./sheet-size";
 import styles from "./reticle-orbs.module.css";
 
@@ -63,10 +63,15 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const [archiveOpen, setArchiveOpen] = useState(false);
   // What the phone shows.
   const [app, setApp] = useState("Research");
+  /** Which hero: the phone, or the orb on its dial. */
+  const [heroKind, setHeroKind] = useState("Phone");
+  /** The page behind the hero: paper, or dusk. */
+  const [tone, setTone] = useState("Paper");
+  const toneRef = useRef("Paper");
   /** Which of the phone's three views is shown: Guidance (the blood test conversation), Summary (Janet's case) or Research (new ESR1 research). */
   const [phoneView, setPhoneView] = useState<(typeof PHONE_VIEWS)[number]>("Guidance");
   /** The views play one after another: once one has played through, the next. */
-  const nextView = () => setPhoneView((view) => PHONE_VIEWS[(PHONE_VIEWS.indexOf(view) + 1) % PHONE_VIEWS.length]);
+  const nextView = () => setPhoneView((view) => (toneRef.current === "Dusk" ? "Guidance" : PHONE_VIEWS[(PHONE_VIEWS.indexOf(view) + 1) % PHONE_VIEWS.length]));
   // A new screen in the phone takes its scale too: drawn at the size of the phone it was sketched on.
   useLayoutEffect(() => {
     const device = deviceRef.current;
@@ -185,10 +190,16 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (panels) panels.dataset.theme = themeRef.current;
       plane.style.opacity = String(c.opacity);
       for (const [name, value] of [["--text", c.charts], ["--diagram", c.charts], ["--accent", c.accent], ["--second", c.charts], ["--paper", c.page]]) plane.style.setProperty(name, value);
-      stage.style.background = c.page;
+      // Dusk: the slate-blue gradient down the page (the shader paints the same under the orbs), its colours for the header to take up.
+      const dusk = dialsRef.current?.screen.values.background === "Dusk";
+      const d = dialsRef.current?.dusk.values;
+      const top = String(d?.top ?? "");
+      const fadeAt = Number(d?.fadeAt ?? 1);
+      stage.style.background = dusk && d ? `linear-gradient(${180 + Number(d.angle)}deg, ${d.top} 0%, ${d.middle} ${Number(d.middleAt) * fadeAt * 100}%, ${d.bottom} ${fadeAt * 100}%, ${dialsRef.current?.day.values.page ?? "#f7f7f5"} 100%)` : c.page;
+      stage.style.setProperty("--dusk-top", top);
       orbs?.resize();
       // Centred, the headline is above: the page fades out upward instead of to the left.
-      fadeRef.current!.style.background = stage.dataset.layout === "centered" ? `linear-gradient(180deg, ${c.page} 30%, transparent 62%)` : `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;
+      fadeRef.current!.style.background = dusk ? "none" : stage.dataset.layout === "centered" ? `linear-gradient(180deg, ${c.page} 30%, transparent 62%)` : `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;
       deviceRef.current!.style.background = c.phone;
       // The app is drawn at the size of the phone it was sketched on.
       screenRef.current!.style.setProperty("--s", String(deviceRef.current!.offsetHeight / 874));
@@ -208,9 +219,28 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       screenRef.current!.style.visibility = hidden;
     };
     showPhone();
-    const readApp = () => setApp(String(dials.screen.values.app));
+    const readApp = () => {
+      setApp(String(dials.screen.values.app));
+      setHeroKind(String(dials.screen.values.hero));
+      const nextTone = String(dials.screen.values.background);
+      setTone(nextTone);
+      toneRef.current = nextTone;
+      // Dusk keeps to the first view.
+      if (nextTone === "Dusk") setPhoneView("Guidance");
+    };
     readApp();
-    const subscriptions = [dials.screen.subscribe(readApp), dials.heroOrb.subscribe(showPhone), appearance.subscribe(() => {
+    // The header's strip shows once the page has scrolled.
+    const onScroll = () => {
+      if (window.scrollY > 8) stage.dataset.scrolled = "";
+      else delete stage.dataset.scrolled;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const subscriptions = [() => window.removeEventListener("scroll", onScroll), dials.screen.subscribe(readApp), dials.screen.subscribe(() => {
+      arrange();
+      // Once the tone is on the page (Dusk has a smaller phone), measure again.
+      requestAnimationFrame(() => requestAnimationFrame(arrange));
+    }), dials.dusk.subscribe(arrange), dials.heroOrb.subscribe(showPhone), appearance.subscribe(() => {
       readMode();
       arrange();
     }), page.subscribe(arrange), day.subscribe(arrange)];
@@ -241,13 +271,16 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
 
   return (
     <>
-    <main ref={stageRef} className={styles.stage} data-theme={theme}>
+    <main ref={stageRef} className={styles.stage} data-theme={theme} data-hero={heroKind === "Orb" ? "orb" : undefined} data-tone={tone === "Dusk" ? "dusk" : undefined}>
+      {/* The orb hero: the orb on its dial, the headline and the three points, centred. */}
+      {heroKind === "Orb" && <Understand hero />}
       <div ref={floorRef} className={styles.floor} aria-hidden="true">
         <div ref={planeRef} className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
       <div ref={fadeRef} className={styles.fade} />
       <div ref={deviceRef} className={styles.device} aria-hidden="true" />
-      {/* The phone's three views, one pill above it; the one shown raised in white. */}
+      {/* The phone's three views, one pill above it; the one shown raised in white. Not on Dusk, which keeps to Guidance. */}
+      {tone !== "Dusk" && (
       <div className={styles.views} role="tablist" aria-label="What Healthier shows you">
         {PHONE_VIEWS.map((view) => (
           <button key={view} type="button" role="tab" aria-selected={view === phoneView} onClick={() => setPhoneView(view)}>
@@ -258,6 +291,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           </button>
         ))}
       </div>
+      )}
       <canvas ref={canvasRef} className={styles.orbs} aria-hidden="true" />
       {/* Hero viz: the dash ring and callouts round the hero orb. */}
       <svg ref={vizRef} className={styles.viz} aria-hidden="true" style={{ visibility: "hidden" }} />
@@ -291,9 +325,11 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           <span>Healthier</span>
         </Link>
         <nav aria-label="Main">
-          <a href="/landing"><span>How it works</span></a>
-          <a href="/landing"><span>What you get</span></a>
-          <a href="/landing"><span>FAQ</span></a>
+          <span className={styles.links}>
+            <a href="/landing"><span>How it works</span></a>
+            <a href="/landing"><span>What you get</span></a>
+            <a href="/landing"><span>FAQ</span></a>
+          </span>
           <a href="/landing" data-login="true"><span>Log in</span></a>
           <a href="/landing#case" data-strong="true"><span>Sign Up</span></a>
         </nav>
@@ -360,7 +396,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       </div>
     </main>
     {/* The page goes on below the hero. */}
-    <Sections />
+    <Sections orbHero={heroKind === "Orb"} />
     </>
   );
 }

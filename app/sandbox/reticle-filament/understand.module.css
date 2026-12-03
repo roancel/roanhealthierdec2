@@ -8,6 +8,11 @@
   color: #11110f;
 }
 
+/* As the hero: the whole column. */
+.dial[data-hero] {
+  max-width: none;
+}
+
 .layer {
   position: absolute;
   inset: 0;

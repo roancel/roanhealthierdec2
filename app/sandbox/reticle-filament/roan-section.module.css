@@ -1,0 +1,21 @@
+/* Our headlines in Roan's section: long, so two-toned, the part that matters in black; at least two lines, set solid (100%)
+   (his headlines are one line at 140%; the class is doubled to outweigh his `.txCopy h2`). */
+.head.head {
+  max-width: 15em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.quiet {
+  color: rgb(17 17 15 / 38%);
+}
+
+/* On our content column: the tabs and the words start at its left edge (Roan places them 176/1728 of the window in). */
+.onColumn.onColumn {
+  left: var(--margin);
+}
+
+/* The words keep to the left half of the column, clear of the phone and the frame. */
+.copy.copy {
+  width: min(calc(616px * var(--u)), calc(var(--column) * 0.46));
+}

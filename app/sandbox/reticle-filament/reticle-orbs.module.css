@@ -329,11 +329,31 @@
 
 /* The wordmark, then the links beside it, all 32 apart; the one call to act out on the right. */
 .top {
+  /* Fixed: always there as the page scrolls, over a soft strip of the page's own colour. */
+  position: fixed;
+  z-index: 20;
   top: 24px;
   inset-inline: var(--margin);
   display: flex;
   align-items: center;
   gap: 32px;
+}
+
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24px calc(-1 * var(--margin)) -16px;
+  background: color-mix(in srgb, var(--paper, #f7f7f5) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  /* Only once the page has scrolled: at the top there is nothing under the header to keep clear of, and no band. */
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.stage[data-scrolled] .top::before {
+  opacity: 1;
 }
 
 .top a {
@@ -368,7 +388,17 @@
 }
 
 /* The one call to act, as a button. */
-/* Log in, as the links are, pushed out to the right beside Sign Up. */
+/* The page links, centred on the page; Log in, as they are, out at the right beside Sign Up. */
+.top .links {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
 .top nav a[data-login] {
   margin-left: auto;
 }
@@ -1499,7 +1529,8 @@
   position: fixed;
   left: 10px;
   top: 10px;
-  z-index: 6;
+  /* Above the fixed header and its strip. */
+  z-index: 30;
   padding: 6px 9px;
   border: 0;
   border-radius: 7px;
@@ -1588,4 +1619,42 @@
   .views {
     display: none;
   }
+}
+
+/* The orb hero: none of the phone hero, the page as tall as what is on it. */
+.stage[data-hero="orb"] {
+  height: auto;
+  overflow: visible;
+}
+
+.stage[data-hero="orb"] :is(.floor, .fade, .orbs, .orbsTop, .device, .hero, .views, .viz) {
+  display: none;
+}
+
+/* Dusk: the words in white over the slate gradient; the header's strip in its colour. */
+.stage[data-tone="dusk"] {
+  --fg: #fff;
+}
+
+.stage[data-tone="dusk"] .top::before {
+  background: color-mix(in srgb, var(--dusk-top) 80%, transparent);
+}
+
+.stage[data-tone="dusk"] .actions a:not(:first-child) {
+  background: rgb(255 255 255 / 10%);
+}
+
+.stage[data-tone="dusk"] .trust {
+  color: #8ec2ff;
+}
+
+/* Dusk: the headline a little smaller and the phone 15% smaller, for room between them (the left orb roams there). */
+.stage[data-tone="dusk"] .headline {
+  font-size: clamp(24px, 2.4vw, 42px);
+}
+
+.stage[data-tone="dusk"] .device {
+  width: calc(353.245 * var(--u) * 0.85);
+  height: calc(768 * var(--u) * 0.85);
+  border-radius: calc(61.51 * var(--u) * 0.85);
 }

@@ -1,0 +1,232 @@
+/* Lengths are drawn at 1728 by 1117 and follow the window, by --u. */
+.txTrack {
+  position: relative;
+  background: #fff;
+}
+
+/* Where the page settles as it scrolls: on page two, and on the tab after it. */
+.txSnap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+
+.txPin {
+  --u: 1;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+  color: #1e1e1e;
+  font-family: "ABC Diatype", system-ui, sans-serif;
+  font-weight: 500;
+}
+
+.txLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The next part of the page, on its own background. The words rise into place as it shows; the phone stays where the one above was. */
+.txNext {
+  --rise: 0px;
+  --page-two: #f8f8f7;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: var(--page-two);
+  will-change: opacity;
+}
+
+.txTabs,
+.txCopy {
+  transform: translateY(var(--rise));
+}
+
+.txNext b {
+  font-weight: 500;
+  color: var(--brand, #1a85ff);
+}
+
+/* The small menu: a soft pill holding three, the chosen one in white. */
+.txTabs {
+  position: absolute;
+  /* Placed as the phone is: across as a share of the window, and up and down from the middle. */
+  left: calc(100vw * 176 / 1728);
+  top: calc(50% - 385.5px * var(--u));
+  display: flex;
+  gap: calc(5px * var(--u));
+  padding: calc(5px * var(--u));
+  border: 1px solid #fff;
+  border-radius: 48px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.05);
+  font-size: max(13px, calc(18px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* The highlight under the chosen tab: it slides along as the page moves on. */
+.txSlide {
+  position: absolute;
+  left: calc(5px * var(--u));
+  top: calc(5px * var(--u));
+  width: calc(135px * var(--u));
+  height: calc(47px * var(--u));
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: 40px;
+  background: #fff;
+  transform: translateX(calc(var(--q, 0) * 140px * var(--u)));
+}
+
+.txTabs span {
+  --on: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(7px * var(--u));
+  box-sizing: border-box;
+  width: calc(135px * var(--u));
+  height: calc(47px * var(--u));
+  padding-left: calc(20px * var(--u));
+  border: 1px solid transparent;
+  border-radius: 40px;
+  color: color-mix(in srgb, rgb(0 0 0 / 0.8) calc(var(--on) * 100%), rgb(0 0 0 / 0.3));
+}
+
+.txTabs span b {
+  color: color-mix(in srgb, var(--brand, #1a85ff) calc(var(--on) * 100%), rgb(0 0 0 / 0.3));
+}
+
+/* The two headlines in one place: one goes as the other comes. */
+.txHeads {
+  display: grid;
+}
+
+.txHeads > h2 {
+  grid-area: 1 / 1;
+}
+
+.txHeads > h2 + h2 {
+  opacity: 0;
+}
+
+/* The phone and its dial, which go as the frame opens. */
+.txPhones {
+  position: absolute;
+  inset: 0;
+}
+
+.txCopy {
+  position: absolute;
+  left: calc(100vw * 174 / 1728);
+  top: calc(50% - 141.5px * var(--u));
+  width: calc(616px * var(--u));
+}
+
+.txCopy h2 {
+  margin: 0;
+  font-size: max(30px, calc(48px * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy p {
+  margin: calc(34px * var(--u)) 0 0 calc(2px * var(--u));
+  width: calc(541px * var(--u));
+  font-size: max(15px, calc(22px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  opacity: 0.7;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy ul {
+  margin: calc(42px * var(--u)) 0 0 calc(2px * var(--u));
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: calc(38px * var(--u));
+}
+
+.txCopy li {
+  display: flex;
+  gap: calc(44px * var(--u));
+  font-size: max(15px, calc(22px * var(--u)));
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.txCopy li > b {
+  width: calc(29px * var(--u));
+  font-size: max(28px, calc(44px * var(--u)));
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy li > span {
+  display: grid;
+  gap: calc(12px * var(--u));
+  text-box: trim-both cap alphabetic;
+}
+
+.txCopy li small {
+  font-size: inherit;
+  opacity: 0.4;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Dark mode, which the hero above sets. */
+.txPin[data-dark="true"] {
+  color: #f2f2f0;
+}
+
+.txPin[data-dark="true"] .txNext {
+  --page-two: #141416;
+}
+
+.txPin[data-dark="true"] .txTabs {
+  border-color: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: none;
+}
+
+.txPin[data-dark="true"] .txTabs span {
+  color: color-mix(in srgb, rgb(255 255 255 / 0.9) calc(var(--on) * 100%), rgb(255 255 255 / 0.35));
+}
+
+.txPin[data-dark="true"] .txTabs span b {
+  color: color-mix(in srgb, var(--brand, #1a85ff) calc(var(--on) * 100%), rgb(255 255 255 / 0.35));
+}
+
+.txPin[data-dark="true"] .txSlide {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (max-width: 760px) {
+  .txTabs {
+    display: none;
+  }
+
+  .txCopy {
+    left: 24px;
+    right: 24px;
+    top: 30%;
+    width: auto;
+  }
+
+  .txCopy p {
+    width: auto;
+  }
+}

@@ -27,6 +27,11 @@ export const fragment = /* glsl */ `
   uniform float uMagnify, uIor, uDispersion, uInkAmount;
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
+  // The page as a gradient, top to bottom (dusk), in place of the flat paper.
+  uniform float uPaperGradient, uPaperMidAt, uPaperAngle, uPaperFadeAt;
+  // How far the gradient under each orb is slid, so that at rest its band crosses the orb where wanted.
+  uniform vec2 uBandShift[${MAX_ORBS}];
+  uniform vec3 uPaperTop, uPaperMid, uPaperBottom, uPaperBelow;
   uniform float uHeight, uBow, uReach, uSoft, uGather, uFringe, uBand;
   uniform float uShowLine, uWeight, uReticle;
   uniform mat3 uSpin[${MAX_ORBS}];
@@ -477,8 +482,10 @@ export const fragment = /* glsl */ `
   }
 
   /** The gradient lying still under the orbs, at a place in pixels from the middle of the page: blue and white in long gentle waves, each turn from one to the other marked by the bright band. So each orb shows what is under it, and changes as it rolls on. */
+  /** The slide of the gradient for the orb being drawn (none for the page). */
+  vec2 gBand = vec2(0.0);
   vec3 gradientPlane(vec2 at) {
-    at += vec2(uWorldX, uWorldY);
+    at += vec2(uWorldX, uWorldY) + gBand;
     float u = uUnit, a = radians(uEnvAngle), L = max(40.0, uGradScale * u);
     vec2 p = vec2(cos(a) * at.x - sin(a) * at.y, sin(a) * at.x + cos(a) * at.y);
     float k = p.y / L + 0.3 * sin(p.x / (1.9 * L)) + uTime * uEnvDrift;
@@ -759,17 +766,28 @@ export const fragment = /* glsl */ `
     return min(vec3(1.0), shadow + spilt.rgb * uLampColor * 0.30 * (1.0 - spilt.a * 0.45) * vec3(1.0, 0.95, 0.86));
   }
   vec3 paper(vec2 at, vec2 ink) {
+    // The paper, or the dusk gradient down the page.
+    vec3 sheet = uPaper;
+    if (uPaperGradient > 0.5) {
+      // Down the page, turned by its angle (as the page's CSS gradient is): top, to the middle where it sits, to the bottom.
+      float a = radians(uPaperAngle);
+      float t = clamp(dot(at / uPage, vec2(-sin(a), cos(a))) + 0.5, 0.0, 1.0);
+      // The three colours keep to above fadeAt (the middle where it sits within that); below it, into the paper.
+      float s = t / max(uPaperFadeAt, 1e-3);
+      sheet = s < uPaperMidAt ? mix(uPaperTop, uPaperMid, s / max(uPaperMidAt, 1e-3)) : mix(uPaperMid, uPaperBottom, clamp((s - uPaperMidAt) / max(1.0 - uPaperMidAt, 1e-3), 0.0, 1.0));
+      sheet = mix(sheet, uPaperBelow, smoothstep(uPaperFadeAt, 1.0, t));
+    }
     float back = -340.0 * uUnit;
     vec4 spilt = thrown(at, back);
     spilt.a = mix(spilt.a, sqrt(spilt.a), uDay);
     vec3 air = haze(at, back);
     vec3 print_ = mix(uCharts, uAccent, ink.y / max(ink.x, 1e-3));
-    vec3 ground = uPaper + air + spilt.rgb * uLampColor * 0.10;
+    vec3 ground = sheet + air + spilt.rgb * uLampColor * 0.10;
     vec3 dark = mix(ground, print_ * min(vec3(1.35), vec3(0.92) + air * 3.0 + spilt.rgb * 0.45), ink.x * uOpacity);
     if (uDay <= 0.0) return dark;
     vec2 away = -normalize(uLamp.xy - uPhoneAt) * 46.0 * uUnit;
     spilt.a *= 1.0 - 0.34 * uShadow * exp(-max(0.0, phone(at - away) + 20.0 * uUnit) / (62.0 * uUnit));
-    vec3 lit = daylight(uPaper + air, spilt);
+    vec3 lit = daylight(sheet + air, spilt);
     return mix(dark, mix(lit, print_, ink.x * uOpacity), uDay);
   }
   vec3 backdropFlat(vec2 at);
@@ -1107,7 +1125,9 @@ export const fragment = /* glsl */ `
     vec2 p = (at - uOrbs[i].xy) / uOrbs[i].z;
     float r = length(p);
     if (r <= 1.0 || r > 1.0 + uEdgeGlowWidth) return vec4(0.0);
+    gBand = uBandShift[i];
     vec3 rim = boosted(orb(p / r * 0.965, 0.965, i));
+    gBand = vec2(0.0);
     // Its colors brought out, so the glow reads as a color and not as a grey.
     float l = dot(rim, vec3(0.2126, 0.7152, 0.0722));
     rim = clamp(mix(vec3(l), rim, 1.7), 0.0, 1.0);
@@ -1141,7 +1161,9 @@ export const fragment = /* glsl */ `
         float r = length(p);
         float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
         if (cover <= 0.0 || clear_ <= 0.0) continue;
+        gBand = uBandShift[i];
         seenAll += boosted(orb(p, min(r, 0.9995), i)) * cover * clear_;
+        gBand = vec2(0.0);
         clear_ *= 1.0 - cover;
       }
       // The glow round each, over what is clear.
@@ -1171,7 +1193,9 @@ export const fragment = /* glsl */ `
       float r = length(p);
       float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
       if (cover <= 0.0 || left <= 0.0) continue;
+      gBand = uBandShift[i];
       vec3 seen = boosted(orb(p, min(r, 0.9995), i));
+      gBand = vec2(0.0);
       // Quieter than all else, and quieter still where the page fades.
       vec2 c = uOrbs[i].xy;
       float shown = (uPage.x <= 800.0 || uStacked > 0.5) ? smoothstep(0.3, 0.62, c.y / uPage.y + 0.5) : smoothstep(uFade.x, uFade.y, c.x / uPage.x + 0.5);

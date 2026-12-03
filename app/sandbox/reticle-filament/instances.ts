@@ -3,7 +3,7 @@ import type { mountReticleControls } from "./controls";
 type Dials = ReturnType<typeof mountReticleControls>;
 type Value = number | boolean | string;
 /** The panels an instance holds: everything about the orbs. Each is reset to its defaults first, so an instance looks the same whichever came before. */
-const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day"] as const;
+const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day", "dusk"] as const;
 type Panel = (typeof PANELS)[number];
 
 export interface Instance {
@@ -287,7 +287,7 @@ export const INSTANCES: Instance[] = [
     set: {
       // The small orbs again, at home under the phone: out to search while it thinks, back under once it has answered.
       // Smaller again (15% twice); straight, quick moves to somewhere new on each step of the thinking.
-      roll: { home: "Phone", shrinkHome: true, size: 88, roam: 0, speed: 560, traces: true, count: 1 },
+      roll: { home: "Phone", shrinkHome: true, size: 88, roam: 0, speed: 560, traces: true, count: 1, centerBand: true },
       // A little less shadow under the orbs (0.36 by default).
       day: { shadow: 0.22 },
       // Clearer in the middle (less magnified and bent), brighter and more saturated, and a glow round the edge in its own colors.
@@ -300,8 +300,8 @@ export const INSTANCES: Instance[] = [
       backdrop: {
         kind: "Gradient",
         gradientProfile: "Horizon",
-        // Stripes scaled to the small orbs as they are to the hero orb.
-        gradientScale: Math.round((900 * 121) / 275),
+        // One repeat of the gradient 2.7 orb radii long (as on the section's orb), so no one colour covers most of an orb.
+        gradientScale: Math.round(2.7 * 88),
         gradientTop: "#ffffff",
         gradientBottom: "#14347b",
         horizonSkyFar: "#cee2fc",
@@ -411,6 +411,14 @@ export const INSTANCES: Instance[] = [
   { name: "Blue gradient", set: { backdrop: { kind: "Gradient" } }, archived: true },
   { name: "Prism glass", set: { backdrop: { kind: "Prism" } }, archived: true },
 ];
+
+// Orb hero: Hero viz phone grow's orb and glass, but the hero is the orb on its dial (headline and points centred), with Roan's line transition as the first section under it.
+{
+  const grow = INSTANCES.find((instance) => instance.name === "Hero viz phone grow");
+  if (grow) INSTANCES.push({ name: "Orb hero", set: { ...grow.set, screen: { ...(grow.set.screen ?? {}), hero: "Orb" } } });
+  // Dusk: the phone hero on a slate-blue gradient (after the reference), our orbs, and the gradient preview back to tune the backdrop the orbs see.
+  if (grow) INSTANCES.push({ name: "Dusk", set: { ...grow.set, roll: { ...(grow.set.roll ?? {}), count: 2, size: 119 /* 101 on screen: the orbs are sized by the phone, 15% smaller here */, sides: true, follow: false, home: "Edges", shrinkHome: false, rest: 0.8, roam: 1.4, speed: 420 }, backdrop: { ...(grow.set.backdrop ?? {}), gradientScale: Math.round(2.7 * 119), gradientTop: "#fbf8ff", gradientBottom: "#3b2c58", horizonSkyFar: "#e6dcf0", horizonGroundFar: "#b8b0d8", band: "#ffe8ec", gradientIridescence: 0.015, gradientDispersion: 0.03 }, glass: { ...(grow.set.glass ?? {}), saturation: 1.05, brightness: 1.03 }, screen: { ...(grow.set.screen ?? {}), background: "Dusk" }, field: { ...(grow.set.field ?? {}), preview: true } } });
+}
 
 export function applyInstance(dials: Dials, instance: Instance) {
   for (const panel of PANELS) {

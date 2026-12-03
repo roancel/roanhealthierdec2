@@ -48,6 +48,85 @@
   padding-top: calc(20 * var(--u));
 }
 
+/* The hero's copy, centred: the word of trust 20 above the headline, the note 28 below it, the buttons 32 below that. */
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.trust {
+  margin: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  letter-spacing: -0.005em;
+  color: #1a85ff;
+}
+
+.trust svg {
+  flex: none;
+  display: block;
+}
+
+.trust span {
+  text-box: trim-both cap alphabetic;
+}
+
+.heroNote {
+  max-width: 40em;
+  margin: 28px 0 0;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.heroNote span {
+  opacity: 0.6;
+}
+
+.heroActions {
+  margin-top: 32px;
+  display: flex;
+  gap: 8px;
+}
+
+.heroActions a {
+  padding: 20px;
+  border-radius: 999px;
+  background: rgb(17 17 15 / 4%);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.heroActions a:hover {
+  background: rgb(17 17 15 / 9%);
+}
+
+.heroActions a:first-child {
+  background: #11110f;
+  color: #fff;
+}
+
+.heroActions a:first-child:hover {
+  background: #2a2a27;
+}
+
+.heroActions span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+/* As the hero: the first screen, clear of the nav. */
+.understand[data-hero] {
+  min-height: 100svh;
+  justify-content: center;
+  padding-top: calc(132px + 40 * var(--u));
+  padding-bottom: calc(40 * var(--u));
+}
+
 .pointsWrap {
   width: 100%;
 }

@@ -116,6 +116,12 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const box = device.getBoundingClientRect();
     size = { width: stage.clientWidth, height: stage.clientHeight };
     const was = phone;
+    // Everything about the orbs is sized by the phone. With the phone hidden (the orb hero), size them as if it were there: 768 of the hero's unit tall.
+    if (!box.height) {
+      const u = Math.min(window.innerWidth / 1728, window.innerHeight / 1000);
+      phone = { x: was.x || size.width * 0.72, y: was.y || window.innerHeight / 2, width: 353.245 * u, height: 768 * u, round: 61.51 * u };
+      return;
+    }
     phone = { x: box.left - frame.left + box.width / 2, y: box.top - frame.top + box.height / 2, width: box.width, height: box.height, round: (box.height / 768) * 61.51 };
     // The page is laid out around the phone: where the window changes, the orbs keep their places by it, not by the window.
     if (!rollers.length || (was.x === phone.x && was.y === phone.y && was.height === phone.height)) return;
@@ -196,7 +202,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     if (s.x < radius || s.x > width - radius * 1.05 || s.y < radius * 1.05 || s.y > height - radius * 1.05) return false;
     if (width <= 800) {
       if (s.y < height * 0.56) return false;
-    } else if (s.x < width * (c.fadeFrom + (c.fadeTo - c.fadeFrom) * 0.15)) return false;
+    } else if (!dials.roll.values.sides && s.x < width * (c.fadeFrom + (c.fadeTo - c.fadeFrom) * 0.15)) return false;
     if (Math.abs(s.y - height / 2) > height * 0.5 * (1 - c.edges * 0.3)) return false;
     return !(Math.abs(s.x - phone.x) < phone.width / 2 + radius * 0.6 && Math.abs(s.y - phone.y) < phone.height / 2 + radius * 0.6);
   };
@@ -318,9 +324,22 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           // One left somewhere it should not be, by a change of window, goes wherever it can.
           const lost = !inSight(radius)(roller);
           // Leaving home under the phone, the others are all still there beside it: no keeping clear of their ways yet.
-          let to = nextSpot(i, rollers, found, radius, o.apart, inSight(radius), clear(radius), lost, !(lost && o.home === "Phone"));
+          // Kept to a side of its own: alternately left and right of the phone's middle.
+          const onSide = (s: Spot) => !o.sides || (i % 2 === 0 ? s.x < phone.x : s.x > phone.x);
+          const sight = inSight(radius);
+          let to = nextSpot(i, rollers, found.filter(onSide), radius, o.apart, (s: Spot) => sight(s) && onSide(s), clear(radius), lost, !(lost && o.home === "Phone"));
           // Out from under the phone with nowhere quite free: somewhere a little closer to the others will do.
           if (!to && lost && o.home === "Phone") to = nextSpot(i, rollers, found, radius, Math.min(o.apart, 2.1), inSight(radius), clear(radius), true, false);
+          // Kept to a side with nothing of the research on it (the left, by the words): somewhere open on that side, clear of the words, the phone and the others.
+          if (!to && o.sides) {
+            const room = roomHeight();
+            const [lo, hi] = i % 2 === 0 ? [radius * 1.3, phone.x - phone.width / 2 - radius * 0.6] : [phone.x + phone.width / 2 + radius * 0.6, size.width - radius * 1.3];
+            for (let attempt = 0; attempt < 40 && !to && hi > lo; attempt++) {
+              const s = { x: lo + Math.random() * (hi - lo), y: room * 0.16 + Math.random() * room * 0.72 };
+              const apart = rollers.every((other, k) => k === i || Math.hypot(other.x - s.x, other.y - s.y) > radius * o.apart);
+              if (sight(s) && apart && Math.hypot(s.x - roller.x, s.y - roller.y) > radius * 1.5) to = s;
+            }
+          }
           if (!to) {
             roller.rest = 0.3;
             return;
@@ -471,11 +490,26 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         // Subtle: from four fifths of its size, under the phone, to all of it, out.
         scale = 0.8 + 0.2 * smoothstep(-radius * 0.9, radius * 0.9, sd);
       }
+      // At rest, the gradient under it slides so its band crosses the orb where wanted (eased in as it lands, out as it sets off).
+      let band: [number, number] = [0, 0];
+      if (o.centerBand) {
+        roller.band = (roller.band ?? 0) + ((!roller.trip && !roller.away ? 1 : 0) - (roller.band ?? 0)) * Math.min(1, dt * 3);
+        const env = dials.backdrop.values;
+        const a = (env.angle * Math.PI) / 180;
+        const L = Math.max(40, env.gradientScale * unit);
+        const [cx, cy] = [roller.x - width / 2, roller.y - height / 2];
+        const phase = (Math.sin(a) * cx + Math.cos(a) * cy) / L + (now / 1000) * env.drift;
+        const want = -(o.bandAt * radius * scale) / L;
+        let slide = want - phase;
+        slide -= Math.round(slide);
+        const d = slide * L * roller.band;
+        band = [Math.sin(a) * d, Math.cos(a) * d];
+      }
       // Its rings of dots fan apart while it rolls, and close back into one as it comes to rest.
       roller.spread = (roller.spread ?? 0) + ((roller.trip ? 1 : 0) - (roller.spread ?? 0)) * Math.min(1, dt * 5);
       const mine = tracing && roller === trace.roller && trace.t > 0;
       if (mine) traced = { x: roller.x, y: roller.y, radius: radius * scale };
-      return { x: roller.x, y: roller.y, z: (-PAGE_DEPTH + o.size) * unit, radius: radius * scale, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: 0, spread: roller.spread, pulse: mine ? trace.t / TRACE.pulse : 0, pulseDir: trace.dir };
+      return { x: roller.x, y: roller.y, z: (-PAGE_DEPTH + o.size) * unit, radius: radius * scale, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: 0, spread: roller.spread, band, pulse: mine ? trace.t / TRACE.pulse : 0, pulseDir: trace.dir };
     }).filter((orb) => orb.radius > 0.5);
     const heroRadius = h.size * unit;
     const drawList: Placed[] = h.show
@@ -570,7 +604,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const numbers = {
       uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
-      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uIor: g.refraction, uOrbSat: g.saturation, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
+      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
       uShowLine: 0, uWeight: r.weight, uReticle: r.size, uTime: now / 1000,
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
@@ -582,13 +616,13 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     };
     const colors = {
       uLamp: [phone.x - width / 2 + a.x * unit, phone.y - height / 2 + a.y * unit, a.z * unit], uLampColor: tone(a.color, d.lamp),
-      uPaper: tone(c.page, d.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDashIn: dashIn, uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
+      uPaper: tone(c.page, d.page), uPaperTop: channels(dials.dusk.values.top), uPaperMid: channels(dials.dusk.values.middle), uPaperBottom: channels(dials.dusk.values.bottom), uPaperBelow: channels(dials.day.values.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDashIn: dashIn, uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
     };
     const fadeSpan: [number, number] = [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)];
     // On top: the orbs leave the page and go on a layer over everything, in front of the phone.
     const onTop = !h.show && o.onTop && !!topScene;
     // Scrolled out of view, the hero is not drawn at all (the page below it has its own orbs to draw).
-    const heroInView = stage.getBoundingClientRect().bottom > 0;
+    const heroInView = stage.getBoundingClientRect().bottom > 0 && stage.dataset.hero !== "orb";
     if (heroInView) {
       scene.draw(onTop ? [] : drawList, drawPhone, width, height, fadeSpan, numbers, colors);
       topScene?.draw(onTop ? drawList.map((orb) => ({ ...orb, z: Math.abs(orb.z) + orb.radius })) : [], drawPhone, width, height, fadeSpan, numbers, colors);
@@ -606,9 +640,10 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       }
       const away: Phone = { x: -1e5, y: -1e5, width: 0, height: 0, round: 0 };
       // The backdrop rolls on by whole repeats of its gradient, across its stripes, so each repeat leaves it as it was.
-      const repeat = Math.max(40, e.gradientScale * unit) * (slot.cycle ?? 0);
+      const stripe = slot.stripe ?? Math.max(40, e.gradientScale * unit);
+      const repeat = stripe * (slot.cycle ?? 0);
       const angle = (e.angle * Math.PI) / 180;
-      slotScene.draw(slot.orbs, away, slot.width, slot.height, fadeSpan, { ...numbers, uResearch: 0, uUnderGlow: 0, uWorldX: Math.sin(angle) * repeat, uWorldY: Math.cos(angle) * repeat }, { ...colors, uLamp: [a.x * unit, a.y * unit, a.z * unit] });
+      slotScene.draw(slot.orbs, away, slot.width, slot.height, fadeSpan, { ...numbers, uGradScale: stripe / unit, uResearch: 0, uUnderGlow: 0, uWorldX: Math.sin(angle) * repeat, uWorldY: Math.cos(angle) * repeat }, { ...colors, uLamp: [a.x * unit, a.y * unit, a.z * unit] });
     }
     for (const [slot, slotScene] of slotScenes) {
       if (orbSlots.has(slot)) continue;

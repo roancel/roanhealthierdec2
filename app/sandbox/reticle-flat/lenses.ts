@@ -1,4 +1,4 @@
-import type { Dials } from "./controls";
+import { accentHex, type Dials } from "./controls";
 import styles from "./reticle-flat.module.css";
 
 /** What each step of the research says beside the reticle that went after it: while at it, and once done. */
@@ -67,6 +67,8 @@ interface Parts {
   under: HTMLElement;
   over: HTMLElement;
   sharp: HTMLElement;
+  /** The same research blurred behind: it gives way wherever a lens shows it sharp. */
+  blurred: HTMLElement;
   planes: HTMLElement[];
   device: HTMLElement;
   hero: HTMLElement;
@@ -121,8 +123,8 @@ export function createLenses(parts: Parts, dials: Dials) {
 
   /** The colours for the mode the page is in. */
   const colours = () => {
-    if (dials.mode.values.dark) return dials.dark.values;
-    return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: dials.dial.values.accent, words: "#000000" };
+    if (dials.mode.values.dark) return { ...dials.dark.values, accent: accentHex(dials) };
+    return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: accentHex(dials), words: "#000000" };
   };
 
   const unit = () => Math.min(stage.clientWidth / 1728, stage.clientHeight / 1117);
@@ -391,6 +393,7 @@ export function createLenses(parts: Parts, dials: Dials) {
   const masks = () => {
     const l = dials.lens.values;
     const sharp: string[] = [];
+    const holes: string[] = [];
     reticles.forEach((r) => {
       const s = r.size / FRAME;
       const x = r.x + DISC.x * s * (r.flip ? -1 : 1);
@@ -398,12 +401,22 @@ export function createLenses(parts: Parts, dials: Dials) {
       const R = DISC.r * s * l.reveal;
       const a = R * l.sharp;
       // Clear in the middle, then a light vignette out to its edge.
-      sharp.push(`radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, #000 ${a.toFixed(1)}px, rgb(0 0 0 / 0.55) ${((a + R) / 2).toFixed(1)}px, transparent ${R.toFixed(1)}px)`);
+      const at = `circle at ${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      sharp.push(`radial-gradient(${at}, #000 ${a.toFixed(1)}px, rgb(0 0 0 / 0.55) ${((a + R) / 2).toFixed(1)}px, transparent ${R.toFixed(1)}px)`);
+      // The blur, the other way round: none where the lens is clear, coming back only as the lens fades.
+      holes.push(`radial-gradient(${at}, transparent ${a.toFixed(1)}px, rgb(0 0 0 / 0.45) ${((a + R) / 2).toFixed(1)}px, #000 ${R.toFixed(1)}px)`);
     });
     const none = "linear-gradient(transparent, transparent)";
     const value = sharp.join(", ") || none;
     parts.sharp.style.maskImage = value;
     parts.sharp.style.setProperty("-webkit-mask-image", value);
+    // Where it starts, on the right of the page, then every lens cut out of it.
+    const edge = "linear-gradient(90deg, transparent calc(100% * 886 / 1728), #000 calc(100% * 896 / 1728))";
+    const blurred = [edge, ...holes].join(", ");
+    parts.blurred.style.maskImage = blurred;
+    parts.blurred.style.setProperty("-webkit-mask-image", blurred);
+    parts.blurred.style.maskComposite = "intersect";
+    parts.blurred.style.setProperty("-webkit-mask-composite", [edge, ...holes].map(() => "source-in").join(", "));
   };
 
   const loop = (now: number) => {
@@ -525,6 +538,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     }),
     dials.lens.subscribe(restyle),
     dials.dial.subscribe(restyle),
+    dials.accent.subscribe(restyle),
     dials.page.subscribe(resize),
     dials.dark.subscribe(restyle),
     dials.mode.subscribe(restyle),

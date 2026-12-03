@@ -615,7 +615,7 @@
 
 .app {
   --ink: #1e1e1e;
-  --blue: var(--brand, #b96d00);
+  --blue: var(--brand, #1a85ff);
   position: absolute;
   top: 0;
   left: 0;
@@ -1582,7 +1582,7 @@
 .brandMark {
   display: block;
   flex: none;
-  background: var(--brand, #b96d00);
+  background: var(--brand, #1a85ff);
   -webkit-mask: url("/logos/healthier-mark-blue.svg") center / contain no-repeat;
   mask: url("/logos/healthier-mark-blue.svg") center / contain no-repeat;
 }

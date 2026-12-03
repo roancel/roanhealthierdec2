@@ -37,7 +37,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
   ctx.clearRect(0, 0, w, h);
 
   // On a dark page it runs the other way: from the light ink down through the palette into the dark.
-  const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier orange"]);
+  const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier blue"]);
   const colours = look.dark ? [...chosen].reverse() : chosen;
   const fadeTo = colours[colours.length - 1];
   const ink = look.dark ? L.darkInk : L.ink;

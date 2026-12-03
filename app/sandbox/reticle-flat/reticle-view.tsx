@@ -20,6 +20,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const underRef = useRef<HTMLDivElement>(null);
   const overRef = useRef<HTMLDivElement>(null);
   const sharpRef = useRef<HTMLDivElement>(null);
+  const blurredRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
   const deviceRef = useRef<HTMLDivElement>(null);
@@ -87,7 +88,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       if (!live) return;
       arrange();
       const planes = [...stage.querySelectorAll<HTMLElement>(`.${styles.plane}`)];
-      lenses = createLenses({ stage, under: underRef.current!, over: overRef.current!, sharp: sharpRef.current!, planes, device: deviceRef.current!, hero: heroRef.current!, logos: qrRef.current!, nav: navRef.current! }, dials);
+      lenses = createLenses({ stage, under: underRef.current!, over: overRef.current!, sharp: sharpRef.current!, blurred: blurredRef.current!, planes, device: deviceRef.current!, hero: heroRef.current!, logos: qrRef.current!, nav: navRef.current! }, dials);
       lensesRef.current = lenses;
       lenses.cue(...stepRef.current);
       stage.dataset.ready = "true";
@@ -110,7 +111,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     <main ref={stageRef} className={`${styles.stage} ${styles.flat}`} data-theme="light">
       <div ref={underRef} className={styles.layer} aria-hidden="true" />
       {/* The same research, blurred behind the right of the page: what each lens shows sharp. */}
-      <div className={`${styles.floor} ${styles.blurred}`} aria-hidden="true">
+      <div ref={blurredRef} className={`${styles.floor} ${styles.blurred}`} aria-hidden="true">
         <div className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
       {/* Figma's fade over it, in page colour: the research falls away toward the bottom left. */}

@@ -4,24 +4,39 @@ import { useEffect, useRef } from "react";
 import hero from "../reticle-flat/reticle-flat.module.css";
 import styles from "./next-phone.module.css";
 
-/** Room around the phone the ornament may draw in. */
-const M = 140;
+/** Room around the phone the dial may draw in. */
+const M = 260;
+const TICKS = 120;
+/** Where the needle rests, clockwise from the top: toward the words, on the right. */
+const REST = 98;
+/** What it is thinking, then what it found: the newest at the bottom, older ones stepping up and fading. */
+const LINES: [string, string][] = [
+  ["Reading results...", "Blood panel read."],
+  ["Finding markers...", "2 markers found."],
+  ["Searching trials...", "41 trials found."],
+  ["Checking reach...", "2 within reach."],
+  ["Comparing care...", "Care compared."],
+  ["Writing brief...", "Brief ready."],
+];
+const LIVE = 2.6;
+const DONE = 1.4;
 
-/** An ornament wrapped round the outside of the phone's bottom left corner: a run of dial ticks
- *  following the corner's curve, a blue needle sweeping up it and back, and a little metadata. */
+/** A dial wrapped round the phone's bottom right corner, under the phone, with its thinking traced beside it. */
 export default function CornerDial() {
   const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wordsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const box = ref.current!;
     const canvas = canvasRef.current!;
+    const words = wordsRef.current!;
     const g = canvas.getContext("2d")!;
-    let W = 0, H = 0, dpr = 1, frame = 0;
+    let W = 0, H = 0, dpr = 1, frame = 0, shown = "";
     const fit = () => {
       W = box.offsetWidth;
       H = box.offsetHeight;
-      dpr = devicePixelRatio || 1;
+      dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = (W + 2 * M) * dpr;
       canvas.height = (H + 2 * M) * dpr;
     };
@@ -29,97 +44,85 @@ export default function CornerDial() {
     observer.observe(box);
     fit();
 
+    const rgb = (color: string) => {
+      const n = parseInt(color.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
     const start = performance.now();
+
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       if (!W) return;
       const dark = box.parentElement?.querySelector<HTMLElement>("[data-phone]")?.dataset.dark === "true";
-      const ink = dark ? "255 255 255" : "0 0 0";
-      const BLUE = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || "#b96d00";
+      const brand = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || "#1a85ff";
       const u = H / 768;
-      const R = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 53 * u;
-      const gap = 18 * u;
-      const run = 150 * u; // how far the ticks run on along each straight side
-      const r = R + gap;
-      const cx = R, cy = H - R;
-      const arc = (Math.PI / 2) * r;
-      const total = run + arc + run;
-      /** A point on the path, from the bottom side's right end, round the corner, up the left side; with its outward normal. */
-      const at = (s: number) => {
-        if (s <= run) return { x: R + run - s, y: H + gap, nx: 0, ny: 1 };
-        if (s <= run + arc) {
-          const a = Math.PI / 2 + (s - run) / r;
-          return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
-        }
-        return { x: -gap, y: cy - (s - run - arc), nx: -1, ny: 0 };
-      };
-
-      // The needle: up the path and back, easing in and out, resting a moment at either end.
       const t = (now - start) / 1000;
-      const period = 7;
-      const p = (t % period) / period;
-      const leg = p < 0.5 ? p * 2 : 2 - p * 2;
-      const hold = Math.min(1, Math.max(0, (leg - 0.08) / 0.84));
-      const ease = hold * hold * (3 - 2 * hold);
-      const lo = run * 0.35, hi = total - run * 0.2;
-      const needle = lo + (hi - lo) * ease;
-      // A small wobble, as a reading settles.
-      const reading = needle + Math.sin(t * 5.3) * 2 * u * (1 - Math.abs(leg - 0.5) * 2);
 
+      // Which line it is on, and whether it is still thinking.
+      const cycle = LIVE + DONE;
+      const step = Math.floor(t / cycle);
+      const into = t - step * cycle;
+      const live = into < LIVE;
+      // Thinking, the needle wanders either side of where it rests; once found, it settles back.
+      const wander = live ? Math.sin(into * 2.1 + step) * 34 + Math.sin(into * 5.3 + step * 2) * 9 : 0;
+      const settle = live ? Math.min(1, into / 0.5) : Math.max(0, 1 - (into - LIVE) / 0.45);
+      const needle = ((REST + wander * settle * settle * (3 - 2 * settle)) * Math.PI) / 180;
+
+      // The dial: round the corner, a little inside it, so the phone covers its top left.
+      const cx = W - 28 * u, cy = H - 40 * u;
+      const r = 150 * u;
       g.setTransform(dpr, 0, 0, dpr, dpr * M, dpr * M);
       g.clearRect(-M, -M, W + 2 * M, H + 2 * M);
+      const ink = dark ? [255, 255, 255] : [0, 0, 0];
+      const accent = rgb(brand);
       g.lineCap = "butt";
-
-      // Ticks, fading out at both ends, reaching out near the needle.
-      const step = 5 * u;
-      for (let s = 0; s <= total; s += step) {
-        const q = at(s);
-        const fade = Math.min(1, s / (run * 0.6), (total - s) / (run * 0.6));
-        const near = Math.exp(-(((s - reading) / (22 * u)) ** 2));
-        const major = Math.round(s / step) % 6 === 0;
-        const len = (major ? 13 : 7) * u + near * 12 * u;
-        g.strokeStyle = `rgb(${ink} / ${(0.3 + 0.45 * near + (major ? 0.15 : 0)) * fade})`;
-        g.lineWidth = 1;
+      for (let i = 0; i < TICKS; i++) {
+        const a = (i / TICKS) * Math.PI * 2;
+        let d = Math.abs(a - needle) % (Math.PI * 2);
+        d = Math.min(d, Math.PI * 2 - d);
+        const near = Math.exp(-((d / ((8 * Math.PI) / 180)) ** 2));
+        const major = i % 10 === 0;
+        const inner = r - (major ? 12 : 7) * u - near * 12 * u;
+        const [sx, sy] = [Math.sin(a), -Math.cos(a)];
+        const color = ink.map((c, n) => Math.round(c + (accent[n] - c) * near * near));
+        g.strokeStyle = `rgb(${color.join(" ")} / ${0.32 + 0.5 * near + (major ? 0.1 : 0)})`;
+        g.lineWidth = near > 0.6 ? 1.5 : 1;
         g.beginPath();
-        g.moveTo(q.x, q.y);
-        g.lineTo(q.x + q.nx * len, q.y + q.ny * len);
+        g.moveTo(cx + sx * inner, cy + sy * inner);
+        g.lineTo(cx + sx * r, cy + sy * r);
         g.stroke();
       }
-
-      // The needle itself, in blue, crossing the run.
-      const n = at(reading);
-      g.strokeStyle = BLUE;
-      g.lineWidth = 2;
+      // The needle, from near the middle out past the ticks.
+      const [nx, ny] = [Math.sin(needle), -Math.cos(needle)];
+      g.strokeStyle = brand;
+      g.lineWidth = 1.5;
       g.beginPath();
-      g.moveTo(n.x - n.nx * 6 * u, n.y - n.ny * 6 * u);
-      g.lineTo(n.x + n.nx * 30 * u, n.y + n.ny * 30 * u);
+      g.moveTo(cx + nx * (r - 40 * u), cy + ny * (r - 40 * u));
+      g.lineTo(cx + nx * (r + 8 * u), cy + ny * (r + 8 * u));
       g.stroke();
-      g.fillStyle = BLUE;
-      g.beginPath();
-      g.arc(n.x + n.nx * 30 * u, n.y + n.ny * 30 * u, 2 * u, 0, Math.PI * 2);
-      g.fill();
 
-      // Metadata: a live reading by the needle, and fixed notes at either end of the run.
-      const size = Math.max(9, 11 * u);
-      g.font = `500 ${size}px "ABC Diatype Mono", ui-monospace, monospace`;
-      (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${size * 0.04}px`;
-      const value = (0.18 + 0.8 * ((reading - lo) / (hi - lo))).toFixed(2);
-      const lx = n.x + n.nx * 38 * u, ly = n.y + n.ny * 38 * u;
-      g.textBaseline = "middle";
-      g.textAlign = n.nx < -0.5 ? "right" : n.ny > 0.5 ? "center" : "right";
-      g.fillStyle = BLUE;
-      g.fillText(`ESR1 ${value}`, lx, ly + (n.ny > 0.5 ? 6 * u : 0));
-
-      g.fillStyle = `rgb(${ink} / 0.7)`;
-      g.textAlign = "right";
-      const top = at(total);
-      g.fillText("PIK3CA", top.x - 20 * u, top.y + 4 * u);
-      g.fillStyle = `rgb(${ink} / 0.45)`;
-      g.fillText("FIG. 2", top.x - 20 * u, top.y + 4 * u + size * 1.5);
-      g.textAlign = "left";
-      const end = at(0);
-      g.fillStyle = `rgb(${ink} / 0.7)`;
-      g.fillText("2 TRIALS MATCHED", end.x + 14 * u, end.y + 4 * u);
+      // The words, beside where the needle rests.
+      const size = Math.max(12, 13 * u);
+      words.style.fontSize = `${size}px`;
+      words.style.setProperty("--step-x", "0px");
+      words.style.setProperty("--step-y", `${size * 1.75}px`);
+      words.style.setProperty("--accent", brand);
+      words.style.setProperty("--words", dark ? "#f2f2f0" : "#000");
+      const rest = (REST * Math.PI) / 180;
+      words.style.left = `${cx + Math.sin(rest) * (r + 26 * u)}px`;
+      words.style.top = `${cy - Math.cos(rest) * (r + 26 * u) - size * 0.35}px`;
+      const key = `${step}:${live}`;
+      if (key !== shown) {
+        shown = key;
+        words.replaceChildren(...[0, 1, 2].filter((age) => step - age >= 0).map((age) => {
+          const p = document.createElement("p");
+          const [thinking, found] = LINES[(step - age) % LINES.length];
+          p.textContent = (age === 0 && live ? thinking : found).toUpperCase();
+          p.dataset.age = String(age);
+          if (age === 0 && live) p.dataset.live = "true";
+          return p;
+        }));
+      }
     };
     frame = requestAnimationFrame(draw);
     return () => {
@@ -131,6 +134,7 @@ export default function CornerDial() {
   return (
     <div ref={ref} className={`${hero.device} ${styles.npDial}`} aria-hidden="true">
       <canvas ref={canvasRef} style={{ left: -M, top: -M, width: `calc(100% + ${2 * M}px)`, height: `calc(100% + ${2 * M}px)` }} />
+      <div ref={wordsRef} className={hero.words} />
     </div>
   );
 }

@@ -42,7 +42,7 @@
 
 .txNext b {
   font-weight: 500;
-  color: var(--brand, #b96d00);
+  color: var(--brand, #1a85ff);
 }
 
 /* The small menu: a soft pill holding three, the chosen one in white. */
@@ -86,7 +86,7 @@
 }
 
 .txTabs span[data-on] b {
-  color: var(--brand, #b96d00);
+  color: var(--brand, #1a85ff);
 }
 
 .txCopy {

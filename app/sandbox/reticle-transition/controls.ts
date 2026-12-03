@@ -19,7 +19,7 @@ export function mountTransitionControls() {
     /** Gap between lines, at 1728 wide. Every line is drawn the same width throughout. */
     spacing: [16, 6, 40, 1] as Dial,
     weight: [1, 0.5, 2, 0.1] as Dial,
-    palette: { type: "select", options: NAMES, default: "Healthier orange" },
+    palette: { type: "select", options: NAMES, default: "Healthier blue" },
     ink: "#000000",
     /** The ink in dark mode, which the hero above sets. */
     darkInk: "#ffffff",
@@ -28,7 +28,7 @@ export function mountTransitionControls() {
     second: "#1479ff",
     third: "#5a6cf0",
     fourth: "#c4ccff",
-  }, "reticle-transition-lines-5");
+  }, "reticle-transition-lines-6");
   const motion = createSettingsKit("Slide", {
     /** How many screens of scrolling the sweep takes, from when the lines first show. */
     length: [1.7, 1.2, 4, 0.05] as Dial,

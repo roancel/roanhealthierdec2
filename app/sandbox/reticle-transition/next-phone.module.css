@@ -42,14 +42,14 @@
   gap: 7.8px;
   font-size: 13px;
   line-height: 1.25;
-  color: var(--brand, #b96d00) !important;
+  color: var(--brand, #1a85ff) !important;
 }
 
 .npDate i {
   width: 8.9px;
   height: 8.9px;
   border-radius: 50%;
-  background: var(--brand, #b96d00);
+  background: var(--brand, #1a85ff);
 }
 
 .npTitle {
@@ -121,7 +121,7 @@
 
 .npCard small em {
   font-style: normal;
-  color: color-mix(in srgb, var(--brand, #b96d00) 60%, transparent);
+  color: color-mix(in srgb, var(--brand, #1a85ff) 60%, transparent);
 }
 
 .npAsk {
@@ -133,7 +133,7 @@
   height: 66.6px;
   padding: 17.8px 18.9px 0;
   border-radius: 20px;
-  background: var(--brand, #b96d00);
+  background: var(--brand, #1a85ff);
   color: #fff !important;
   font-size: 16.97px;
   line-height: 1.1;
@@ -172,7 +172,7 @@
 }
 
 .npPhone[data-dark="true"] .npDate {
-  color: var(--brand, #b96d00) !important;
+  color: var(--brand, #1a85ff) !important;
 }
 
 .npPhone[data-dark="true"] .npAvatar {

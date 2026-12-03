@@ -156,3 +156,11 @@
     width: auto;
   }
 }
+
+.txPin[data-dark="true"] {
+  color: #f2f2f0;
+}
+
+.txPin[data-dark="true"] .txTabs span:not([data-on]) {
+  opacity: 0.5;
+}

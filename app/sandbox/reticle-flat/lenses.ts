@@ -119,6 +119,12 @@ export function createLenses(parts: Parts, dials: Dials) {
   // Where the needle rests: toward the words, on whichever side they are.
   const rest = (flip: boolean) => ((flip ? 360 - ACCENT : ACCENT) * Math.PI) / 180;
 
+  /** The colours for the mode the page is in. */
+  const colours = () => {
+    if (dials.page.values.dark) return dials.dark.values;
+    return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: dials.dial.values.accent, words: "#000000" };
+  };
+
   const unit = () => Math.min(stage.clientWidth / 1728, stage.clientHeight / 1117);
   /** The smallest and largest it may be, for this window. */
   const sizes = () => {
@@ -188,6 +194,9 @@ export function createLenses(parts: Parts, dials: Dials) {
     return flip ? { left: anchor - longest, right: anchor + 2 * stepX, top, bottom } : { left: anchor - 2 * stepX, right: anchor + longest, top, bottom };
   };
 
+  /** How far from its middle a lens reaches, ticks and all, with a little room. */
+  const reach = (size: number) => (DIAL.r / FRAME) * size + 10;
+
   const grow = (box: { left: number; right: number; top: number; bottom: number }, by: number) => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by });
 
   type Spot = { x: number; y: number; size: number; flip: boolean };
@@ -234,8 +243,18 @@ export function createLenses(parts: Parts, dials: Dials) {
         if (j === i || !o || o.x < -1e3) return false;
         const gap = (o.sizeTo / 2 + r) * 1.08;
         if (Math.hypot(x - o.to[0], y - o.to[1]) < gap) return true;
-        if (overlaps(grow(words, 12), wordsBox(o.to[0], o.to[1], o.sizeTo, o.nextFlip))) return true;
-        if (overlaps(words, { left: o.to[0] - o.sizeTo / 2, right: o.to[0] + o.sizeTo / 2, top: o.to[1] - o.sizeTo / 2, bottom: o.to[1] + o.sizeTo / 2 })) return true;
+        // Words never on another lens, nor another lens on its words: where it is going, or anywhere on its way there.
+        const theirs = wordsBox(o.to[0], o.to[1], o.sizeTo, o.nextFlip);
+        if (overlaps(grow(words, 12), theirs)) return true;
+        if (fromBox(o.to[0], o.to[1], words) < reach(o.sizeTo)) return true;
+        if (fromBox(x, y, theirs) < reach(size)) return true;
+        if (!first) {
+          const from = me?.size ?? size;
+          for (let k = 1; k < 16; k++) {
+            const t = k / 16;
+            if (fromBox(here[0] + (x - here[0]) * t, here[1] + (y - here[1]) * t, theirs) < reach(from + (size - from) * t)) return true;
+          }
+        }
         // Its way there passes neither where the other is, nor where it is going.
         const pass = (Math.max(o.size, o.sizeTo) / 2 + Math.max(me?.size ?? size, size) / 2) * 1.02;
         return !first && loose < 2 && (fromSegment(o.to[0], o.to[1], here, [x, y]) < pass || fromSegment(o.x, o.y, here, [x, y]) < pass);
@@ -283,13 +302,15 @@ export function createLenses(parts: Parts, dials: Dials) {
 
   const restyle = () => {
     const ink = dials.lens.values;
+    const c = colours();
     for (const plane of parts.planes) {
-      for (const name of ["--text", "--diagram", "--second"]) plane.style.setProperty(name, ink.ink);
-      plane.style.setProperty("--accent", ink.ink);
-      plane.style.setProperty("--paper", dials.page.values.page);
+      for (const name of ["--text", "--diagram", "--second"]) plane.style.setProperty(name, c.research);
+      plane.style.setProperty("--accent", c.research);
+      plane.style.setProperty("--paper", c.page);
     }
     parts.sharp.style.opacity = String(ink.opacity);
-    stage.style.setProperty("--accent", dials.dial.values.accent);
+    stage.style.setProperty("--accent", c.accent);
+    stage.style.setProperty("--words", c.words);
     measure();
     // Room for it at its largest: it grows and shrinks inside that.
     const room = sizes()[1] * (1 + (PAD * 2) / FRAME);
@@ -336,7 +357,8 @@ export function createLenses(parts: Parts, dials: Dials) {
     // Every tick the same weight, square ended, at its own fixed place: only their lengths change.
     g.lineCap = "butt";
     g.lineWidth = Math.max(1, 1.1 * s);
-    const [ink, accent] = [rgb(d.tick), rgb(d.accent)];
+    const c = colours();
+    const [ink, accent] = [rgb(c.tick), rgb(c.accent)];
     for (let k = 0; k < ticks; k++) {
       const angle = (k / ticks) * Math.PI * 2;
       const major = k % 5 === 0;
@@ -498,6 +520,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     dials.lens.subscribe(restyle),
     dials.dial.subscribe(restyle),
     dials.page.subscribe(resize),
+    dials.dark.subscribe(restyle),
   ];
 
   arrangePlanes();

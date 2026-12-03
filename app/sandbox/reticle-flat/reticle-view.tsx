@@ -40,15 +40,20 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
 
     const arrange = () => {
       const p = dials.page.values;
-      stage.style.background = p.page;
-      deviceRef.current!.style.background = p.phone;
+      const d = dials.dark.values;
+      stage.dataset.theme = p.dark ? "dark" : "light";
+      stage.style.background = p.dark ? d.page : p.page;
+      deviceRef.current!.style.background = p.dark ? d.phone : p.phone;
+      deviceRef.current!.style.setProperty("--phone", String(p.phoneSize));
+      screenRef.current!.style.setProperty("--phone", String(p.phoneSize));
       // The app is drawn at the size of the phone it was sketched on.
       screenRef.current!.style.setProperty("--s", String(deviceRef.current!.offsetHeight / 874));
       lenses?.resize();
     };
     const observer = new ResizeObserver(arrange);
     observer.observe(stage);
-    const unsubscribe = dials.page.subscribe(arrange);
+    const unsubscribes = [dials.page.subscribe(arrange), dials.dark.subscribe(arrange)];
+    const unsubscribe = () => unsubscribes.forEach((off) => off());
 
     Promise.allSettled(FONTS.map((font) => document.fonts.load(font))).then(() => {
       if (!live) return;

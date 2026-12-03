@@ -1317,7 +1317,7 @@
   position: absolute;
   font: 500 15.154px/1.4 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
   letter-spacing: 0.04em;
-  color: #000;
+  color: var(--words, #000);
   white-space: nowrap;
   transition: opacity 260ms ease;
   -webkit-font-smoothing: antialiased;
@@ -1382,7 +1382,7 @@
 
 .flat .note {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 
@@ -1392,7 +1392,7 @@
 
 .flat .actions a {
   padding: 20px 0;
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 
@@ -1428,4 +1428,25 @@
     margin-top: 0;
     font-size: 22px;
   }
+}
+
+/* The phone, smaller than drawn by --phone; the app inside follows its height. */
+.flat .device {
+  width: calc(353.245 * var(--u) * var(--phone, 1));
+  height: calc(768 * var(--u) * var(--phone, 1));
+  border-radius: calc(61.51 * var(--u) * var(--phone, 1));
+}
+
+/* Dark mode: the page's own dark colours, and no shadow under the phone. */
+.stage.flat[data-theme="dark"] {
+  --fg: #f2f2f0;
+}
+
+.stage.flat[data-theme="dark"] .lifted {
+  box-shadow: none;
+}
+
+.stage.flat[data-theme="dark"] .top nav a[data-strong] {
+  background: #f2f2f0;
+  color: #0b0b0c;
 }

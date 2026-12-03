@@ -11,10 +11,18 @@ const eased = (t: number, k: number) => {
   const s = t * t * t * (t * (t * 6 - 15) + 10);
   return t + (s - t) * k;
 };
-const rgba = (hex: string, a: number) => {
-  const n = parseInt(hex.slice(1, 7), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+/** A colour, hex or rgb(), at this opacity. */
+const rgba = (colour: string, a: number) => {
+  if (colour.startsWith("#")) {
+    const n = parseInt(colour.slice(1, 7), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  const [r, g, b] = colour.match(/[\d.]+/g) ?? ["255", "255", "255"];
+  return `rgba(${r},${g},${b},${a})`;
 };
+
+/** The page it sits on, as the hero above has it: its colour, and whether it is dark. */
+let look = { paper: "#ffffff", dark: false };
 /** How far behind a line is, across the page: the middle when a is positive, the edges when not. */
 const lag = (a: number, u: number) => (a >= 0 ? a * (1 - u * u) : -a * u * u);
 
@@ -25,8 +33,11 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
   const unit = w / 1728;
   ctx.clearRect(0, 0, w, h);
 
-  const colours = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier blue"]);
+  // On a dark page it runs the other way: from the light ink down through the palette into the dark.
+  const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier blue"]);
+  const colours = look.dark ? [...chosen].reverse() : chosen;
   const fadeTo = colours[colours.length - 1];
+  const ink = look.dark ? L.darkInk : L.ink;
   // One band of colour, never longer than cover, sweeping down the lines from the page above and off the bottom.
   const sweep = eased(p / M.length, M.ease);
   const soft = M.soft * unit;
@@ -56,12 +67,12 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
     if (top >= h) continue;
     if (soft > 0 && tails[i] > 0) {
       const fade = ctx.createLinearGradient(0, top, 0, tails[i]);
-      fade.addColorStop(0, "rgba(255,255,255,0)");
-      fade.addColorStop(1, "#fff");
+      fade.addColorStop(0, rgba(look.paper, 0));
+      fade.addColorStop(1, look.paper);
       ctx.fillStyle = fade;
       ctx.fillRect(x, top, gap + 1, tails[i] - top);
     }
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = look.paper;
     ctx.fillRect(x, Math.max(0, tails[i]), gap + 1, h);
   }
 
@@ -87,9 +98,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
     if (gt > 0.5) {
       grad.addColorStop(0, rgba(fadeTo, 0));
       for (let c = colours.length - 1; c >= 0; c--) grad.addColorStop(at((gt * (n - 1 - c)) / n), colours[c]);
-      grad.addColorStop(at(gt), L.ink);
-    } else grad.addColorStop(0, L.ink);
-    grad.addColorStop(at(seg - gh), L.ink);
+      grad.addColorStop(at(gt), ink);
+    } else grad.addColorStop(0, ink);
+    grad.addColorStop(at(seg - gh), ink);
     colours.forEach((colour, c) => grad.addColorStop(at(seg - (gh * (n - 1 - c)) / n), colour));
     grad.addColorStop(1, rgba(fadeTo, 0));
     ctx.strokeStyle = grad;
@@ -130,6 +141,15 @@ export default function LineTransition() {
     };
     const target = () => (innerHeight - track.getBoundingClientRect().top) / innerHeight;
     const tick = () => {
+      const stage = document.querySelector<HTMLElement>("main[data-theme]");
+      const dark = stage?.dataset.theme === "dark";
+      const paper = stage ? getComputedStyle(stage).backgroundColor : "#ffffff";
+      if (dark !== look.dark || paper !== look.paper) {
+        look = { paper, dark };
+        pin.style.background = track.style.background = paper;
+        pin.dataset.dark = dark ? "true" : "";
+        dirty = true;
+      }
       const goal = target();
       const follow = dials.motion.values.follow;
       const step = shown < 0 ? goal : shown + (goal - shown) * follow;

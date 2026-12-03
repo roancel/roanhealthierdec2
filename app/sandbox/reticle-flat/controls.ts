@@ -41,12 +41,25 @@ export function mountControls() {
     labels: true,
   }, "reticle-flat-dial-3");
   const page = createSettingsKit("Page", {
+    /** Dark mode: the colours in the Dark panel instead. */
+    dark: false,
     page: "#ffffff",
     phone: "#ffffff",
+    /** How big the phone is, against how it was drawn. */
+    phoneSize: [0.82, 0.6, 1, 0.01] as Dial,
     /** How big the research is set, against the window. */
     size: [1.2, 1, 2.2, 0.01] as Dial,
-  }, "reticle-flat-page-3");
-  return { reticles, lens, dial, page };
+  }, "reticle-flat-page-4");
+  /** The colours in dark mode. */
+  const dark = createSettingsKit("Dark", {
+    page: "#0b0b0c",
+    phone: "#ffffff",
+    research: "#ecebe6",
+    tick: "#ffffff",
+    accent: "#8f78ff",
+    words: "#f2f2f0",
+  }, "reticle-flat-dark-1", true);
+  return { reticles, lens, dial, page, dark };
 }
 
 export type Dials = ReturnType<typeof mountControls>;

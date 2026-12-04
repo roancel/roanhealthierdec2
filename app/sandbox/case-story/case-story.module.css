@@ -1,0 +1,453 @@
+@font-face {
+  font-family: "Roobert";
+  src: url("/fonts/Roobert-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roobert";
+  src: url("/fonts/Roobert-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roobert";
+  src: url("/fonts/Roobert-Heavy.otf") format("opentype");
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* Lengths are as drawn on a frame 1512 by 982, and follow the window. */
+.csStory {
+  --u: min(100vw / 1512, 100svh / 982);
+  --blue: #00aaec;
+  --sky: #209ef7;
+  --navy: #002766;
+  position: relative;
+  background: #fff;
+  color: #000;
+  font-family: "Roobert", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The menu, fixed at the top: dark over white, white over blue. */
+.csNav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: calc(126 * var(--u));
+  pointer-events: none;
+  color: #000;
+  transition: color 150ms ease;
+}
+
+.csNav[data-tone="blue"] {
+  color: #fff;
+}
+
+.csNav > * {
+  pointer-events: auto;
+}
+
+.csMark {
+  position: absolute;
+  left: calc(54 * var(--u));
+  top: calc(46 * var(--u));
+  width: calc(58.87 * var(--u));
+  height: calc(34 * var(--u));
+  background: var(--blue);
+  -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
+  mask: url(/case-story/mark.svg) center / contain no-repeat;
+  transition: background-color 150ms ease;
+}
+
+.csNav[data-tone="blue"] .csMark {
+  background: #fff;
+}
+
+.csNav nav {
+  position: absolute;
+  left: calc(555 * var(--u));
+  top: calc(56 * var(--u));
+  display: flex;
+  gap: calc(69 * var(--u));
+  font-size: max(13px, calc(19.204 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition: opacity 400ms ease, transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 400ms;
+}
+
+.csNav[data-links="true"] nav {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity 400ms ease, transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
+}
+
+.csNav nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.csNav nav a:hover {
+  opacity: 0.6;
+}
+
+/* A held screen: it stays while the page scrolls the length of its track, which snaps at each stop. */
+.csTrack {
+  position: relative;
+}
+
+.csPin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.csStop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+.csLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.csStatement {
+  position: absolute;
+  left: calc(54 * var(--u));
+  top: 43.6%;
+  margin: 0;
+  font-size: calc(77.344 * var(--u));
+  font-weight: 800;
+  line-height: 0.936;
+  letter-spacing: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+.csStatement [data-blue] {
+  color: var(--blue);
+}
+
+/* The first statement, pushed up just above the second and greyed, all in one move. */
+.csPin .csStatement {
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 600ms ease;
+}
+
+.csPin .csStatement [data-blue] {
+  transition: color 600ms ease;
+}
+
+.csStatement[data-pushed] {
+  transform: translateY(calc(-1 * var(--push, 0px)));
+  opacity: 0.2;
+}
+
+.csStatement[data-pushed] [data-blue] {
+  color: #000;
+}
+
+/* The third statement: a screen of its own, centred like the others; then held, sticky, just above the blue band as it comes up, the two sharing the screen. Nothing here clips, so it can stick. */
+.csAbove {
+  position: relative;
+  height: 100svh;
+  box-sizing: border-box;
+  padding-top: 43.6svh;
+  background: #fff;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Sticky where it sits, centred like the others, until the bottom of its screen (where the blue band starts) comes up 54 below it and pushes it up. */
+.csAbove .csStatement {
+  position: sticky;
+  top: 43.6svh;
+  margin-left: calc(54 * var(--u));
+  margin-bottom: calc(54 * var(--u));
+}
+
+.csGlobes {
+  position: relative;
+  height: 52svh;
+  scroll-snap-align: end;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(#04a2e6, #002a6e);
+}
+
+.csGlobes:not([data-ready]) > :not(.csAsk, .csPartners) {
+  visibility: hidden;
+}
+
+.csFaint {
+  mix-blend-mode: plus-lighter;
+}
+
+/* The way in, bottom right: in the band, then docked there for the rest of the page. */
+.csAsk {
+  position: absolute;
+  z-index: 40;
+  /* On the same margins as the cards. */
+  right: calc(32 * var(--u));
+  bottom: calc(32 * var(--u));
+  display: flex;
+  align-items: center;
+  padding: calc(29 * var(--u)) calc(40 * var(--u));
+  border-radius: calc(56 * var(--u));
+  background: rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.8);
+  font-size: max(14px, calc(19.204 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  width: max-content;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.csAsk[data-docked] {
+  position: fixed;
+}
+
+.csAsk:hover {
+  background: rgb(255 255 255 / 0.3);
+  color: #fff;
+}
+
+/* The cursor, blinking as if the box is waiting for the case. */
+.csAsk i {
+  position: absolute;
+  left: calc(33 * var(--u));
+  top: 50%;
+  width: 1.5px;
+  height: calc(26 * var(--u));
+  background: currentColor;
+  transform: translateY(-50%);
+  animation: cs-blink 1.06s steps(1) infinite;
+}
+
+@keyframes cs-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.csPartners {
+  /* No z-index: its own stacking context would leave the logos blending onto nothing. */
+  position: absolute;
+  left: calc(64 * var(--u));
+  bottom: calc(64 * var(--u));
+  width: calc(440 * var(--u));
+}
+
+.csPartners p {
+  margin: 0 0 calc(35 * var(--u));
+  font-size: max(12px, calc(19.204 * var(--u)));
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.8;
+  mix-blend-mode: plus-lighter;
+}
+
+.csPartners div {
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--u));
+}
+
+.csPartners img,
+.csStanford {
+  mix-blend-mode: plus-lighter;
+}
+
+.csOpenai {
+  width: calc(120 * var(--u));
+  height: calc(34 * var(--u));
+  object-fit: cover;
+  opacity: 0.5;
+}
+
+.csStanford {
+  position: relative;
+  display: block;
+  width: calc(120 * var(--u));
+  height: calc(32.955 * var(--u));
+}
+
+.csStanford img {
+  position: absolute;
+  max-width: none;
+  /* Blended as one, on the wrapper: nested blends are lost. */
+  mix-blend-mode: normal;
+}
+
+.csMayo {
+  width: calc(120 * var(--u));
+  height: calc(25.3 * var(--u));
+  object-fit: cover;
+  opacity: 0.5;
+}
+
+/* How it works: three screens, each with its own phone. */
+.csHow {
+  background: var(--sky);
+  color: #fff;
+}
+
+.csHowLabel,
+.csHowTitle {
+  margin: 0;
+  font-size: calc(96 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+.csHowLabel {
+  position: absolute;
+  left: calc(32 * var(--u));
+}
+
+.csHowTitles {
+  position: absolute;
+  left: calc(32 * var(--u));
+  top: calc(218 * var(--u));
+}
+
+.csHowLabel {
+  top: calc(124 * var(--u));
+  line-height: 0.833;
+  color: rgb(255 255 255 / 0.6);
+  mix-blend-mode: hard-light;
+}
+
+.csHowTitle {
+  white-space: nowrap;
+  line-height: 0.917;
+  color: var(--navy);
+}
+
+.csCards {
+  position: absolute;
+  left: calc(32 * var(--u));
+  bottom: calc(32 * var(--u));
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+/* The cards come in once, the first time, and stay. */
+.csCard[data-shown="false"] {
+  opacity: 0;
+}
+
+/* One step's words over another's in the same place; only the step that is in shows, crossfading. */
+.csSwap {
+  display: grid;
+}
+
+.csSwap > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.csSwap > [data-on] {
+  opacity: 1;
+  transition: opacity 450ms ease 200ms;
+}
+
+/* The big titles don't fade in: they type in, once the one going has faded out. */
+.csHowTitles > [data-on] {
+  transition: none;
+}
+
+.csCard {
+  position: relative;
+  width: calc(328 * var(--u));
+  height: calc(299 * var(--u));
+  padding: calc(24 * var(--u));
+  box-sizing: border-box;
+  border-radius: calc(24 * var(--u));
+  background: rgb(255 255 255 / 0.2);
+  display: flex;
+  flex-direction: column;
+  transition: opacity 600ms ease;
+}
+
+.csIcon {
+  display: block;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  margin-bottom: calc(16 * var(--u));
+  background: #fff;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.csCard h3 {
+  margin: 0;
+  font-size: calc(32 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.csBody {
+  margin-top: auto;
+  margin-right: calc(16 * var(--u));
+}
+
+.csCard p {
+  margin: 0;
+  font-size: max(12px, calc(18 * var(--u)));
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.csPhone {
+  position: absolute;
+  right: calc(139 * var(--u));
+  top: 50%;
+  width: calc(349 * var(--u));
+  height: calc(750 * var(--u));
+  transform: translateY(-50%);
+  border-radius: calc(48.66 * var(--u));
+}
+
+/* Kerned type: every letter its own span, the font's pair kerning put back by hand, so none is applied twice. */
+.csStory [data-kerned] {
+  font-kerning: none;
+  /* Ligatures kept, though every letter is spaced. */
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+
+.csStory [data-ch] {
+  position: relative;
+}
+
+/* Typed in: letters not yet typed keep their place, unseen. */
+.csStory [data-ch][data-off] {
+  opacity: 0;
+}
+

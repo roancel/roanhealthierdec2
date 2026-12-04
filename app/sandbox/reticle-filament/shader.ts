@@ -31,6 +31,10 @@ export const fragment = /* glsl */ `
   uniform float uPaperGradient, uPaperMidAt, uPaperAngle, uPaperFadeAt;
   // How far the gradient under each orb is slid, so that at rest its band crosses the orb where wanted.
   uniform vec2 uBandShift[${MAX_ORBS}];
+  /** Each orb's glass color: saturation and brightness. */
+  uniform vec2 uOrbTone[${MAX_ORBS}];
+  /** How far each orb's middle has cleared to the field itself: crisp ink on white, the glass only at the rim. */
+  uniform float uClear[${MAX_ORBS}];
   uniform vec3 uPaperTop, uPaperMid, uPaperBottom, uPaperBelow;
   uniform float uHeight, uBow, uReach, uSoft, uGather, uFringe, uBand;
   uniform float uShowLine, uWeight, uReticle;
@@ -46,6 +50,11 @@ export const fragment = /* glsl */ `
   uniform float uPulse[${MAX_ORBS}];
   uniform float uPulseDir[${MAX_ORBS}];
   uniform float uRingDots, uRingRadius, uRingDot, uRingTilt;
+  /** Circle ring: how many circles, how far out (a share of the ball), how large; and how far each ball's first six are lit. */
+  uniform float uCircles, uCircleRing, uCircleSize;
+  /** The orbs in full wherever they are (the blank page), however the page's research fades across it. */
+  uniform float uOrbsFull;
+  uniform float uCircleLit[${MAX_ORBS * 6}];
   uniform vec3 uRollColor;
   uniform vec3 uCubeColor;
   uniform float uScreen, uScreenTint, uScreenGlow;
@@ -685,6 +694,40 @@ export const fragment = /* glsl */ `
     return cover;
   }
 
+  /** The circle ring: six filled circles on one ring in the glass near its edge, turned with the ball as it rolls (as the rings of dots are): how much each pixel is a circle (x), and how far that circle is lit (y). */
+  vec2 circleDots(vec3 n, vec3 into, mat3 turn, float px, int self) {
+    vec3 ro = transpose(turn) * n, rd = normalize(transpose(turn) * normalize(mix(vec3(0.0, 0.0, -1.0), into, uFilBend)));
+    float far = max(0.0, -2.0 * dot(ro, rd));
+    float rDot = max(uCircleSize, 0.6 * px);
+    float aa = 0.7 * px;
+    float R = uCircleRing;
+    float count = floor(uCircles + 0.5);
+    float step_ = 6.2831853 / count;
+    float b = dot(ro, rd), h = b * b - (dot(ro, ro) - R * R);
+    float sq = sqrt(max(h, 0.0));
+    vec3 hits[2];
+    hits[0] = ro + rd * (-b - sq);
+    hits[1] = ro + rd * (-b + sq);
+    float cover = 0.0;
+    float lit = 0.0;
+    for (int e = 0; e < 2; e++) {
+      if (e == 1 && h <= 0.0) break;
+      vec3 q = hits[e];
+      float near_i = floor(atan(q.y, q.x) / step_ + 0.5);
+      for (int j = -1; j <= 1; j++) {
+        float k = near_i + float(j);
+        float th = k * step_;
+        float c = ringDot(ro, rd, far, vec3(cos(th), sin(th), 0.0) * R, turn, rDot, aa, 0.0, 0.0);
+        if (c > cover) {
+          cover = c;
+          int index = int(mod(k + count * 4.0, count));
+          lit = index < 6 ? uCircleLit[self * 6 + index] : 0.0;
+        }
+      }
+    }
+    return vec2(cover, lit);
+  }
+
   float phone(vec2 at) {
     vec2 q = abs(at - uPhoneAt) - uPhoneHalf + uPhoneRound;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uPhoneRound;
@@ -781,7 +824,8 @@ export const fragment = /* glsl */ `
     vec4 spilt = thrown(at, back);
     spilt.a = mix(spilt.a, sqrt(spilt.a), uDay);
     vec3 air = haze(at, back);
-    vec3 print_ = mix(uCharts, uAccent, ink.y / max(ink.x, 1e-3));
+    // On the dusk (or blue) page, the research on the page itself in white, a light veil over the color; else in the page's ink.
+    vec3 print_ = mix(uPaperGradient > 0.5 ? vec3(1.0) : uCharts, uAccent, ink.y / max(ink.x, 1e-3));
     vec3 ground = sheet + air + spilt.rgb * uLampColor * 0.10;
     vec3 dark = mix(ground, print_ * min(vec3(1.35), vec3(0.92) + air * 3.0 + spilt.rgb * 0.45), ink.x * uOpacity);
     if (uDay <= 0.0) return dark;
@@ -960,10 +1004,12 @@ export const fragment = /* glsl */ `
     float px = 1.0 / uRatio;
     float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
     vec3 ink = mix(uBody * (0.35 + irradiance) * 0.9, uInk, smoothstep(0.13, 0.27, lum));
-    vec3 marked = mix(uAccent * 0.8, vec3(0.52, 0.12, 0.0), smoothstep(0.13, 0.27, lum));
+    // What the field highlights, through the glass: the accent, a little deeper where the glass is light.
+    vec3 marked = mix(uAccent * 0.8, uAccent * 0.72, smoothstep(0.13, 0.27, lum));
     float solid = mix(uSolid, 1.0, clamp(lum * 1.1 - 0.2, 0.0, 1.0));
     for (int i = 0; i < 3; i++) {
-      float ior = uIor + (float(i) - 1.0) * uDispersion;
+      // The colors split only toward the rim: the middle stays sharp to read.
+      float ior = uIor + (float(i) - 1.0) * uDispersion * smoothstep(0.6, 0.95, r);
       float f = lands(r, ior), f2 = lands(r + 0.004, ior);
       float radial = min(abs(f2 - f) / 0.004, 14.0), round_ = min(abs(f) / max(r, 1e-3), 14.0);
       // Through a glass ring, a little more for blue than red, so its edges fringe.
@@ -1006,6 +1052,12 @@ export const fragment = /* glsl */ `
           seen_ += backdropThrough(n, o.xy + shift, o.z, uIor + spread * uEnvDispersion, i);
         }
         color[i] = mix(color[i], seen_ / 5.0, uEnvRefract * readable);
+      }
+      // Cleared (the leader, at rest): the middle reads as the field itself, ink on white, magnified; the glass and its colors kept to the rim.
+      if (uClear[self] > 0.0) {
+        vec3 crisp = mix(vec3(0.985), mix(uInk, uAccent * 0.85, there.y / max(there.x, 1e-3)), clamp(there.x * 1.15, 0.0, 1.0));
+        crisp = mix(crisp, uInk, gridLine(foot, soft) * uGridOpacity * 1.2);
+        color[i] = mix(color[i], crisp[i], uClear[self] * (1.0 - smoothstep(0.74, 0.92, r)));
       }
     }
 
@@ -1080,6 +1132,10 @@ export const fragment = /* glsl */ `
       // Frosted a little: a faint white haze through the glass, so the rings read over plain glass too.
       glass = mix(glass, vec3(1.0), uHexFrost);
       color = mix(color, glass, tubeCover);
+    } else if (uFilOn > 0.5 && uFilStyle > 4.5) {
+      // Six filled circles on a ring near the edge of the glass, turning with it; in the accent when lit.
+      vec2 cr = circleDots(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z, self);
+      color = mix(color, mix(uFilColor, uAccent, cr.y), cr.x);
     } else if (uFilOn > 0.5 && uFilStyle > 3.5) {
       // Rings of dots, near the edge of the glass.
       color = mix(color, uFilColor, dotRings(n, refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor), uSpin[self], px / o.z, uRingSpread[self], uPulse[self], uPulseDir[self]));
@@ -1115,9 +1171,9 @@ export const fragment = /* glsl */ `
   }
 
   /** The glass as seen, more (or less) saturated and bright. */
-  vec3 boosted(vec3 c) {
+  vec3 boosted(vec3 c, int i) {
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    return clamp(mix(vec3(l), c, uOrbSat) * uOrbBright, 0.0, 1.0);
+    return clamp(mix(vec3(l), c, uOrbTone[i].x) * uOrbTone[i].y, 0.0, 1.0);
   }
   /** The glow just outside an orb's edge, in the colors of the glass at that edge: what color, and how much. */
   vec4 edgeGlow(vec2 at, int i) {
@@ -1126,7 +1182,7 @@ export const fragment = /* glsl */ `
     float r = length(p);
     if (r <= 1.0 || r > 1.0 + uEdgeGlowWidth) return vec4(0.0);
     gBand = uBandShift[i];
-    vec3 rim = boosted(orb(p / r * 0.965, 0.965, i));
+    vec3 rim = boosted(orb(p / r * 0.965, 0.965, i), i);
     gBand = vec2(0.0);
     // Its colors brought out, so the glow reads as a color and not as a grey.
     float l = dot(rim, vec3(0.2126, 0.7152, 0.0722));
@@ -1162,7 +1218,7 @@ export const fragment = /* glsl */ `
         float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
         if (cover <= 0.0 || clear_ <= 0.0) continue;
         gBand = uBandShift[i];
-        seenAll += boosted(orb(p, min(r, 0.9995), i)) * cover * clear_;
+        seenAll += boosted(orb(p, min(r, 0.9995), i), i) * cover * clear_;
         gBand = vec2(0.0);
         clear_ *= 1.0 - cover;
       }
@@ -1194,11 +1250,12 @@ export const fragment = /* glsl */ `
       float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
       if (cover <= 0.0 || left <= 0.0) continue;
       gBand = uBandShift[i];
-      vec3 seen = boosted(orb(p, min(r, 0.9995), i));
+      vec3 seen = boosted(orb(p, min(r, 0.9995), i), i);
       gBand = vec2(0.0);
       // Quieter than all else, and quieter still where the page fades.
       vec2 c = uOrbs[i].xy;
       float shown = (uPage.x <= 800.0 || uStacked > 0.5) ? smoothstep(0.3, 0.62, c.y / uPage.y + 0.5) : smoothstep(uFade.x, uFade.y, c.x / uPage.x + 0.5);
+      shown = mix(shown, 1.0, uOrbsFull);
       shown *= 1.0 - smoothstep(1.0 - uEdges, 1.0, abs(c.y) / (uPage.y * 0.5));
       float fade = 1.0 - (1.0 - uOrbFade) * mix(0.55, 1.0, shown) * (1.0 - uLook[i]);
       seen = mix(seen, ground(at, px), fade);

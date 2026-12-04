@@ -18,10 +18,14 @@ export function printField(plane: HTMLElement, density: number) {
   const home = () => ctx.setTransform(density, 0, 0, density, -origin.left * density, -origin.top * density);
   home();
 
+  /** How much a piece has been scaled up or down by the field composer (its placed wrapper says). */
+  const scaleOf = (element: Element) => Number(element.closest("[data-scale]")?.getAttribute("data-scale") ?? 1) || 1;
+
   for (const element of copy.querySelectorAll<HTMLElement>("header, tr")) {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
-    const [top, bottom] = [parseFloat(style.borderTopWidth) || 0, parseFloat(style.borderBottomWidth) || 0];
+    const k = scaleOf(element);
+    const [top, bottom] = [(parseFloat(style.borderTopWidth) || 0) * k, (parseFloat(style.borderBottomWidth) || 0) * k];
     ctx.fillStyle = style.borderTopColor;
     if (top) ctx.fillRect(box.left, box.top, box.width, top);
     ctx.fillStyle = style.borderBottomColor;
@@ -30,7 +34,11 @@ export function printField(plane: HTMLElement, density: number) {
 
   for (const svg of copy.querySelectorAll("svg")) {
     const box = svg.getBoundingClientRect();
-    ctx.setTransform(density, 0, 0, density, (box.left - origin.left) * density, (box.top - origin.top) * density);
+    // Its drawing's units to the page: one to one, unless the piece is scaled (or the drawing is drawn smaller or larger than its view).
+    const view = svg.viewBox.baseVal;
+    const [sx, sy] = view && view.width && view.height ? [box.width / view.width, box.height / view.height] : [scaleOf(svg), scaleOf(svg)];
+    const [vx, vy] = view && view.width ? [view.x, view.y] : [0, 0];
+    ctx.setTransform(density * sx, 0, 0, density * sy, (box.left - origin.left - vx * sx) * density, (box.top - origin.top - vy * sy) * density);
     for (const shape of svg.querySelectorAll<SVGElement>("path, polyline, circle, rect")) {
       const num = (name: string) => Number(shape.getAttribute(name) ?? 0);
       const path = shape.tagName === "path" ? new Path2D(shape.getAttribute("d")!) : new Path2D();
@@ -64,7 +72,7 @@ export function printField(plane: HTMLElement, density: number) {
     const parent = node.parentElement!;
     const style = getComputedStyle(parent);
     ctx.fillStyle = parent instanceof SVGElement ? style.fill : style.color;
-    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    ctx.font = `${style.fontWeight} ${parseFloat(style.fontSize) * scaleOf(parent)}px ${style.fontFamily}`;
     const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = ctx.measureText("H");
     // One character at a time, where the browser put it, keeps its kerning, tracking and line breaks.
     for (let i = 0; i < node.length; i++) {

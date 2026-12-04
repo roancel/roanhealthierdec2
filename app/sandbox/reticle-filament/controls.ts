@@ -1,11 +1,14 @@
-import { createDialKit } from "dialkit/vanilla";
-import { createSettingsKit } from "../settings-kit";
+import { createHiddenKit, createShownSettingsKit } from "./hidden-kit";
+
+/** The panels on the screen: the ones in use. The rest keep their values (instances set them) but stay off the screen. */
+const SHOWN = ["Roll", "Glass", "Orb gradient", "Page gradient"] as const;
+const createSettingsKit = createShownSettingsKit(SHOWN);
 import { MAX_ORBS } from "./orbit";
 
 type Dial = [number, number, number, number];
 
 /** The filaments that can be held in the glass. */
-export const FILAMENTS = ["Reticle", "Six circles", "Axes", "Dial", "Dot rings"] as const;
+export const FILAMENTS = ["Reticle", "Six circles", "Axes", "Dial", "Dot rings", "Circle ring"] as const;
 
 /** Backdrops only the orbs see. */
 export const BACKDROPS = ["Stripes", "Gradient", "Prism"] as const;
@@ -13,20 +16,14 @@ export const BACKDROPS = ["Stripes", "Gradient", "Prism"] as const;
 /** Lengths are for a phone 768 pixels tall, and follow its size. */
 export function mountReticleControls(onReplay: () => void) {
   // Kept from one visit to the next, as the others are not.
-  const appearance = createDialKit("Appearance", {
+  // Off the screen with the others not in use: light mode, as the page is designed.
+  const appearance = createHiddenKit({
     lightMode: true,
-    resetToDefaults: { type: "action" as const, label: "Reset to Defaults" },
-  }, {
-    id: "reticle-filament-appearance",
-    persist: true,
-    onAction: (action) => {
-      if (action === "resetToDefaults") appearance.resetValues();
-    },
   });
   const roll = createSettingsKit("Roll", {
     moving: true,
     count: [3, 1, MAX_ORBS, 1] as Dial,
-    size: [121, 30, 240, 1] as Dial,
+    size: [121, 30, 320, 1] as Dial,
     /** Pixels a second, rolling, for a phone 768 tall: one even pace. */
     speed: [200, 20, 800, 5] as Dial,
     /** Seconds it stays over a finding. */
@@ -47,6 +44,22 @@ export function mountReticleControls(onReplay: () => void) {
     shrinkHome: false,
     /** Thinking traces: one orb a step, once it lands, pulses an arc of its dots inward, then a line comes out of it to a tag of what it found. */
     traces: false,
+    /** Flock: the orbs keep together and move as one, the first leading, each after it half the size of the one before, trailing it. */
+    flock: false,
+    /** At rest, the largest clears in its middle to the field itself: crisp ink on white, the glass only at its rim. */
+    clearAtRest: false,
+    /** Flocking, the largest rests only on the three resting points marked in the field composer, in turn. */
+    restPoints: false,
+    /** Flocking, the three rest where the rest composer puts each of them, in turn (the largest flies there; the others, once it lands, glide to theirs). */
+    poses: false,
+    /** Landing at rest, a slight pulse in size (how much, a share of it): one smooth swell and back, the largest first, each after it a moment later. */
+    landPulse: [0, 0, 0.25, 0.005] as Dial,
+    /** Seconds the swell takes, out and back. */
+    landPulseTime: [0.55, 0.2, 1.5, 0.01] as Dial,
+    /** Seconds before the largest stops that the pulse fires (it eases in to rest, so it is all but there). */
+    landPulseLead: [0.35, 0, 1, 0.01] as Dial,
+    /** Seconds between one orb's pulse and the next: largest, then the middle one, then the smallest. */
+    landPulseStagger: [0.16, 0, 0.6, 0.01] as Dial,
     /** Over everything (headline, phone, nav), on a layer of its own. */
     onTop: false,
     /** The whole page to roam: words, phone and all. */
@@ -103,6 +116,10 @@ export function mountReticleControls(onReplay: () => void) {
     ringRadius: [0.86, 0.3, 0.98, 0.01] as Dial,
     ringDot: [0.024, 0.005, 0.08, 0.001] as Dial,
     ringTilt: [62, 0, 90, 1] as Dial,
+    /** Circle ring: filled circles on one ring in the glass near its edge, turning with it as it rolls (each may be lit for a callout): how many, how far out (a share of the ball), how large. */
+    circles: [6, 3, 12, 1] as Dial,
+    circleRing: [0.84, 0.4, 0.98, 0.005] as Dial,
+    circleSize: [0.05, 0.02, 0.2, 0.001] as Dial,
     /** Dial (the Figma motion frame): the indicator and check disc's color, the check's ink, and how heavy its lines are. */
     dialAccent: "#e7fe55",
     dialInk: "#05070b",
@@ -141,7 +158,7 @@ export function mountReticleControls(onReplay: () => void) {
     askew: [18, 0, 45, 1] as Dial,
   }, "reticle-filament-filament");
   /** Stripes only the orbs see, as on Dec 1: bent through the glass and caught in its shine, never on the page itself. */
-  const backdrop = createSettingsKit("Backdrop (orbs only)", {
+  const backdrop = createSettingsKit("Orb gradient", {
     kind: { type: "select" as const, options: [...BACKDROPS], default: "Stripes" },
     light: "#ffffff",
     dark: "#4e3f3f",
@@ -272,10 +289,12 @@ export function mountReticleControls(onReplay: () => void) {
   const screen = createSettingsKit("Screen", {
     /** What the phone shows: the research chat, or the blood test conversation (from the Figma frame). */
     app: { type: "select" as const, options: ["Research", "Conversation"], default: "Research" },
-    /** The hero: the phone with its orb, or the orb on its dial (the centred "understand your case" section) with Roan's line transition under it. */
-    hero: { type: "select" as const, options: ["Phone", "Orb"], default: "Phone" },
+    /** The hero: the phone with its orb, the orb on its dial (the centred "understand your case" section) with Roan's line transition under it, or a blank page with only the orbs. */
+    hero: { type: "select" as const, options: ["Phone", "Orb", "Blank"], default: "Phone" },
     /** The page behind the hero: the paper, or dusk (a slate-blue gradient, top to bottom, the words in white). */
     background: { type: "select" as const, options: ["Paper", "Dusk"], default: "Paper" },
+    /** The blank page's words: centred, or to the left (the headline and prompt 4.2% in, the logos top left). */
+    align: { type: "select" as const, options: ["Center", "Left"], default: "Center" },
     on: true,
     /** The print seen through the glass. */
     rolling: "#161616",
@@ -313,6 +332,9 @@ export function mountReticleControls(onReplay: () => void) {
     /** The color of the glass as seen: how saturated and how bright (1, as it is). */
     saturation: [1, 0.5, 2, 0.01] as Dial,
     brightness: [1, 0.7, 1.4, 0.01] as Dial,
+    /** Flocking (Roll › flock), the smaller orbs' color: the leader keeps the two above, clearer. */
+    flockSaturation: [1.3, 0.5, 2, 0.01] as Dial,
+    flockBrightness: [1.05, 0.7, 1.4, 0.01] as Dial,
     /** A glow just outside its edge, in the colors of the glass there; how strong, and how far out (a share of the radius). */
     edgeGlow: [0, 0, 1, 0.01] as Dial,
     edgeGlowWidth: [0.18, 0.02, 0.6, 0.01] as Dial,
@@ -345,7 +367,8 @@ export function mountReticleControls(onReplay: () => void) {
     page: "#0d0d0d",
     phone: "#161616",
     charts: "#eceae4",
-    accent: "#f0a81c",
+    /** What the field highlights: the blue of the mark. */
+    accent: "#3b9bff",
     opacity: [0.62, 0, 1, 0.01] as Dial,
     size: [1, 0.6, 1.8, 0.01] as Dial,
     /** Where across the page the charts begin to show, and where they are at full strength. */
@@ -359,7 +382,7 @@ export function mountReticleControls(onReplay: () => void) {
     page: "#f7f7f5",
     phone: "#fdfdfb",
     charts: "#22221e",
-    accent: "#b96d00",
+    accent: "#1a85ff",
     opacity: [0.6, 0, 1, 0.01] as Dial,
     lamp: "#fffaf0",
     strength: [1.2, 0, 2, 0.01] as Dial,
@@ -388,8 +411,8 @@ export function mountReticleControls(onReplay: () => void) {
   }, "reticle-filament-entrance", false, (action) => {
     if (action === "replay") onReplay();
   });
-  /** The dusk page (Screen › background: Dusk): three colours down the page, where the middle one falls, and a tilt. */
-  const dusk = createSettingsKit("Dusk gradient", {
+  /** The page gradient, behind everything (Screen › background: Dusk; not the orbs' own gradient): three colours down the page, where the middle one falls, and a tilt. */
+  const dusk = createSettingsKit("Page gradient", {
     top: "#200A1A",
     middle: "#57465E",
     bottom: "#8C8BA0",

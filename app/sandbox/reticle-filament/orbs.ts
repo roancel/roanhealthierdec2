@@ -4,7 +4,8 @@ import { MAX_ORBS, type Phone, type Placed } from "./orbit";
 import { createOrbScene } from "./orb-scene";
 import { channels } from "./orb-tint";
 import { printField } from "./print-field";
-import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot } from "./roll";
+import { getEditing, getPoses } from "./orb-poses";
+import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot, type Trip } from "./roll";
 import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
 import { dialAt } from "./dial-motion";
@@ -149,12 +150,14 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   };
 
   /** The findings on the page, where they will be once the sheet has come all the way in. */
-  const spots = (): Spot[] => {
+  const spots = (): Spot[] => [...plane.querySelectorAll(WORTH)].flatMap(seenAt);
+  /** Where on the page something on the sheet is, once the sheet has come all the way in: in every one of the repeated sheets that is in view. */
+  const seenAt = (element: Element): Spot[] => {
     const frame = stage.getBoundingClientRect();
     const grow = 1 / Math.max(0.05, arrived());
     const [cx, cy] = [size.width / 2, size.height / 2];
     const { w, h } = sheetSize();
-    return [...plane.querySelectorAll(WORTH)].flatMap((element) => {
+    {
       const b = element.getBoundingClientRect();
       if (!b.width || !b.height) return [];
       const x = cx + (b.left - frame.left + b.width / 2 - cx) * grow;
@@ -168,8 +171,40 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         }
       }
       return seen;
-    });
-
+    }
+  };
+  /** Resting points (Roll › restPoints): the three the field composer marks on the sheet, taken in turn by the largest orb, its middle over each. */
+  let restTurn = 0;
+  /** Poses (Roll › poses): the next resting state to go to, and the one the leader is at or on its way to (-1 for none). */
+  let poseTurn = 0;
+  let poseOn = -1;
+  /** Posing, the tail on its way: the leader's way there (its trip), where behind it along that way each of the others is at the start and is to be at the end (pixels), and the way back from the leader's start through where the others were. */
+  /** Posing: the leader's way there (its trip), and each of the others' own curve to its place (a cubic: from, two pulls, to), begun a beat after the leader, so they trail it in time and land as it lands. */
+  const tail = { trip: null as Trip | null, curves: [null, null, null] as ({ a: Spot; b: Spot; c: Spot; d: Spot } | null)[] };
+  /** Posing: how far into the leader's way (a share of its time) each of the others sets off. */
+  const TRAIL_DELAY = [0, 0.1, 0.2];
+  const poseSpot = (state: number, orb: number): Spot => {
+    const at = getPoses()[state][orb];
+    return { x: at.x * size.width, y: at.y * roomHeight() };
+  };
+  /** Which resting point the leader is on its way to (1, 2 or 3; 0 for none). */
+  let restingOn = 0;
+  /** The way the path bows on the way to each point: up, to arc over the top; none set, it sets off the way it faces. Point 1 (coming from 3, across the bottom) arcs up and over. */
+  const REST_BOW: Record<number, "up" | undefined> = { 1: "up" };
+  const restPoint = (fits: (s: Spot) => boolean): Spot | null => {
+    for (let tries = 0; tries < 3; tries++) {
+      restingOn = (restTurn % 3) + 1;
+      const element = plane.querySelector(`[data-rest="${restingOn}"]`);
+      restTurn += 1;
+      if (!element) continue;
+      // The one in view (the sheet repeats), and that fits on the page; else the one nearest the middle, kept on it.
+      const seen = seenAt(element);
+      const fit = seen.find(fits);
+      if (fit) return fit;
+      const middle = seen.sort((a, b) => Math.hypot(a.x - size.width / 2, a.y - size.height / 2) - Math.hypot(b.x - size.width / 2, b.y - size.height / 2))[0];
+      if (middle) return middle;
+    }
+    return null;
   };
 
   /** How far a place is from the words: the headline and what goes with it, and the nav. */
@@ -252,10 +287,46 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       // Shrinking it until it keeps clear, if it can.
       for (let amount = lo; amount > radius * 0.8; amount *= 0.8) {
         const via = place(amount);
-        if (via.every(ok) && wayClear(i, rollers, from, to, radius, via) && [from, ...via, to].slice(1).every((s, k, list) => clear(radius)(k ? list[k - 1] : from, s))) return via;
+        if (via.every(ok) && wayClear(i, crowd(), from, to, radius, via) && [from, ...via, to].slice(1).every((s, k, list) => clear(radius)(k ? list[k - 1] : from, s))) return via;
       }
     }
     return [];
+  };
+
+  /** Flocking, each orb's size: the first whole, each after it half the one before. */
+  const flockScale = (i: number) => (dials.roll.values.flock ? 0.5 ** i : 1);
+  /** Who the leader keeps clear of: flocking, only itself (the others are with it). */
+  const crowd = () => (dials.roll.values.flock ? rollers.slice(0, 1) : rollers);
+  /** Flocking, where each was last frame, for how it is going. */
+  const flock = { was: new WeakMap<Roller, Spot>() };
+  /** When the leader last came to rest (seconds, on the frame clock), and whether it was on its way the frame before: for the pulse on landing. */
+  const landing = { at: -1e9, fired: null as unknown };
+
+  /** Flocking, the way there: a swoop that sets off the way the leader already faces (its tail behind it), then curves round onto the place, so it never turns back into its tail and the flock swings round as one. */
+  const swoop = (from: Spot, to: Spot, radius: number, facing: Spot | null): Spot[] => {
+    const chord = Math.hypot(to.x - from.x, to.y - from.y);
+    if (chord < radius * 0.5) return [];
+    // It may swing out past the window's edge, by as much as its own size, and come back: no bouncing off it.
+    const ok = (s: Spot) => s.x > -radius && s.x < size.width + radius && s.y > -radius && s.y < roomHeight() + radius;
+    // With nothing behind it yet, any way off will do: aside of straight there.
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const { x: fx, y: fy } = facing ?? { x: (-(to.y - from.y) / chord) * side, y: ((to.x - from.x) / chord) * side };
+    let tight: Spot[] = [];
+    for (let lead = Math.max(chord * 0.6, radius * 3); lead > radius * 0.8; lead *= 0.75) {
+      const p1 = { x: from.x + fx * lead, y: from.y + fy * lead };
+      // Coming in along the line from the first pull, a little way out: a curve, not a corner.
+      const back = Math.hypot(to.x - p1.x, to.y - p1.y) || 1;
+      const p2 = { x: to.x + ((p1.x - to.x) / back) * chord * 0.35, y: to.y + ((p1.y - to.y) / back) * chord * 0.35 };
+      const at = (t: number) => {
+        const u = 1 - t;
+        return { x: u * u * u * from.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * to.x, y: u * u * u * from.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * to.y };
+      };
+      const via = [1, 2, 3, 4, 5, 6, 7].map((k) => at(k / 8));
+      if (via.every(ok)) return via;
+      tight = via;
+    }
+    // None keeps that close: the tightest one, as it is (still setting off the way it faces, never back into its tail).
+    return tight;
   };
 
   const frame = (now: number) => {
@@ -281,14 +352,30 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       if (rollers.length > count) rollers = rollers.slice(0, count);
       if (rollers.length < count) {
         // Each rolls in from beyond an edge of its own, one after another.
-        while (rollers.length < count) rollers.push({ ...offAt(edgeFor(rollers.length), radius), turn: new THREE.Quaternion(), trip: null, rest: 0.1 + rollers.length * 0.3, look: 0, since: 0, from: Math.random(), turns: 1.4, away: true });
+        // Flocking, they come on together from beyond the top left corner (the leader first, its tail behind it).
+        while (rollers.length < count) rollers.push({ ...(o.flock ? (rollers.length ? { x: rollers[0].x, y: rollers[0].y } : { x: -radius * 1.6, y: -radius * 1.6 }) : offAt(edgeFor(rollers.length), radius)), turn: new THREE.Quaternion(), trip: null, rest: 0.1 + rollers.length * 0.3, look: 0, since: 0, from: Math.random(), turns: 1.4, away: true });
         // Without motion, simply there.
         if (still) for (const [i, roller] of rollers.entries()) if (roller.away) Object.assign(roller, nextSpot(i, rollers, spots(), radius, o.apart, inSight(radius), clear(radius), true, false) ?? { x: width * 0.75, y: height / 2 }, { away: false, rest: Infinity });
 
       }
       if (o.moving && !still) {
         let found: Spot[] | null = null;
+        // Composing a resting state: the leader held right where it is set (the others glide to theirs, below); after, it goes on from there.
+        const composing = o.flock && o.poses ? getEditing() : -1;
+        if (composing >= 0 && rollers[0]) {
+          const lead = rollers[0];
+          const at = poseSpot(composing, 0);
+          const k = 1 - Math.exp(-dt * 10);
+          Object.assign(lead, { trip: null, away: false, x: lead.x + (at.x - lead.x) * k, y: lead.y + (at.y - lead.y) * k, rest: Math.max(lead.rest, o.rest) });
+          [poseOn, poseTurn] = [composing, composing + 1];
+        }
+        // Flocking, the leader keeps a little more room about it than itself (its tail may trail off an edge for a moment).
+        const reach = o.flock ? radius * 1.2 : radius;
         rollers.forEach((roller, i) => {
+          // Flocking, the others only follow (below).
+          if (o.flock && i > 0) return;
+          // Held for good by the phone (following it) but no longer following: back to resting for a while.
+          if (!o.follow && roller.rest === Infinity && !still) roller.rest = o.rest;
           const resting = rollOn(roller, dt);
           // Blue while it rests on something, and back to black and white a little before it goes on.
           const stay = resting && roller.rest > 0.4 && !roller.leaving && !(o.follow && mode === "idle");
@@ -313,23 +400,37 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           // Answered, or waiting for the next question while at home under the phone: off home.
           if (o.follow && (mode === "done" || (o.home === "Phone" && mode === "idle"))) {
             // Answered: off the page by an edge of its own, until the next question, keeping out of the others' way.
-            const ways = [0, 1, 2].map((k) => offAt(EDGES[(i + edgeTurn + k) % 3], radius, roller));
-            const off = ways.find((s) => wayClear(i, rollers, roller, s, radius)) ?? ways[0];
+            const ways = [0, 1, 2].map((k) => offAt(EDGES[(i + edgeTurn + k) % 3], reach, roller));
+            const off = ways.find((s) => wayClear(i, crowd(), roller, s, reach)) ?? ways[0];
             setOff(roller, off, radius, o.speed * unit * 2.4, false, [], dials.filament.values.show && dials.filament.values.faceOn && dials.filament.values.askew);
             [roller.rest, roller.away, roller.leaving, roller.waiting] = [Infinity, true, false, false];
             return;
           }
+          // Coming on from off the page (the first time, flocking): noted before it is no longer away.
+          const enteringNow = !!roller.away;
           roller.away = false;
           found ??= spots();
           // One left somewhere it should not be, by a change of window, goes wherever it can.
-          const lost = !inSight(radius)(roller);
+          const lost = !inSight(reach)(roller);
           // Leaving home under the phone, the others are all still there beside it: no keeping clear of their ways yet.
           // Kept to a side of its own: alternately left and right of the phone's middle.
           const onSide = (s: Spot) => !o.sides || (i % 2 === 0 ? s.x < phone.x : s.x > phone.x);
-          const sight = inSight(radius);
-          let to = nextSpot(i, rollers, found.filter(onSide), radius, o.apart, (s: Spot) => sight(s) && onSide(s), clear(radius), lost, !(lost && o.home === "Phone"));
+          const sight = inSight(reach);
+          const facing = o.flock && rollers.length > 1 ? (() => {
+            // Coming on (from the top left), it sets off a little above the straight way in, so it arcs in and down onto its place.
+            if (enteringNow) return null;
+            const [dx, dy] = [roller.x - rollers[1].x, roller.y - rollers[1].y];
+            const d = Math.hypot(dx, dy);
+            return d > 1 ? { x: dx / d, y: dy / d } : null;
+          })() : null;
+          // Flocking, somewhere ahead of the way it faces (or not far off it): a gentle turn, never a hairpin back into its tail. Anywhere, only if nothing ahead will do.
+          const ahead = (s: Spot) => !facing || (s.x - roller.x) * facing.x + (s.y - roller.y) * facing.y > -0.2 * Math.hypot(s.x - roller.x, s.y - roller.y);
+          const posing = o.flock && o.poses && i === 0;
+          if (posing) [poseOn, poseTurn] = [poseTurn % 3, poseTurn + 1];
+          let to = posing ? poseSpot(poseOn, 0) : o.flock && o.restPoints && i === 0 ? restPoint(sight) : nextSpot(i, crowd(), found.filter((s) => onSide(s) && ahead(s)), reach, o.apart, (s: Spot) => sight(s) && onSide(s) && ahead(s), clear(reach), lost, !(lost && o.home === "Phone"));
+          if (!to && facing) to = nextSpot(i, crowd(), found.filter(onSide), reach, o.apart, (s: Spot) => sight(s) && onSide(s), clear(reach), lost, !(lost && o.home === "Phone"));
           // Out from under the phone with nowhere quite free: somewhere a little closer to the others will do.
-          if (!to && lost && o.home === "Phone") to = nextSpot(i, rollers, found, radius, Math.min(o.apart, 2.1), inSight(radius), clear(radius), true, false);
+          if (!to && lost && o.home === "Phone") to = nextSpot(i, crowd(), found, reach, Math.min(o.apart, 2.1), inSight(reach), clear(reach), true, false);
           // Kept to a side with nothing of the research on it (the left, by the words): somewhere open on that side, clear of the words, the phone and the others.
           if (!to && o.sides) {
             const room = roomHeight();
@@ -347,11 +448,158 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           // Following the phone, it gets there in good time for the step, and stays until the next.
           // At one even pace, roaming about a wide stretch of the page on the way, for as long as there is.
           const pace = o.speed * unit;
-          const via = lost ? [] : roam(i, roller, to, radius, pace * o.roam);
+          // Flocking, always a swoop, setting off the way it faces (away from its tail); else roaming about a wide stretch on the way.
+          const comingOn = o.flock && enteringNow ? (() => {
+            const [dx, dy] = [to.x - roller.x, to.y - roller.y];
+            const d = Math.hypot(dx, dy) || 1;
+            const turn = -0.75;
+            return { x: (dx / d) * Math.cos(turn) - (dy / d) * Math.sin(turn), y: (dx / d) * Math.sin(turn) + (dy / d) * Math.cos(turn) };
+          })() : null;
+          // Bowing up on the way to a point that asks for it: setting off turned from the straight way toward the top of the page, so the path arcs over.
+          const bowUp = o.flock && o.restPoints && !comingOn && REST_BOW[restingOn] === "up" ? (() => {
+            const [dx, dy] = [to.x - roller.x, to.y - roller.y];
+            const d = Math.hypot(dx, dy) || 1;
+            const turned = [0.9, -0.9].map((turn) => ({ x: (dx / d) * Math.cos(turn) - (dy / d) * Math.sin(turn), y: (dx / d) * Math.sin(turn) + (dy / d) * Math.cos(turn) }));
+            return turned[0].y < turned[1].y ? turned[0] : turned[1];
+          })() : null;
+          // Facing away from where it is going (as after coming in to rest), it would swing out past the edge and back, as if bouncing off it: it sets off instead turned from the straight way toward the side it faces, a bow round, never back.
+          const leaving = facing && !comingOn && !bowUp ? (() => {
+            const [dx, dy] = [to.x - roller.x, to.y - roller.y];
+            const d = Math.hypot(dx, dy) || 1;
+            const [cx, cy] = [dx / d, dy / d];
+            if (cx * facing.x + cy * facing.y > 0.2) return facing;
+            const turned = [0.9, -0.9].map((turn) => ({ x: cx * Math.cos(turn) - cy * Math.sin(turn), y: cx * Math.sin(turn) + cy * Math.cos(turn) }));
+            return turned[0].x * facing.x + turned[0].y * facing.y > turned[1].x * facing.x + turned[1].y * facing.y ? turned[0] : turned[1];
+          })() : facing;
+          // Posing (three of them): a run of arcs through the smallest's place, then the middle one's, then on to its own, so the tail,
+          // following its very way, comes to rest each in its own place as it lands. Otherwise one swoop.
+          const posed = posing && rollers.length === 3;
+          let via: Spot[];
+          // Posing: how far the leader's way sets off turned from straight there (radians, signed), for the others to bow alike.
+          let leaveAngle: number | null = null;
+          if (posed) {
+            // One wide sweep to its own place: setting off turned from the straight way toward the middle of the page (so the bow
+            // is wide but stays mostly in sight), on round, and in.
+            const [dx, dy] = [to.x - roller.x, to.y - roller.y];
+            const d = Math.hypot(dx, dy) || 1;
+            const turned = [0.7, -0.7].map((t) => ({ x: (dx / d) * Math.cos(t) - (dy / d) * Math.sin(t), y: (dx / d) * Math.sin(t) + (dy / d) * Math.cos(t) }));
+            const [mx, my] = [size.width / 2 - (roller.x + to.x) / 2, roomHeight() / 2 - (roller.y + to.y) / 2];
+            const pick = turned[0].x * mx + turned[0].y * my >= turned[1].x * mx + turned[1].y * my ? 0 : 1;
+            const toward = comingOn ?? turned[pick];
+            // A symmetric arc, its pulls in proportion to the way (never further out than that): leaving turned one way, coming in
+            // turned the mirrored way, so it bows round once and evenly.
+            const [ux, uy] = [dx / d, dy / d];
+            const leave = Math.atan2(ux * toward.y - uy * toward.x, ux * toward.x + uy * toward.y);
+            leaveAngle = leave;
+            const back = { x: ux * Math.cos(-leave) - uy * Math.sin(-leave), y: ux * Math.sin(-leave) + uy * Math.cos(-leave) };
+            const b = { x: roller.x + toward.x * d * 0.45, y: roller.y + toward.y * d * 0.45 };
+            const c = { x: to.x - back.x * d * 0.45, y: to.y - back.y * d * 0.45 };
+            via = Array.from({ length: 11 }, (_, k) => {
+              const w = (k + 1) / 12;
+              const q = 1 - w;
+              return { x: q * q * q * roller.x + 3 * q * q * w * b.x + 3 * q * w * w * c.x + w * w * w * to.x, y: q * q * q * roller.y + 3 * q * q * w * b.y + 3 * q * w * w * c.y + w * w * w * to.y };
+            });
+          } else via = o.flock ? swoop(roller, to, reach, comingOn ?? bowUp ?? leaving) : lost ? [] : roam(i, roller, to, reach, pace * o.roam);
           setOff(roller, to, radius, lost ? pace * 1.6 : pace, o.lock, via, dials.filament.values.show && dials.filament.values.faceOn && dials.filament.values.askew);
+          if (posed && roller.trip) {
+            // Each of the others: the same even arc as the leader's, on its own way from where it is to its place, bowing the same way
+            // round, so they flow together without ever doubling back.
+            const bowAngle = typeof leaveAngle === "number" ? leaveAngle : 0.7;
+            tail.trip = roller.trip;
+            tail.curves = [0, 1, 2].map((k) => {
+              if (k === 0) return null;
+              const a = { x: rollers[k].x, y: rollers[k].y };
+              const e = poseSpot(poseOn, k);
+              const [ex, ey] = [e.x - a.x, e.y - a.y];
+              const far = Math.hypot(ex, ey);
+              if (far < 1) return { a, b: a, c: e, d: e };
+              const [vx, vy] = [ex / far, ey / far];
+              const rot = (t: number) => ({ x: vx * Math.cos(t) - vy * Math.sin(t), y: vx * Math.sin(t) + vy * Math.cos(t) });
+              const [out, into] = [rot(bowAngle), rot(-bowAngle)];
+              return { a, b: { x: a.x + out.x * far * 0.45, y: a.y + out.y * far * 0.45 }, c: { x: e.x - into.x * far * 0.45, y: e.y - into.y * far * 0.45 }, d: e };
+            });
+          }
           Object.assign(roller, { leaving: false, waiting: false, since: 0, from: Math.random(), turns: 1.1 + Math.random() * 0.9 });
           roller.rest = o.follow ? Infinity : o.rest * (0.7 + Math.random() * 0.7);
         });
+        // Flocking: the largest always leads, and the others are its tail: each held a set way behind the one ahead of it, as on a rope, and swung round, smoothly, to lie behind it as it turns.
+        if (o.flock && rollers.length > 1) {
+          const lead = rollers[0];
+          const gap = radius * 0.16;
+          const pace = o.speed * unit;
+          for (let i = 1; i < rollers.length; i++) {
+            const r = rollers[i];
+            const ri = radius * flockScale(i);
+            const ahead = rollers[i - 1];
+            const aheadR = radius * flockScale(i - 1);
+            const length = aheadR + ri + gap;
+            // How the one ahead is going (from where it was last frame).
+            const was = flock.was.get(ahead) ?? { x: ahead.x, y: ahead.y };
+            const [vx, vy] = [(ahead.x - was.x) / Math.max(dt, 1e-4), (ahead.y - was.y) / Math.max(dt, 1e-4)];
+            const speed = Math.hypot(vx, vy);
+            // Which way it lies from the one ahead, turned toward straight behind that one's way, the more the faster it goes.
+            let [ux, uy] = [r.x - ahead.x, r.y - ahead.y];
+            const d = Math.hypot(ux, uy);
+            // Right on top of it (as they start): out to one side.
+            [ux, uy] = d > 0.5 ? [ux / d, uy / d] : [Math.cos(i * 2.4), Math.sin(i * 2.4)];
+            if (speed > 1) {
+              const [bx, by] = [-vx / speed, -vy / speed];
+              let turn = Math.atan2(ux * by - uy * bx, ux * bx + uy * by);
+              turn *= 1 - Math.exp(-dt * 3.2 * Math.min(1, speed / pace));
+              [ux, uy] = [ux * Math.cos(turn) - uy * Math.sin(turn), ux * Math.sin(turn) + uy * Math.cos(turn)];
+            }
+            // Free to trail off past the edge of the window, as the leader may.
+            const target = { x: ahead.x + ux * length, y: ahead.y + uy * length };
+            const [ox, oy] = [r.x, r.y];
+            // Posing: on its way, right on the leader's way, as far behind as puts it in its own place as the leader lands (easing
+            // from where it was behind to there); at rest, or while composing, held in its place.
+            let exact = false;
+            if (o.poses && poseOn >= 0 && !lead.away) {
+              if (lead.trip && tail.trip === lead.trip && tail.curves[i]) {
+                // Along its own curve, from a beat after the leader sets off to as it lands, easing out and in.
+                const trip = lead.trip;
+                const u = Math.min(1, trip.t / Math.max(0.01, trip.seconds));
+                const v = Math.min(1, Math.max(0, (u - TRAIL_DELAY[i]) / (1 - TRAIL_DELAY[i])));
+                const w = v * v * (3 - 2 * v);
+                const q = 1 - w;
+                const p = tail.curves[i]!;
+                Object.assign(target, { x: q * q * q * p.a.x + 3 * q * q * w * p.b.x + 3 * q * w * w * p.c.x + w * w * w * p.d.x, y: q * q * q * p.a.y + 3 * q * q * w * p.b.y + 3 * q * w * w * p.c.y + w * w * w * p.d.y });
+                exact = true;
+              } else if (!lead.trip) {
+                // At rest: right in its place (eased there only while composing, as its place is dragged about).
+                Object.assign(target, poseSpot(poseOn, i));
+                exact = getEditing() < 0;
+              }
+            }
+            // Eased there, and never faster than a little over the leader's full pace: a tail, not a whip (on the leader's way, simply there).
+            const k = exact ? 1 : 1 - Math.exp(-dt * (o.poses && !lead.trip ? 4 : 10));
+            let [stepX, stepY] = [(target.x - r.x) * k, (target.y - r.y) * k];
+            const most = pace * 1.6 * dt;
+            const stepLength = Math.hypot(stepX, stepY);
+            if (!exact && stepLength > most) [stepX, stepY] = [(stepX / stepLength) * most, (stepY / stepLength) * most];
+            r.x += stepX;
+            r.y += stepY;
+            // Kept off the leader gently, should the tail fold round on it (the smallest): eased apart, never knocked.
+            for (let j = 0; j < i - 1 && !exact; j++) {
+              const other = rollers[j];
+              const [dx, dy] = [r.x - other.x, r.y - other.y];
+              const apart = Math.hypot(dx, dy) || 1;
+              const clearOf = ri + radius * flockScale(j) + gap * 0.5;
+              if (apart < clearOf) {
+                const push = Math.min((clearOf - apart) * (1 - Math.exp(-dt * 6)), pace * 0.5 * dt);
+                [r.x, r.y] = [r.x + (dx / apart) * push, r.y + (dy / apart) * push];
+              }
+            }
+            // Rolled as far as it went, as a ball of its size.
+            const [mx, my] = [r.x - ox, r.y - oy];
+            const moved = Math.hypot(mx, my);
+            if (moved > 1e-4) r.turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-my, mx, 0).normalize(), moved / ri).multiply(r.turn).normalize();
+            r.moving = Math.min(1, moved / Math.max(1e-4, dt) / Math.max(1, o.speed * unit * 0.25));
+            // At rest when the leader is: its look and its blue with the leader's.
+            Object.assign(r, { look: lead.look, since: lead.since, blue: lead.blue, away: lead.away, rest: lead.rest });
+          }
+          for (const r of rollers) flock.was.set(r, { x: r.x, y: r.y });
+        }
       }
     }
 
@@ -473,7 +721,13 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       }
     }
     let traced: { x: number; y: number; radius: number } | null = null;
-    const list: Placed[] = rollers.map((roller) => {
+    // Landed: the leader has just come to rest.
+    // The pulse fires as it touches down (Roll › landPulseLead seconds before it stops: it is all but there by then, easing in), once a way.
+    if (rollers[0]) {
+      const trip = rollers[0].trip;
+      if (trip && landing.fired !== trip && trip.seconds - trip.t <= o.landPulseLead) [landing.at, landing.fired] = [now / 1000, trip];
+    }
+    const list: Placed[] = rollers.map((roller, index) => {
       // Its dial searches round, slowing, and stops on what it has found.
       const u = Math.min(1, roller.since / Math.max(0.6, o.rest * 0.5));
       const seek = roller.from + roller.turns * (1 - (1 - u) ** 3);
@@ -482,13 +736,19 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
 
       // Resting on the page, behind the phone.
       // Growing a little as it comes out from under the phone, and shrinking a little going back: by how far it is out.
-      let scale = 1;
+      let scale = flockScale(index);
+      // A slight pulse on landing: one smooth swell and back; running from the largest to the smallest, each a moment after the one before.
+      if (o.landPulse > 0) {
+        const t = now / 1000 - landing.at - index * o.landPulseStagger;
+        // One smooth swell and back, no springing past.
+        if (t > 0 && t < o.landPulseTime) scale *= 1 + o.landPulse * Math.sin((Math.PI * t) / o.landPulseTime) ** 2;
+      }
       if (o.shrinkHome) {
         const qx = Math.abs(roller.x - phone.x) - phone.width / 2;
         const qy = Math.abs(roller.y - phone.y) - phone.height / 2;
         const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
         // Subtle: from four fifths of its size, under the phone, to all of it, out.
-        scale = 0.8 + 0.2 * smoothstep(-radius * 0.9, radius * 0.9, sd);
+        scale *= 0.8 + 0.2 * smoothstep(-radius * 0.9, radius * 0.9, sd);
       }
       // At rest, the gradient under it slides so its band crosses the orb where wanted (eased in as it lands, out as it sets off).
       let band: [number, number] = [0, 0];
@@ -505,18 +765,23 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         const d = slide * L * roller.band;
         band = [Math.sin(a) * d, Math.cos(a) * d];
       }
+      // The largest, at rest, clears to the field itself in its middle (Roll › clearAtRest): in as it settles, out as it sets off.
+      const clears = o.clearAtRest && index === 0 && !roller.trip && !roller.away && (rollers.length === 1 || o.flock);
+      roller.clear = Math.min(1, Math.max(0, (roller.clear ?? 0) + (clears ? dt / 0.6 : -dt / 0.25)));
       // Its rings of dots fan apart while it rolls, and close back into one as it comes to rest.
-      roller.spread = (roller.spread ?? 0) + ((roller.trip ? 1 : 0) - (roller.spread ?? 0)) * Math.min(1, dt * 5);
+      roller.spread = (roller.spread ?? 0) + ((roller.trip || (roller.moving ?? 0) > 0.35 ? 1 : 0) - (roller.spread ?? 0)) * Math.min(1, dt * 5);
       const mine = tracing && roller === trace.roller && trace.t > 0;
       if (mine) traced = { x: roller.x, y: roller.y, radius: radius * scale };
-      return { x: roller.x, y: roller.y, z: (-PAGE_DEPTH + o.size) * unit, radius: radius * scale, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: 0, spread: roller.spread, band, pulse: mine ? trace.t / TRACE.pulse : 0, pulseDir: trace.dir };
+      // Resting on the page: a smaller one sits lower.
+      return { x: roller.x, y: roller.y, z: o.flock ? -PAGE_DEPTH * unit + radius * scale : (-PAGE_DEPTH + o.size) * unit, radius: radius * scale, arcs: 0, spin: [...flat.elements], look: roller.look, seek, found, blue: 0, spread: roller.spread, band, pulse: mine ? trace.t / TRACE.pulse : 0, pulseDir: trace.dir, clear: roller.clear, tone: o.flock && index > 0 ? ([dials.glass.values.flockSaturation, dials.glass.values.flockBrightness] as [number, number]) : undefined };
     }).filter((orb) => orb.radius > 0.5);
     const heroRadius = h.size * unit;
     const drawList: Placed[] = h.show
       ? [{ x: phone.x, y: phone.y, z: -PAGE_DEPTH * unit + heroRadius, radius: heroRadius, spread: heroSnap.hold < 0 ? 1 : 0, arcs: 0, spin: [...flat.setFromMatrix4(spin.makeRotationFromQuaternion(heroTurn)).elements], look: 0, seek: 0, found: 0, blue: 0 }]
       : list;
     // No phone at all: nothing of it drawn, and nothing in the way of the lamp.
-    const drawPhone: Phone = h.show && !h.phone ? { ...phone, width: 0, height: 0, round: 0 } : phone;
+    // No phone drawn under the orb hero, or on the blank page.
+    const drawPhone: Phone = (h.show && !h.phone) || stage.dataset.hero === "blank" ? { ...phone, width: 0, height: 0, round: 0 } : phone;
     const f = dials.filament.values;
     const ring = ringArcs(now / 1000, f);
     const e = dials.backdrop.values;
@@ -602,7 +867,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const box = 220;
     scene.setPreview(dials.field.values.preview && document.documentElement.dataset.capture !== "1" ? [24 - width / 2, height / 2 - 24 - box, box, box] : [0, 0, 0, 0], [phone.x - width / 2, phone.y - height / 2]);
     const numbers = {
-      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
+      uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uOrbsFull: stage.dataset.hero === "blank" ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: previewOrb * 8, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
       uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
@@ -610,7 +875,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
       uFilRing: f.ring ? 1 : 0, uFilGlass: f.glass ? 1 : 0, uFilTubes: f.tubes ? 1 : 0, uFilOn: f.show ? 1 : 0, uFilR: f.size, uFilWire: 0.0055 * f.weight, uFilTicks: f.hashMarks, uFilTickLen: f.hashLength, uFilPoles: f.poles ? 1 : 0, uFilBend: f.bend,
       uEnvKind: prism ? 3 : gradient ? 2 : e.kind === "Stripes" ? 1 : 0, uPrismStreaks: e.prismStreaks, uPrismSpacing: e.prismSpacing, uPrismSharp: e.prismSharpness, uIridescence: prism ? e.prismIridescence : gradient ? e.gradientIridescence : 0, uPrismGlowAmount: e.prismGlowAmount, uPrismRim: prism ? e.prismRim : gradient ? e.gradientRim : 0, uGradScale: e.gradientScale, uGradProfile: e.gradientProfile === "Horizon" ? 2 : e.gradientProfile === "Bands" ? 1 : 0, uHorizonSplit: e.horizonSplit, uHorizonHold: e.horizonHold, uGradShoulder: e.gradientShoulder, uGradBlue: e.gradientBlue, uGradSoft: e.gradientSoftness, uGradBandAt: e.bandAt, uGradBandWidth: e.bandWidth, uGradBandGlow: e.bandGlow, uEnvRefract: pick(e.refract, e.gradientRefract, e.prismRefract), uEnvReflect: pick(e.reflect, e.gradientReflect, e.prismReflect), uEnvPeriod: e.period, uEnvSharp: e.sharpness, uEnvAngle: e.angle, uEnvDepth: e.depth, uEnvDispersion: pick(e.dispersion, e.gradientDispersion, e.prismDispersion), uEnvDrift: e.drift,
-      uRingDots: f.ringDots, uRingRadius: f.ringRadius, uRingDot: f.ringDot, uRingTilt: f.ringTilt, uFilStyle: f.style === "Dot rings" ? 4 : f.style === "Dial" ? 3 : f.style === "Axes" ? 2 : f.style === "Six circles" ? 1 : 0, uDialAlpha: dialOn ? dial.dialOpacity : 0, uDialScale: dial.dialScale, uDialHead: dial.head, uDialEmblem: dial.emblem, uDialRadiusA: dial.radiusOpacity, uDialRadiusAng: dial.radiusAngle, uDialCheckA: dial.checkOpacity, uDialCheckS: dial.checkScale, uDialMarkA: dial.markOpacity, uDialMarkRot: dial.markRotate, uDialMarkS: dial.markScale, uDialLogoA: dialOn ? dial.logoOpacity : 0, uDialLogoS: dial.logoScale, uDialWeight: f.dialWeight, uCrossStyle: f.cross === "End dashes" ? 1 : 0, uCrossFrom: f.crossFrom - glide, uCrossTo: Math.max(f.crossFrom + 0.01, f.crossTo) - glide, uDotsOn: f.dots ? 1 : 0, uDotPhase: dotPhase, uArcsOn: f.arcs ? 1 : 0, uArcFrom: arcFrom, uArcTo: arcTo, uDotCycle: f.dotCycle, uDotTravel: f.dotTravel, uAxisFrom: f.axisFrom, uAxisTo: Math.max(f.axisFrom + 0.01, f.axisTo), uHexCenter: hexCenter, uHexGap: f.size * f.hexGap, uHexGlass: f.hexGlass ? 1 : 0, uHexTube: f.hexTube, uHexBend: f.hexBend, uHexShine: f.hexShine, uHexEdge: f.hexEdge, uHexFrost: f.hexFrost, uHexShape: f.hexShape === "Disks" ? 1 : 0, uHexTurn: THREE.MathUtils.degToRad(f.hexSpin * (now / 1000)),
+      uRingDots: f.ringDots, uRingRadius: f.ringRadius, uRingDot: f.ringDot, uRingTilt: f.ringTilt, uCircles: f.circles, uCircleRing: f.circleRing, uCircleSize: f.circleSize, uFilStyle: f.style === "Circle ring" ? 5 : f.style === "Dot rings" ? 4 : f.style === "Dial" ? 3 : f.style === "Axes" ? 2 : f.style === "Six circles" ? 1 : 0, uDialAlpha: dialOn ? dial.dialOpacity : 0, uDialScale: dial.dialScale, uDialHead: dial.head, uDialEmblem: dial.emblem, uDialRadiusA: dial.radiusOpacity, uDialRadiusAng: dial.radiusAngle, uDialCheckA: dial.checkOpacity, uDialCheckS: dial.checkScale, uDialMarkA: dial.markOpacity, uDialMarkRot: dial.markRotate, uDialMarkS: dial.markScale, uDialLogoA: dialOn ? dial.logoOpacity : 0, uDialLogoS: dial.logoScale, uDialWeight: f.dialWeight, uCrossStyle: f.cross === "End dashes" ? 1 : 0, uCrossFrom: f.crossFrom - glide, uCrossTo: Math.max(f.crossFrom + 0.01, f.crossTo) - glide, uDotsOn: f.dots ? 1 : 0, uDotPhase: dotPhase, uArcsOn: f.arcs ? 1 : 0, uArcFrom: arcFrom, uArcTo: arcTo, uDotCycle: f.dotCycle, uDotTravel: f.dotTravel, uAxisFrom: f.axisFrom, uAxisTo: Math.max(f.axisFrom + 0.01, f.axisTo), uHexCenter: hexCenter, uHexGap: f.size * f.hexGap, uHexGlass: f.hexGlass ? 1 : 0, uHexTube: f.hexTube, uHexBend: f.hexBend, uHexShine: f.hexShine, uHexEdge: f.hexEdge, uHexFrost: f.hexFrost, uHexShape: f.hexShape === "Disks" ? 1 : 0, uHexTurn: THREE.MathUtils.degToRad(f.hexSpin * (now / 1000)),
       uArcStart: ring.start, uArcLen: ring.length, uDashScale: ring.dash,
       uScreen: dials.screen.values.on ? 1 : 0, uScreenTint: dials.screen.values.tint, uScreenGlow: dials.screen.values.gradient ? 1 : 0,
     };
@@ -618,7 +883,10 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       uLamp: [phone.x - width / 2 + a.x * unit, phone.y - height / 2 + a.y * unit, a.z * unit], uLampColor: tone(a.color, d.lamp),
       uPaper: tone(c.page, d.page), uPaperTop: channels(dials.dusk.values.top), uPaperMid: channels(dials.dusk.values.middle), uPaperBottom: channels(dials.dusk.values.bottom), uPaperBelow: channels(dials.day.values.page), uPhone: tone(c.phone, d.phone), uCharts: tone(c.charts, d.charts), uAccent: tone(c.accent, d.accent), uBody: tone(g.body, d.body), uInk: channels(g.chartInk), uLine: channels(r.color), uCubeColor: channels(k.color), uScreenColor: channels(dials.screen.values.rolling), uRollColor: channels(dials.screen.values.rolling), uFilColor: channels(f.color), uDashIn: dashIn, uDialTrailA: dial.trailOpacity, uDialTrailS: dial.trailScale, uDialAccent: channels(f.dialAccent), uDialInk: channels(f.dialInk), uEnvLight: channels(e.light), uEnvDark: channels(e.dark), uPrismLow: channels(e.prismLow), uPrismHigh: channels(e.prismHigh), uPrismGlow: channels(e.prismGlow), uHorizonSkyFar: channels(e.horizonSkyFar), uHorizonGroundFar: channels(e.horizonGroundFar), uGradTop: channels(e.gradientTop), uGradBottom: channels(e.gradientBottom), uGradBand: channels(e.band),
     };
-    const fadeSpan: [number, number] = [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)];
+    // The page's research shows from part way across (the words on the left); on the blank page centred, everywhere. The orbs go quiet
+    // over the left with it, except on the blank page, where they are in full everywhere (uOrbsFull).
+    const blank = stage.dataset.hero === "blank";
+    const fadeSpan: [number, number] = blank && stage.dataset.align !== "left" ? [-1, -0.99] : [c.fadeFrom, Math.max(c.fadeFrom + 0.01, c.fadeTo)];
     // On top: the orbs leave the page and go on a layer over everything, in front of the phone.
     const onTop = !h.show && o.onTop && !!topScene;
     // Scrolled out of view, the hero is not drawn at all (the page below it has its own orbs to draw).
@@ -664,7 +932,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     resize,
     /** The phone has moved on: -1 waiting with the question, then each step of the research, then the answer. At each step they go black and white, set off, and lock onto something new in blue. */
     cue(step: number, steps: number) {
-      if (step === cued) return;
+      // The blank page has no phone to follow: the orbs keep their own time.
+      if (step === cued || stage.dataset.hero === "blank") return;
       cued = step;
       mode = step < 0 ? "idle" : step >= steps ? "done" : "search";
       // A new question sent: the research moves on first, and they come back on only once the new part of it is in view. Not on first coming in.
@@ -690,11 +959,13 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       const first = mode === "idle" ? (asked ? PAN_SECONDS * 0.85 : 0.2) : mode === "done" ? 0.5 : 0.25;
       movers.forEach((roller, k) => {
         const i = rollers.indexOf(roller);
-        if (mode === "idle" && !roller.trip) Object.assign(roller, offAt(edgeFor(i), dials.roll.values.size * (phone.height / 768)));
+        // (Flocking, never moved off the page all at once: the tail would have to race after it.)
+        if (mode === "idle" && !roller.trip && !dials.roll.values.flock) Object.assign(roller, offAt(edgeFor(i), dials.roll.values.size * (phone.height / 768)));
         if (mode === "search") roller.leaving = true;
         // Answered, they all go off together.
         // Out from under the phone, they come out all at once.
-        const together = mode === "done" || (dials.roll.values.home === "Phone" && !!roller.away);
+        // Flocking: only the leader goes on its own, so none waits on another.
+        const together = mode === "done" || (dials.roll.values.home === "Phone" && !!roller.away) || dials.roll.values.flock;
         Object.assign(roller, { waiting: true, after: together ? undefined : movers[k - 1], held: 0, rest: k && !together ? 0.05 : first });
       });
 

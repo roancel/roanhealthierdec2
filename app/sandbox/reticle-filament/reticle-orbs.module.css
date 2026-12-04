@@ -55,7 +55,7 @@
 .plane {
   --text: #eceae4;
   --diagram: #eceae4;
-  --accent: #f0a81c;
+  --accent: #3b9bff;
   --second: #eceae4;
   --tint: 22%;
   --quiet: 46%;
@@ -74,6 +74,22 @@
 
 .block {
   position: absolute;
+}
+
+/* A resting point: a speck, unseen and unprinted, for the largest orb to find. */
+.restMark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  margin: -1px 0 0 -1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A piece of the field where the composer has put it, scaled from its top left. */
+.placed {
+  position: absolute;
+  transform-origin: 0 0;
 }
 
 .header {
@@ -1629,6 +1645,169 @@
 
 .stage[data-hero="orb"] :is(.floor, .fade, .orbs, .orbsTop, .device, .hero, .views, .viz) {
   display: none;
+}
+
+/* The blank page: one screen, nothing on it but the orbs (and who it was built with). */
+.stage[data-hero="blank"] {
+  height: 100svh;
+}
+
+.stage[data-hero="blank"] :is(.top, .hero, .device, .views, .fade) {
+  display: none;
+}
+
+/* The tools button, top right on the blank page, clear of the partners card. */
+.stage[data-hero="blank"] .toolsToggle {
+  left: auto;
+  right: 10px;
+}
+
+/* The blank page's words to the left: the headline and prompt 4.2% in from the window's left edge (still centred on its height), the logos top left. */
+.stage[data-align="left"] .caseIntro {
+  left: 4.2vw;
+  justify-items: start;
+  transform: translateY(-50%);
+}
+
+.stage[data-align="left"] .caseIntro h1 {
+  text-align: left;
+}
+
+.stage[data-align="left"] .partners {
+  left: 24px;
+  justify-items: start;
+  transform: none;
+}
+
+/* Roobert, for the blank page's words (in public/fonts). */
+@font-face {
+  font-family: "Roobert";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Roobert-Regular.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Roobert";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Roobert-Medium.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Roobert";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Roobert-SemiBold.otf") format("opentype");
+}
+
+/* The blank page's words: the headline, and under it the prompt to tell us about your case; centred in the window, over the orbs. */
+.caseIntro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 25;
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  width: min(640px, 100vw - 48px);
+  transform: translate(-50%, -50%);
+}
+
+.caseIntro h1 {
+  margin: 0;
+  text-align: center;
+  color: #fff;
+  /* A soft shade behind the words, so they read over a white orb too. */
+  text-shadow: 0 0 18px rgb(0 50 75 / 55%), 0 1px 3px rgb(0 40 60 / 35%);
+  /* Tight leading, in two lines. */
+  font: 600 40px/1 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Tell us about your case: the glassy pill of Figma 1965:2227, widened into a chat prompt with a send button at its end. */
+.caseButton {
+  width: min(560px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 28px;
+  min-height: 64px;
+  box-sizing: border-box;
+  border-radius: 56px;
+  /* Figma's white at 20%, added (plus-lighter) to the page where it sits (#00678F, halfway down), worked out as solid colors:
+     the same on the page, and still there over an orb, where adding white to white would lose it. */
+  background: var(--case-bg, #339ac2);
+  box-shadow: 0 6px 24px rgb(0 36 50 / 18%);
+  color: var(--case-ink, #8fecff);
+  font: 600 19.204px/1.25 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.192px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.caseButton span {
+  text-box: trim-both cap alphabetic;
+}
+
+.caseButton i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #00678f;
+}
+
+/* Built in collaboration with: a small frosted card, centred at the top, the logos in white. */
+.partners {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  justify-items: center;
+  z-index: 25;
+  display: grid;
+  gap: 14px;
+  padding: 14px 18px 16px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: rgb(255 255 255 / 70%);
+  font-family: "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.partners p {
+  margin: 0;
+  text-shadow: 0 0 10px rgb(0 50 75 / 60%), 0 1px 2px rgb(0 40 60 / 40%);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.partners ul {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partners img {
+  display: block;
+  width: auto;
+  /* Whatever colours they come in, white; with the headline's soft shade behind, so they still read with a white orb under the card. */
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgb(0 50 75 / 60%)) drop-shadow(0 1px 2px rgb(0 40 60 / 40%));
 }
 
 /* Dusk: the words in white over the slate gradient; the header's strip in its colour. */

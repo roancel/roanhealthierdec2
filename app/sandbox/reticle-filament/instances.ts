@@ -3,7 +3,7 @@ import type { mountReticleControls } from "./controls";
 type Dials = ReturnType<typeof mountReticleControls>;
 type Value = number | boolean | string;
 /** The panels an instance holds: everything about the orbs. Each is reset to its defaults first, so an instance looks the same whichever came before. */
-const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day", "dusk"] as const;
+const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day", "dusk", "page"] as const;
 type Panel = (typeof PANELS)[number];
 
 export interface Instance {
@@ -284,6 +284,7 @@ export const INSTANCES: Instance[] = [
   // Hero viz phone, the orbs growing as they come out from under the phone and shrinking as they go back.
   {
     name: "Hero viz phone grow",
+    archived: true,
     set: {
       // The small orbs again, at home under the phone: out to search while it thinks, back under once it has answered.
       // Smaller again (15% twice); straight, quick moves to somewhere new on each step of the thinking.
@@ -415,9 +416,24 @@ export const INSTANCES: Instance[] = [
 // Orb hero: Hero viz phone grow's orb and glass, but the hero is the orb on its dial (headline and points centred), with Roan's line transition as the first section under it.
 {
   const grow = INSTANCES.find((instance) => instance.name === "Hero viz phone grow");
-  if (grow) INSTANCES.push({ name: "Orb hero", set: { ...grow.set, screen: { ...(grow.set.screen ?? {}), hero: "Orb" } } });
+  if (grow) INSTANCES.push({ name: "Orb hero", archived: true, set: { ...grow.set, screen: { ...(grow.set.screen ?? {}), hero: "Orb" } } });
   // Dusk: the phone hero on a slate-blue gradient (after the reference), our orbs, and the gradient preview back to tune the backdrop the orbs see.
-  if (grow) INSTANCES.push({ name: "Dusk", set: { ...grow.set, roll: { ...(grow.set.roll ?? {}), count: 2, size: 119 /* 101 on screen: the orbs are sized by the phone, 15% smaller here */, sides: true, follow: false, home: "Edges", shrinkHome: false, rest: 0.8, roam: 1.4, speed: 420 }, backdrop: { ...(grow.set.backdrop ?? {}), gradientScale: Math.round(2.7 * 119), gradientTop: "#fbf8ff", gradientBottom: "#3b2c58", horizonSkyFar: "#e6dcf0", horizonGroundFar: "#b8b0d8", band: "#ffe8ec", gradientIridescence: 0.015, gradientDispersion: 0.03 }, glass: { ...(grow.set.glass ?? {}), saturation: 1.05, brightness: 1.03 }, screen: { ...(grow.set.screen ?? {}), background: "Dusk" }, field: { ...(grow.set.field ?? {}), preview: true } } });
+  if (grow) INSTANCES.push({ name: "Dusk", archived: true, set: { ...grow.set, roll: { ...(grow.set.roll ?? {}), count: 2, size: 119 /* 101 on screen: the orbs are sized by the phone, 15% smaller here */, sides: true, follow: false, home: "Edges", shrinkHome: false, rest: 0.8, roam: 1.4, speed: 420 }, backdrop: { ...(grow.set.backdrop ?? {}), gradientScale: Math.round(2.7 * 119), gradientTop: "#fbf8ff", gradientBottom: "#3b2c58", horizonSkyFar: "#e6dcf0", horizonGroundFar: "#b8b0d8", band: "#ffe8ec", gradientIridescence: 0.015, gradientDispersion: 0.03 }, glass: { ...(grow.set.glass ?? {}), saturation: 1.05, brightness: 1.03 }, screen: { ...(grow.set.screen ?? {}), background: "Dusk" }, field: { ...(grow.set.field ?? {}), preview: true } } });
+  // Three orbs: a blank page (the blue page gradient) with a flock of three, each half the size of the one before, roaming the whole screen together; Hero viz phone grow's orbs (glass and orb gradient), their color kept off the middle at rest.
+  const dusk = INSTANCES.find((instance) => instance.name === "Dusk");
+  if (dusk && grow) INSTANCES.push({ name: "Three orbs", set: { ...dusk.set, roll: { ...(dusk.set.roll ?? {}), count: 3, size: 211 /* the large one (150, then 15%, 25% and 15% larger, then 15% smaller); then half (105) and a quarter (53) */, speed: 560 /* a third faster at full pace, eased in and out as ever */, rest: 2.4 /* three times Dusk's: a long, calm hold at each place */, flock: true, clearAtRest: true, restPoints: true, sides: false, anywhere: true, traces: false, centerBand: true, bandAt: 0.62 /* at rest, the band low in the glass: the middle clear */ }, backdrop: { ...(grow.set.backdrop ?? {}), gradientDispersion: 0.08 /* more color split at the edges (0.05) */ }, glass: { ...(grow.set.glass ?? {}), flockSaturation: 1.3, flockBrightness: 1.05, dispersion: 0.018 /* the field, too, fringes in color toward the rim (0.003); the middle kept sharp */ }, screen: { ...(dusk.set.screen ?? {}), hero: "Blank" }, dusk: { ...(dusk.set.dusk ?? {}), top: "#002432", middle: "#00678F" /* halfway: the two-stop gradient as given */, bottom: "#00AAEC", middleAt: 0.5, angle: 0, fadeAt: 1 }, field: { ...(dusk.set.field ?? {}), preview: false, pageResearch: 0 /* the page itself blank: the research only through the orbs */ } } });
+}
+
+// Three orbs · Left: Three orbs, the headline and prompt to the left again, the logos top left; and each orb resting where the rest composer puts it, in each of three resting states.
+{
+  const three = INSTANCES.find((instance) => instance.name === "Three orbs");
+  if (three) INSTANCES.push({ name: "Three orbs · Left", set: { ...three.set, roll: { ...(three.set.roll ?? {}), poses: true /* each orb rests where the rest composer puts it */, size: 281 /* a third larger than Three orbs' 211; then 140 and 70 */ }, screen: { ...(three.set.screen ?? {}), align: "Left" }, field: { ...(three.set.field ?? {}), pageResearch: 0.12 /* the research faint on the page itself, on the right (as with the phone), in white, much lighter than there (0.22) */, pageBlur: 4 }, page: { fadeFrom: 0.16, fadeTo: 0.6 /* the research shows from well left of the middle (0.44 to 0.9 with the phone) */ }, dusk: { ...(three.set.dusk ?? {}), top: "#002766", middle: "#0069A9" /* halfway: the two-stop gradient as given */, bottom: "#00AAEC" } } });
+}
+
+// Three orbs · Pulse: Three orbs, a slight pulse in size as they land at each resting point, and in each lens six circles round its outer edge (to be lit with the callouts).
+{
+  const three = INSTANCES.find((instance) => instance.name === "Three orbs");
+  if (three) INSTANCES.push({ name: "Three orbs · Pulse", set: { ...three.set, roll: { ...(three.set.roll ?? {}), landPulse: 0.06, landPulseTime: 0.55, landPulseStagger: 0.16, landPulseLead: 0.35 }, filament: { ...(three.set.filament ?? {}), style: "Circle ring" /* six filled circles in the glass near its edge, turning with it, in place of the rings of dots */ } } });
 }
 
 export function applyInstance(dials: Dials, instance: Instance) {

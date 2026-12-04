@@ -1,0 +1,322 @@
+/* The field composer: the list on the left, the sheet on the right, over the whole page. */
+.composer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  background: #e9e8e3;
+  color: #1c1c1a;
+  font: 400 13px/1.3 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+.composer button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  background: rgb(28 28 26 / 7%);
+  color: inherit;
+  font: 500 12px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.composer button:hover {
+  background: rgb(28 28 26 / 12%);
+}
+
+.list {
+  overflow-y: auto;
+  padding: 18px 16px 0;
+  background: #f7f7f4;
+  border-right: 1px solid rgb(28 28 26 / 10%);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.count {
+  margin: 6px 0 14px;
+  color: rgb(28 28 26 / 55%);
+  font-size: 12px;
+}
+
+.group {
+  margin-bottom: 16px;
+}
+
+.group h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  color: rgb(28 28 26 / 55%);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.group h3 button {
+  padding: 3px 7px;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.group li[data-picked] {
+  background: rgb(26 133 255 / 12%);
+}
+
+.group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.group label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer .scaleTag {
+  padding: 3px 6px;
+  background: transparent;
+  color: rgb(28 28 26 / 50%);
+  font: 400 11px/1 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 12px 16px 16px;
+  background: #f7f7f4;
+  border-top: 1px solid rgb(28 28 26 / 10%);
+}
+
+/* The sheet: centred in the room left, drawn as the print is (ink on paper), at a scale that fits. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.boardFrame {
+  position: relative;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 12px 40px rgb(0 0 0 / 10%);
+}
+
+.board {
+  --text: #1c1c1a;
+  --diagram: #1c1c1a;
+  --second: #1c1c1a;
+  --accent: #1a85ff;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: #fff;
+}
+
+/* Each piece: an outline on hover, blue when picked; the whole of it to drag by. */
+.piece {
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+
+.piece:hover {
+  outline-color: rgb(26 133 255 / 50%);
+}
+
+.pickedPiece,
+.pickedPiece:hover {
+  outline: 2px solid #1a85ff;
+}
+
+.grab {
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.grab:active {
+  cursor: grabbing;
+}
+
+/* The corner to scale by: kept the same size on screen, whatever the scale. */
+.handle {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #1a85ff;
+  border-radius: 3px;
+  background: #fff;
+  transform-origin: 50% 50%;
+  cursor: nwse-resize;
+  pointer-events: auto;
+  opacity: 0;
+}
+
+.piece:hover .handle,
+.pickedPiece .handle {
+  opacity: 1;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 2;
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1a85ff;
+  color: #fff;
+  font: 500 11px/1.3 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pickedPiece .label {
+  opacity: 1;
+}
+
+/* The piece picked: its scale and place, by number. */
+.inspector {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 30px rgb(0 0 0 / 12%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.inspector label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(28 28 26 / 60%);
+  font-size: 12px;
+}
+
+.inspector input[type="number"] {
+  width: 64px;
+  padding: 4px 6px;
+  border: 1px solid rgb(28 28 26 / 15%);
+  border-radius: 6px;
+  font: 400 12px/1 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+}
+
+.inspector output {
+  width: 38px;
+  font: 400 12px/1 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+}
+
+/* Resting points: a numbered blue dot to drag, and a dashed circle for what the largest orb takes in there. */
+.hint {
+  margin: 0 0 8px;
+  color: rgb(28 28 26 / 55%);
+  font-size: 12px;
+}
+
+.restName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.restDot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1a85ff;
+  color: #fff;
+  font: 500 10px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  font-style: normal;
+}
+
+.rest {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 5;
+}
+
+.restReach {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 2px dashed rgb(26 133 255 / 70%);
+  border-radius: 50%;
+  background: rgb(26 133 255 / 4%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.restCentre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1a85ff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  color: #fff;
+  font: 600 12px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  cursor: grab;
+  pointer-events: auto;
+}

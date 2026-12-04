@@ -1,0 +1,80 @@
+/* The rest composer: over the page, only its circles and bar taking the pointer. */
+.frame {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Each orb's place in the state: a dashed circle its size, to drag by its middle or anywhere in it. */
+.handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px dashed rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  background: rgb(26 133 255 / 10%);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #1a85ff;
+  color: #fff;
+  font: 500 11px/1.2 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.handle[data-orb="2"] span {
+  padding: 2px 5px;
+  font-size: 9px;
+}
+
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 30px rgb(0 0 0 / 18%);
+  color: #1c1c1a;
+  font: 500 12px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.bar strong {
+  margin: 0 6px 0 4px;
+  font-weight: 500;
+}
+
+.bar button {
+  min-width: 28px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(28 28 26 / 6%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bar button[aria-pressed="true"] {
+  background: #1a85ff;
+  color: #fff;
+}
+
+.gap {
+  width: 10px;
+}

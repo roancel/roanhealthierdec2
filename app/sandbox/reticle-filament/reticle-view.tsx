@@ -14,6 +14,9 @@ import ConversationScreen from "./conversation-screen";
 import SummaryScreen from "./summary-screen";
 import ResearchUpdateScreen from "./research-screen";
 import Sections, { Understand } from "./sections";
+import FieldComposer from "./field-composer";
+import PoseComposer from "./pose-composer";
+import { subscribeLayout } from "./field-layout";
 import { SHEET } from "./sheet-size";
 import styles from "./reticle-orbs.module.css";
 
@@ -22,6 +25,13 @@ const WINDOW = { width: 1740, height: 1080 };
 const FONTS = ['400 17px "ABC Diatype"', '500 40px "ABC Diatype"', '700 17px "ABC Diatype"', '400 11px "ABC Diatype Mono"', '500 11px "ABC Diatype Mono"'];
 
 type Theme = "dark" | "light";
+
+/** Who the blank page says it was built with: each logo and wordmark lockup, in white, at a height that evens out their weight. */
+const PARTNERS = [
+  { name: "OpenAI", src: "/logos/partners/openai.svg", height: 22 },
+  { name: "Stanford Medicine", src: "/logos/partners/stanford-medicine.svg", height: 26 },
+  { name: "Mayo Clinic Platform", src: "/logos/partners/mayo-clinic-platform.svg", height: 30 },
+];
 
 /** The phone's three views, in order. */
 const PHONE_VIEWS = ["Guidance", "Summary", "Research"] as const;
@@ -67,6 +77,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const [heroKind, setHeroKind] = useState("Phone");
   /** The page behind the hero: paper, or dusk. */
   const [tone, setTone] = useState("Paper");
+  /** The blank page's words: centred, or to the left. */
+  const [align, setAlign] = useState("Center");
   const toneRef = useRef("Paper");
   /** Which of the phone's three views is shown: Guidance (the blood test conversation), Summary (Janet's case) or Research (new ESR1 research). */
   const [phoneView, setPhoneView] = useState<(typeof PHONE_VIEWS)[number]>("Guidance");
@@ -77,6 +89,49 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     const device = deviceRef.current;
     if (device && screenRef.current) screenRef.current.style.setProperty("--s", String(device.offsetHeight / 874));
   }, [app, phoneView]);
+  // The field composer, open over everything; and the orbs' print of the field, redone once a change has settled on the sheet.
+  const [composing, setComposing] = useState(false);
+  const [restRadius, setRestRadius] = useState<number>();
+  // The rest composer (on an instance whose orbs rest in set poses): open or not, and how large each orb is on the page.
+  const [posesOn, setPosesOn] = useState(false);
+  const [posing, setPosing] = useState<[number, number, number] | null>(null);
+  const composeRests = () => {
+    const dials = dialsRef.current;
+    const device = deviceRef.current;
+    if (!dials || !device) return;
+    const unit = device.offsetHeight ? device.offsetHeight / 768 : Math.min(window.innerWidth / 1728, window.innerHeight / 1000);
+    const r = Number(dials.roll.values.size) * unit;
+    setPosing([r, r / 2, r / 4]);
+  };
+  /** Opens the composer, with how much of the sheet the largest orb takes in, as things are now: its radius on the page, over the sheet's scale and the glass's magnifying. */
+  const compose = () => {
+    const dials = dialsRef.current;
+    const stage = stageRef.current;
+    const device = deviceRef.current;
+    if (dials && stage && device) {
+      const unit = device.offsetHeight ? device.offsetHeight / 768 : Math.min(window.innerWidth / 1728, window.innerHeight / 1000);
+      const zoom = Math.max(stage.clientWidth / WINDOW.width, stage.clientHeight / WINDOW.height) * Number(dials.page.values.size);
+      setRestRadius((Number(dials.roll.values.size) * unit) / zoom / Math.max(0.5, Number(dials.glass.values.magnify)));
+    }
+    setComposing(true);
+  };
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let first = true;
+    const unsubscribe = subscribeLayout(() => {
+      // The first call is the layout being read in; the sheet prints as ever once the fonts are in.
+      if (first) {
+        first = false;
+        return;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => requestAnimationFrame(() => orbsRef.current?.print()), 200);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, []);
   // Tools hidden: no bar, no panels, no preview; just the page, as it would be seen.
   const [toolsHidden, setToolsHidden] = useState(false);
   useEffect(() => {
@@ -197,6 +252,12 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       const fadeAt = Number(d?.fadeAt ?? 1);
       stage.style.background = dusk && d ? `linear-gradient(${180 + Number(d.angle)}deg, ${d.top} 0%, ${d.middle} ${Number(d.middleAt) * fadeAt * 100}%, ${d.bottom} ${fadeAt * 100}%, ${dialsRef.current?.day.values.page ?? "#f7f7f5"} 100%)` : c.page;
       stage.style.setProperty("--dusk-top", top);
+      // The prompt's glassy pill (Figma's white at 20%, added to the page halfway down) and its words (white at 36%, added to that), worked out from the page's middle color, so it matches whatever the gradient.
+      const mid = String(d?.middle ?? "#00678f").replace("#", "");
+      const rgb = [0, 2, 4].map((k) => parseInt(mid.slice(k, k + 2), 16) || 0);
+      const add = (by: number) => `rgb(${rgb.map((v) => Math.min(255, v + by)).join(" ")})`;
+      stage.style.setProperty("--case-bg", add(51));
+      stage.style.setProperty("--case-ink", add(51 + 92));
       orbs?.resize();
       // Centred, the headline is above: the page fades out upward instead of to the left.
       fadeRef.current!.style.background = dusk ? "none" : stage.dataset.layout === "centered" ? `linear-gradient(180deg, ${c.page} 30%, transparent 62%)` : `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;
@@ -222,6 +283,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     const readApp = () => {
       setApp(String(dials.screen.values.app));
       setHeroKind(String(dials.screen.values.hero));
+      setAlign(String(dials.screen.values.align));
+      setPosesOn(Boolean(dials.roll.values.poses));
       const nextTone = String(dials.screen.values.background);
       setTone(nextTone);
       toneRef.current = nextTone;
@@ -236,7 +299,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    const subscriptions = [() => window.removeEventListener("scroll", onScroll), dials.screen.subscribe(readApp), dials.screen.subscribe(() => {
+    const subscriptions = [() => window.removeEventListener("scroll", onScroll), dials.screen.subscribe(readApp), dials.roll.subscribe(readApp), dials.screen.subscribe(() => {
       arrange();
       // Once the tone is on the page (Dusk has a smaller phone), measure again.
       requestAnimationFrame(() => requestAnimationFrame(arrange));
@@ -271,9 +334,37 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
 
   return (
     <>
-    <main ref={stageRef} className={styles.stage} data-theme={theme} data-hero={heroKind === "Orb" ? "orb" : undefined} data-tone={tone === "Dusk" ? "dusk" : undefined}>
+    <main ref={stageRef} className={styles.stage} data-theme={theme} data-hero={heroKind === "Orb" ? "orb" : heroKind === "Blank" ? "blank" : undefined} data-tone={tone === "Dusk" ? "dusk" : undefined} data-align={align === "Left" ? "left" : undefined}>
       {/* The orb hero: the orb on its dial, the headline and the three points, centred. */}
       {heroKind === "Orb" && <Understand hero />}
+      {/* The blank page: only the orbs, and who it was built with, top left. */}
+      {heroKind === "Blank" && (
+        <div className={styles.caseIntro}>
+          <h1>1/3 of patients changed the course of their care based on research.</h1>
+          {/* Like a chat prompt: where to start telling us, and the button to send. */}
+          <a className={styles.caseButton} href="/landing#case">
+            <span>Tell us about your case.</span>
+            <i aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16">
+                <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </i>
+          </a>
+        </div>
+      )}
+      {heroKind === "Blank" && (
+        <aside className={styles.partners} aria-label="Built in collaboration with">
+          <p>Built in collaboration with:</p>
+          <ul>
+            {PARTNERS.map((partner) => (
+              <li key={partner.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={partner.src} alt={partner.name} style={{ height: partner.height }} />
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
       <div ref={floorRef} className={styles.floor} aria-hidden="true">
         <div ref={planeRef} className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
@@ -354,6 +445,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           <a href="/landing"><span>Learn more</span></a>
         </div>
       </div>
+      {posing && posesOn && <PoseComposer radii={posing} onClose={() => setPosing(null)} />}
       {/* A layer over everything, for an orb that goes over the headline and the phone. */}
       <canvas ref={topRef} className={styles.orbsTop} aria-hidden="true" />
       <button type="button" className={styles.toolsToggle} data-hidden={toolsHidden || undefined} onClick={() => setToolsHidden((h) => !h)} aria-pressed={toolsHidden}>
@@ -393,10 +485,19 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         <button type="button" className={styles.save} onClick={saveCurrent} title="Save the panels as a new instance, in the archive">
           + Save current
         </button>
+        <button type="button" className={styles.save} onClick={compose} title="Lay out the research field the orbs look through">
+          Field composer
+        </button>
+        {posesOn && (
+          <button type="button" className={styles.save} onClick={composeRests} title="Set where each orb rests, in each of the three resting states">
+            Rest composer
+          </button>
+        )}
       </div>
     </main>
+    {composing && <FieldComposer onClose={() => setComposing(false)} restRadius={restRadius} />}
     {/* The page goes on below the hero. */}
-    <Sections orbHero={heroKind === "Orb"} />
+    {heroKind !== "Blank" && <Sections orbHero={heroKind === "Orb"} />}
     </>
   );
 }

@@ -57,9 +57,10 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d:
 
   // On a dark page it runs the other way: from the light ink down through the palette into the dark.
   const chosen = L.palette === "Custom" ? [L.first, L.second, L.third, L.fourth] : (PALETTES[L.palette as string] ?? PALETTES["Healthier blue"]);
-  const colours = look.dark ? [...chosen].reverse() : chosen;
-  const fadeTo = colours[colours.length - 1];
-  const ink = look.dark ? L.darkInk : L.ink;
+  // Under a glass hero, one colour throughout, only its opacity changing; otherwise the palette.
+  const colours = look.sky ? [0.7, 0.45, 0.25, 0.1].map((a) => rgba(L.glassInk, a)) : look.dark ? [...chosen].reverse() : chosen;
+  const fadeTo = look.sky ? L.glassInk : colours[colours.length - 1];
+  const ink = look.sky ? L.glassInk : look.dark ? L.darkInk : L.ink;
   // One band of colour, never longer than cover, sweeping down the lines from the page above and off the bottom.
   const sweep = eased(p / M.length, M.ease);
   const soft = M.soft * unit;

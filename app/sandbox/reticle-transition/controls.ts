@@ -23,12 +23,14 @@ export function mountTransitionControls() {
     ink: "#000000",
     /** The ink in dark mode, which the hero above sets. */
     darkInk: "#ffffff",
+    /** Under a glass hero: one colour, white, shading out by opacity alone. */
+    glassInk: "#ffffff",
     /** Used when the palette is Custom: from the ink outward, and up to four. */
     first: "#003f93",
     second: "#1479ff",
     third: "#5a6cf0",
     fourth: "#c4ccff",
-  }, "reticle-transition-lines-6");
+  }, "reticle-transition-lines-7");
   const motion = createSettingsKit("Slide", {
     /** How many screens of scrolling the sweep takes, from when the lines first show. */
     length: [1.7, 1.2, 4, 0.05] as Dial,

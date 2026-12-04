@@ -10,6 +10,12 @@ const gradientTower = tower + "/gradient";
 /** Newest first, by the day each was made; the first batch came in together, so it keeps its topics. */
 const groups = [
   {
+    title: "December 3",
+    links: [
+      { label: "Reticles · Glass globes, line transition", href: "/sandbox/reticle-transition" },
+    ],
+  },
+  {
     title: "December 2",
     links: [
       { label: "Reticles · Line transition (saved)", href: "/sandbox/reticle-transition-saved" },

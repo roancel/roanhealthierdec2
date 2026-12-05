@@ -1,7 +1,7 @@
 import type { Dials } from "./controls";
 import flat from "../reticle-flat/reticle-flat.module.css";
-import { createGlass } from "../reticle-flat/glass";
-import { createRefraction } from "../reticle-flat/refract";
+import { createLiquid } from "./liquid";
+import { createLens } from "./lens";
 
 /**
  * The globes in the blue frame: the reticles from the glass-globe hero, three of them, with no phone to keep to.
@@ -62,8 +62,19 @@ interface Globe {
   drawn: string;
   /** Which band of sizes it takes: 0 big, 1 middle, 2 small. */
   band: number;
+  /** Where it is drawn, and how: where it wanders, or where the spiral holds it, or between. */
+  px: number;
+  py: number;
+  ps: number;
+  pn: number;
   /** Run so far off the band that its words have no room: it goes without them. */
   quiet: boolean;
+  /** Hovered, at the peek only: how far in (0 to 1, eased), and the one flourish of its accent, from 0 as the pointer comes over to 1 done. */
+  hover: number;
+  over_: boolean;
+  flourish: number;
+  /** The accent's swell over its usual reach, through the flourish. */
+  swell: number;
 }
 
 interface Parts {
@@ -77,6 +88,8 @@ interface Parts {
   /** What the globes and their words keep clear of. */
   keepOff: () => HTMLElement[];
   glass: HTMLCanvasElement;
+  /** How much of the stage, from its top, they wander in: the rest is out of view until the band takes the screen. */
+  field?: () => number;
 }
 
 function bezier([x1, y1, x2, y2]: [number, number, number, number], x: number) {
@@ -111,15 +124,28 @@ function fromSegment(px: number, py: number, [ax, ay]: [number, number], [bx, by
 
 const grow = (box: Box, by: number): Box => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by });
 
+/** How far the research inside a hovered globe scrolls on, in units of the 1512 frame; and how long the accent's sweep round takes, in seconds. */
+const HOVER_SCROLL = 34;
+const FLOURISH = 1.1;
+
 export function createGlobes(parts: Parts, dials: Dials) {
   const { stage } = parts;
+  const field = () => parts.field?.() ?? stage.clientHeight;
+  /** How far into the spiral they are, 0 wandering to 1 held in it; and how far through its turn, 0 to 1. Set from the scroll. */
+  let lock = 0;
+  let spin = 0;
+  /** How far in they have come, the first time the band is seen: 0 off the frame, 1 in place. */
+  let enter = 1;
   let globes: Globe[] = [];
   let frame = 0;
   let last = performance.now();
-  const glass = createGlass(parts.glass);
-  const refraction = createRefraction(stage, parts.sharp);
+  const glass = createLiquid(parts.glass);
+  const refraction = createLens(stage, parts.sharp);
 
   const outer = () => DISC_R + dials.dial.values.gap + LONGEST;
+  /** Each globe as it reads, ticks and all: this much past the glass. And the one margin kept between any two, ring to ring, wherever they are. */
+  const ring = () => (DISC_R + dials.dial.values.gap + 16) / DISC_R;
+  const margin = () => 14 * unit();
   const wordsX = () => WORDS.x + dials.dial.values.gap;
   const rest = (flip: boolean) => ((flip ? 360 - ACCENT : ACCENT) * Math.PI) / 180;
   /** Sized by the width alone: the band is shorter than the window, and the big one runs off its top as drawn. */
@@ -167,7 +193,8 @@ export function createGlobes(parts: Parts, dials: Dials) {
   };
 
   const pickAt = (i: number, first: boolean, loose: number) => {
-    const { clientWidth: w, clientHeight: h } = stage;
+    const w = stage.clientWidth;
+    const h = field();
     const o = dials.globes.values;
     const clear = CLEAR * unit();
     const keepOff = parts.keepOff().map((element) => grow(local(element), clear));
@@ -197,7 +224,8 @@ export function createGlobes(parts: Parts, dials: Dials) {
       const crowded = globes.some((other, j) => {
         if (j === i || !other || other.x < -1e3) return false;
         const otherR = (DISC_R / FRAME) * other.sizeTo;
-        const gap = (otherR + r) * Math.max(0.85, o.apart - loose * 0.06);
+        // Never closer than the one margin, ring to ring, however hard room is to find.
+        const gap = Math.max((otherR + r) * ring() + margin(), (otherR + r) * (o.apart - loose * 0.06));
         if (Math.hypot(x - other.to[0], y - other.to[1]) < gap) return true;
         const theirs = other.quiet ? null : wordsBox(other.to[0], other.to[1], other.sizeTo, other.nextFlip);
         if (words && theirs && overlaps(grow(words, 12), theirs)) return true;
@@ -230,7 +258,7 @@ export function createGlobes(parts: Parts, dials: Dials) {
       over.append(canvas, words);
       parts.over.append(over);
       const size = bandSize(bands[i], 0);
-      globes.push({ over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", band: bands[i], quiet: false });
+      globes.push({ over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", band: bands[i], quiet: false, px: -1e4, py: -1e4, ps: size, pn: 0, hover: 0, over_: false, flourish: 1, swell: 0 });
     }
     // Biggest placed first: it has the least room.
     [...globes.keys()].sort((a, b) => globes[a].band - globes[b].band).forEach((i) => settle(i));
@@ -295,14 +323,15 @@ export function createGlobes(parts: Parts, dials: Dials) {
     parts.faint.style.opacity = String(research.opacity);
     parts.faint.style.filter = research.blur ? `blur(${research.blur}px)` : "";
     parts.sharp.style.visibility = "hidden";
-    refraction.look(gl.on, gl.magnify, gl.throughOpacity, gl.sharp);
+    refraction.look(gl.on, gl.magnify, gl.throughOpacity, gl.depth, gl.bend);
     refraction.sync(flat.plane);
     stage.style.setProperty("--words", d.words);
     measure();
     const u = type() / WORDS.size;
     for (const g of globes) {
       g.drawn = "";
-      const room = bandSize(g.band, 1.5) * ((outer() + 4) * 2) / FRAME;
+      // Room for the biggest it may be drawn at: any of them may be the big one, grown to fill the frame.
+      const room = bandSize(0, 0) * 1.4 * ((outer() + 4) * 2) / FRAME;
       g.over.style.width = g.over.style.height = `${room}px`;
       const dpr = Math.min(2, devicePixelRatio || 1);
       g.canvas.width = g.canvas.height = Math.round(room * dpr);
@@ -314,20 +343,20 @@ export function createGlobes(parts: Parts, dials: Dials) {
   };
 
   const arrangePlanes = () => {
-    const { clientWidth: w, clientHeight: h } = stage;
-    const zoom = Math.max(w / 1740, h / 1080) * dials.research.values.size;
+    const w = stage.clientWidth;
+    const zoom = Math.max(w / 1740, field() / 1080) * dials.research.values.size;
     for (const plane of parts.planes) plane.style.zoom = String(zoom);
     refraction.sync(flat.plane);
   };
 
   const draw = (g: Globe) => {
-    const key = `${g.x.toFixed(1)}|${g.y.toFixed(1)}|${g.size.toFixed(2)}|${g.needle.toFixed(4)}|${g.reach.toFixed(3)}|${g.flip}`;
+    const key = `${g.px.toFixed(1)}|${g.py.toFixed(1)}|${g.ps.toFixed(2)}|${g.pn.toFixed(4)}|${g.reach.toFixed(3)}|${g.swell.toFixed(3)}|${g.flip}`;
     if (key === g.drawn) return;
     g.drawn = key;
-    const s = g.size / FRAME;
+    const s = g.ps / FRAME;
     const flip = g.flip ? -1 : 1;
-    const room = parseFloat(g.over.style.width) || g.size;
-    g.over.style.transform = `translate(${g.x - room / 2}px, ${g.y - room / 2}px)`;
+    const room = parseFloat(g.over.style.width) || g.ps;
+    g.over.style.transform = `translate(${g.px - room / 2}px, ${g.py - room / 2}px)`;
     g.words.dataset.flip = g.flip ? "true" : "";
     const [cx, cy] = [room / 2, room / 2];
     g.words.style.left = `${cx + wordsX() * s * flip}px`;
@@ -348,10 +377,10 @@ export function createGlobes(parts: Parts, dials: Dials) {
       const angle = (k / ticks) * Math.PI * 2;
       const major = k % 5 === 0;
       const cardinal = k % (ticks / 4) === 0;
-      let off = ((angle - g.needle) * 180) / Math.PI;
+      let off = ((angle - g.pn) * 180) / Math.PI;
       off = ((off % 360) + 540) % 360 - 180;
-      const near = Math.exp(-((off / d.spread) ** 2)) * d.swell * g.reach;
-      const lit = Math.exp(-((off / 1.4) ** 2)) * g.reach;
+      const near = Math.exp(-((off / (d.spread * (1 + 0.6 * g.swell))) ** 2)) * d.swell * g.reach * (1 + g.swell);
+      const lit = Math.exp(-((off / 1.4) ** 2)) * g.reach * (1 + 0.5 * g.swell);
       const length = ((cardinal ? 13 : major ? 10 : 6) + 16 * near + 5 * lit) * s;
       const alpha = Math.min(1, d.strength * (cardinal ? 1 : major ? 0.75 : 0.45) + (1 - d.strength * 0.45) * Math.min(1, near));
       c.strokeStyle = `rgba(${ink.join(", ")}, ${Math.max(alpha, lit).toFixed(3)})`;
@@ -366,9 +395,9 @@ export function createGlobes(parts: Parts, dials: Dials) {
   /** The faint research, cut away under each globe: there only the magnified copy shows. */
   let lastMask = "";
   const masks = () => {
-    const holes = globes.filter((g) => g.x > -1e3).map((g) => {
-      const R = (DISC_R / FRAME) * g.size;
-      const at = `circle at ${g.x.toFixed(1)}px ${g.y.toFixed(1)}px`;
+    const holes = globes.filter((g) => g.px > -1e3).map((g) => {
+      const R = (DISC_R / FRAME) * g.ps;
+      const at = `circle at ${g.px.toFixed(1)}px ${g.py.toFixed(1)}px`;
       return `radial-gradient(${at}, transparent ${(R - 1).toFixed(1)}px, #000 ${(R + 0.5).toFixed(1)}px)`;
     });
     // Coming in from the left, as drawn: none behind the wordmark.
@@ -394,13 +423,8 @@ export function createGlobes(parts: Parts, dials: Dials) {
       return;
     }
     blank = false;
-    const list = globes.filter((g) => g.x > -1e3).map((g) => ({ x: g.x, y: g.y, r: (DISC_R / FRAME) * g.size }));
-    // No gradient: the landscape all sky, nothing glowing, so each globe is one flat frost with its rim.
-    glass?.draw(list, {
-      frost: gl.frost, frosting: gl.frosting, pool: gl.frost, glow: gl.frost, glowing: 0, reach: 1,
-      edgeInner: gl.frost, edgeMiddle: gl.frost, edgeOuter: gl.frost, edgeWidth: 30, edgeStrength: 0,
-      rim: gl.rim, horizon: -90, ridge: 0, sunAngle: 0, sunHeight: -90, sunSize: 2, viewer: 1.6, distance: 6,
-    });
+    const list = globes.filter((g) => g.px > -1e3).map((g) => ({ x: g.px, y: g.py, r: (DISC_R / FRAME) * g.ps, dy: -HOVER_SCROLL * unit() * g.hover }));
+    glass?.draw(list, { frost: gl.frost, frosting: gl.frosting, edge: gl.edge, light: gl.light, depth: gl.depth, dispersion: gl.dispersion });
     if (refraction.place(list)) refraction.sync(flat.plane);
   };
 
@@ -411,7 +435,14 @@ export function createGlobes(parts: Parts, dials: Dials) {
     const box = stage.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return;
     const o = dials.globes.values;
+    time += dt;
     tickBeat(dt);
+    // A step of the research: one dial draws its ticks in, and lets them out.
+    for (const g of globes) {
+      if (g.t >= 1) continue;
+      g.t = Math.min(1, g.t + dt / dials.globes.values.seconds);
+      g.reach = 1 - dials.globes.values.contract * Math.sin(Math.PI * g.t);
+    }
     globes.forEach((g) => {
       if (g.moving) {
         if (g.wait > 0) g.wait -= dt;
@@ -447,48 +478,172 @@ export function createGlobes(parts: Parts, dials: Dials) {
           }
         }
       }
-      draw(g);
     });
+    hovering(dt);
+    place();
+    for (const g of globes) draw(g);
     masks();
     paintGlass();
   };
 
-  /** The research stepping on by itself: each beat, one of them goes after something new; every so often, a new question sends them all. */
-  let step = -1;
+  /**
+   * The figure: the three as one, each touching the other two across the same tight margin (ring of ticks to ring of ticks), never over one another:
+   * the big one, the middle one off to its side, the small one tucked in against both, as drawn in Figma (1991:4407).
+   * Through the scroll it turns once, whole, and each of them passes through all three sizes, big to middle to small and back, one a third of the way behind the next;
+   * the margins hold throughout.
+   */
+  const figure = (cycle: number, sizes: number[], scale: number) => {
+    // Each one's size now, a third of the cycle apart, smoothly from one size to the next.
+    const radii = [0, 1, 2].map((k) => {
+      const u = (((cycle * 3 + k) % 3) + 3) % 3;
+      const from = Math.floor(u);
+      const f = u - from;
+      const e = f * f * (3 - 2 * f);
+      return sizes[from] + (sizes[(from + 1) % 3] - sizes[from]) * e;
+    });
+    // Ring to ring: the ticks are part of each. At the scale it is drawn, the margin comes out as the one margin.
+    const R = radii.map((r) => r * ring());
+    const m = margin() / scale;
+    const [a, b, d] = [R[0] + R[1] + m, R[1] + R[2] + m, R[0] + R[2] + m];
+    // The second off the first; the third against both, on the side the figure curls to.
+    const turn = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
+    const spots: [number, number][] = [[0, 0], [a, 0], [d * Math.cos(turn), -d * Math.sin(turn)]];
+    const xs = spots.flatMap(([x], k) => [x - R[k], x + R[k]]);
+    const ys = spots.flatMap(([, y], k) => [y - R[k], y + R[k]]);
+    const [mx, my] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    const centred = spots.map(([x, y]) => [x - mx, y - my] as [number, number]);
+    const extent = Math.max(...centred.map(([x, y], k) => Math.hypot(x, y) + R[k]));
+    return { radii, centred, extent };
+  };
+
+  /** As drawn: the big one's middle on a frame 1512 by 843, and the way from it to the middle one. */
+  const LOCKUP = { x: 1040, y: 297, height: 843, toMiddle: Math.atan2(359 - 297, 390 - 1040) };
+  let time = 0;
+
+  /**
+   * Where each is drawn. Waiting at the peek, the figure as drawn, in the band, drifting a little; as the scroll goes on, the same figure carried to the middle of the frame,
+   * grown to fill it, turning once, the sizes passing round. Never anything but the one figure, so nothing has to rush into place.
+   */
+  const place = () => {
+    const { clientWidth: w, clientHeight: h } = stage;
+    const ease = lock * lock * (3 - 2 * lock);
+    const order = [...globes.keys()].sort((a, b) => globes[a].band - globes[b].band).slice(0, 3);
+    const sizes = [0, 1, 2].map((band) => (DISC_R / FRAME) * bandSize(band, 0));
+    const still = 1 - ease;
+    const drift = dials.globes.values.drift * still;
+    // At the peek: the frame as drawn, fitted into the band that shows.
+    const u = unit();
+    const peek = Math.min(1, field() / (LOCKUP.height * u));
+    // In the middle: sized so that at every point of the turn it is inside the frame.
+    let widest = 0;
+    for (let k = 0; k < 24; k++) widest = Math.max(widest, figure(k / 24, sizes, 1).extent);
+    const full = Math.min(1.4, (Math.min(w, h) * 0.5 - 8) / widest);
+    const scale = peek + (full - peek) * ease;
+    const cycle = spin + 0.012 * drift * Math.sin(time * 0.31);
+    const { radii, centred } = figure(cycle, sizes, scale);
+    const angle = LOCKUP.toMiddle + spin * Math.PI * 2 + 0.035 * drift * Math.sin(time * 0.17 + 1.3);
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    // Where its middle goes: at the peek, so the big one sits where it is drawn (kept to the right edge as drawn); in the middle of the frame once it turns.
+    const big = [centred[0][0] * scale, centred[0][1] * scale];
+    const atPeek = [w - (1512 - LOCKUP.x) * u * peek - (big[0] * cos - big[1] * sin), LOCKUP.y * u * peek - (big[0] * sin + big[1] * cos)];
+    const cx = atPeek[0] + (w / 2 - atPeek[0]) * ease + 9 * u * drift * Math.sin(time * 0.21);
+    const cy = atPeek[1] + (h / 2 - atPeek[1]) * ease + 6 * u * drift * Math.cos(time * 0.16 + 0.7);
+    // Coming in, the first time: each from its own side, one just after another, drifting in and easing out: the big one from above, the middle one from the left, the small one from below.
+    const FROM: [number, number][] = [[0.45, -1], [-1, -0.25], [-0.15, 1]];
+    const reachOut = Math.max(w, h) * 0.75;
+    // How far round each one's path bends on the way in, in radians: each its own way.
+    const ARC = [1.1, -1.3, 1.2];
+    order.forEach((i, k) => {
+      const g = globes[i];
+      const [x, y] = [centred[k][0] * scale, centred[k][1] * scale];
+      // A dramatic ease out: most of the way in a rush, then a long, soft settle. Along an arc, not a line: where it comes from swings round as it closes in.
+      const mine = Math.max(0, Math.min(1, (enter - k * 0.12) / 0.76));
+      const away = mine >= 1 ? 0 : 2 ** (-9 * mine) * (1 - mine);
+      const swing = ARC[k] * away;
+      const [ox, oy] = [FROM[k][0] * reachOut * away, FROM[k][1] * reachOut * away];
+      g.px = cx + x * cos - y * sin + ox * Math.cos(swing) - oy * Math.sin(swing);
+      g.py = cy + x * sin + y * cos + ox * Math.sin(swing) + oy * Math.cos(swing);
+      g.ps = ((radii[k] * scale) / DISC_R) * FRAME;
+      // The ticks turn with it, and each drifts round a little of its own accord.
+      g.pn = rest(false) + angle + 0.25 * Math.sin(time * (0.23 + k * 0.07) + k * 2.1) - away * Math.PI * (k % 2 ? 1 : -1);
+      // Hovered at the peek: the accent sweeps once round the dial, swelling as it goes, and settles back where it was.
+      if (g.flourish < 1) {
+        const f = g.flourish;
+        g.pn += Math.PI * 2 * (1 - (1 - f) ** 3) * (k % 2 ? -1 : 1);
+        g.swell = 0.7 * Math.sin(Math.PI * Math.min(1, f * 1.1)) ** 2;
+      } else g.swell = 0;
+      g.words.style.opacity = "0";
+    });
+    // On their separate ways in, kept clear of one another.
+    if (enter < 1) separate();
+  };
+
+  /**
+   * Never closer than the one margin, ring to ring: their straight paths may cross, wandering or on the way into the spiral,
+   * so wherever two would come closer they are pushed apart along the line between them, the smaller giving the most way.
+   * Where they come to rest they are clear already, so this only acts on the way.
+   */
+  const separate = () => {
+    const live = globes.filter((g) => g.px > -1e3);
+    const keep = margin() - 0.5;
+    for (let pass = 0; pass < 16; pass++) {
+      let moved = false;
+      for (let i = 0; i < live.length; i++)
+        for (let j = i + 1; j < live.length; j++) {
+          const [p, q] = [live[i], live[j]];
+          const [rp, rq] = [(DISC_R / FRAME) * p.ps * ring(), (DISC_R / FRAME) * q.ps * ring()];
+          let [dx, dy] = [q.px - p.px, q.py - p.py];
+          let far = Math.hypot(dx, dy);
+          if (far < 1e-3) [dx, dy, far] = [1, 0, 1];
+          const short = rp + rq + keep - far;
+          if (short <= 0) continue;
+          moved = true;
+          const [ux, uy] = [dx / far, dy / far];
+          const [gp, gq] = [rq / (rp + rq), rp / (rp + rq)];
+          p.px -= ux * short * gp;
+          p.py -= uy * short * gp;
+          q.px += ux * short * gq;
+          q.py += uy * short * gq;
+        }
+      if (!moved) break;
+    }
+  };
+
+  /**
+   * Over a globe at the peek, and only there (not once they gather to turn): the research inside scrolls on a little, and its accent sweeps once round, swelling.
+   * Off it, the research eases back.
+   */
+  const pointer = { x: -1e4, y: -1e4 };
+  const onMove = (e: PointerEvent) => {
+    const box = stage.getBoundingClientRect();
+    [pointer.x, pointer.y] = [e.clientX - box.left, e.clientY - box.top];
+  };
+  const onLeave = () => ([pointer.x, pointer.y] = [-1e4, -1e4]);
+  stage.addEventListener("pointermove", onMove);
+  stage.addEventListener("pointerleave", onLeave);
+  const hovering = (dt: number) => {
+    const peek = lock < 0.02 && enter >= 1;
+    for (const g of globes) {
+      const r = (DISC_R / FRAME) * g.ps;
+      const over = peek && Math.hypot(pointer.x - g.px, pointer.y - g.py) < r;
+      if (over && !g.over_ && g.flourish >= 1) g.flourish = 0;
+      g.over_ = over;
+      if (g.flourish < 1) g.flourish = Math.min(1, g.flourish + dt / FLOURISH);
+      g.hover += ((over ? 1 : 0) - g.hover) * (1 - Math.exp(-dt / (over ? 0.55 : 0.4)));
+      if (Math.abs(g.hover - (over ? 1 : 0)) < 1e-3) g.hover = over ? 1 : 0;
+    }
+  };
+
+  /** The research stepping on by itself: each beat, one of the dials draws in, as if taking something new in; round the three in turn. */
+  let step = 0;
   let clock = 0;
-  const STEPS = LINES.length;
   const tickBeat = (dt: number) => {
     clock += dt;
     if (clock < dials.globes.values.beat) return;
-    if (!globes.every((g) => !g.moving)) return;
     clock = 0;
-    step = (step + 1) % STEPS;
-    for (const g of globes) {
-      for (const line of g.lines) line.done = true;
-      write(g);
-    }
-    if (step === 0) {
-      for (const g of globes) {
-        g.lines = [];
-        write(g);
-      }
-      // A new question: the sizes change hands, and all of them go, one just after another.
-      const bands = globes.map((g) => g.band).sort(() => Math.random() - 0.5);
-      globes.forEach((g, i) => (g.band = bands[i]));
-      const order = [...globes.keys()].sort((a, b) => globes[a].band - globes[b].band);
-      for (const g of globes) g.to = [-1e4, -1e4];
-      order.forEach((i, k) => {
-        if (!send(i, k * dials.globes.values.stagger)) settle(i);
-      });
-      globes[0].pending = 0;
-      return;
-    }
-    const i = step % globes.length;
-    if (send(i, 0)) globes[i].pending = step;
-    else {
-      globes[i].lines.push({ step, done: false });
-      write(globes[i]);
-    }
+    step += 1;
+    const g = globes[step % globes.length];
+    if (g) g.t = 0;
   };
 
   let lastSize = "";
@@ -536,8 +691,16 @@ export function createGlobes(parts: Parts, dials: Dials) {
 
   return {
     resize,
+    /** How far into the spiral (0 to 1), and how far through its one turn and cycle of sizes (0 to 1), from the scroll. */
+    pose(into: number, through: number, coming = 1) {
+      lock = Math.max(0, Math.min(1, into));
+      spin = Math.max(0, Math.min(1, through));
+      enter = Math.max(0, Math.min(1, coming));
+    },
     destroy() {
       cancelAnimationFrame(frame);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
       glass?.destroy();
       refraction.destroy();
       for (const unsubscribe of subscriptions) unsubscribe();

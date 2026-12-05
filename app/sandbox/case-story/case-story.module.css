@@ -113,6 +113,7 @@
 
 .csStop {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
   height: 100svh;
@@ -142,7 +143,7 @@
   color: var(--blue);
 }
 
-/* The first statement, pushed up just above the second and greyed, all in one move. */
+/* What was said, pushed up just above what comes next and greyed, all in one move (set from the script). */
 .csPin .csStatement {
   transition: transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 600ms ease;
 }
@@ -151,39 +152,39 @@
   transition: color 600ms ease;
 }
 
-.csStatement[data-pushed] {
-  transform: translateY(calc(-1 * var(--push, 0px)));
-  opacity: 0.2;
+/* Gone, quickly, once the page leaves the third statement for the band. */
+.csPin .csLayer {
+  transition: opacity 220ms ease;
+}
+
+.csPin[data-gone] .csLayer {
+  opacity: 0;
+}
+
+/* The third: sticky in the middle, over the held screen, until the bottom of its track (where the blue band starts) comes up 54 below it and pushes it up. */
+.csThirdLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.csStatement.csThird {
+  position: sticky;
+  top: 43.6svh;
+  margin: 43.6svh 0 calc(54 * var(--u)) calc(54 * var(--u));
 }
 
 .csStatement[data-pushed] [data-blue] {
   color: #000;
 }
 
-/* The third statement: a screen of its own, centred like the others; then held, sticky, just above the blue band as it comes up, the two sharing the screen. Nothing here clips, so it can stick. */
-.csAbove {
-  position: relative;
-  height: 100svh;
-  box-sizing: border-box;
-  padding-top: 43.6svh;
-  background: #fff;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-/* Sticky where it sits, centred like the others, until the bottom of its screen (where the blue band starts) comes up 54 below it and pushes it up. */
-.csAbove .csStatement {
-  position: sticky;
-  top: 43.6svh;
-  margin-left: calc(54 * var(--u));
-  margin-bottom: calc(54 * var(--u));
-}
-
+/* The band: a held screen, of which only the top half shows at the peek. Over what comes after, so the way in docked in it stays on top. */
 .csGlobes {
-  position: relative;
-  height: 52svh;
-  scroll-snap-align: end;
-  scroll-snap-stop: always;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 100svh;
   overflow: hidden;
   color: #fff;
   background: linear-gradient(#04a2e6, #002a6e);
@@ -201,15 +202,15 @@
 .csAsk {
   position: absolute;
   z-index: 40;
-  /* On the same margins as the cards. */
-  right: calc(32 * var(--u));
-  bottom: calc(32 * var(--u));
+  /* On the same margins as the cards and the logo (54, as drawn): at the bottom of the band as it peeks, then of the screen. */
+  right: calc(54 * var(--u));
+  bottom: calc(48svh + 54 * var(--u));
   display: flex;
   align-items: center;
   padding: calc(29 * var(--u)) calc(40 * var(--u));
   border-radius: calc(56 * var(--u));
   background: rgb(255 255 255 / 0.2);
-  color: rgb(255 255 255 / 0.8);
+  color: rgb(255 255 255 / 0.62);
   font-size: max(14px, calc(19.204 * var(--u)));
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -219,11 +220,31 @@
   text-decoration: none;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 200ms ease, color 200ms ease, opacity 300ms ease;
 }
 
 .csAsk[data-docked] {
   position: fixed;
+  bottom: calc(54 * var(--u));
+}
+
+.csAsk[data-away] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Coming in, once: unseen; a circle in the corner; then stretched to fit its words as they type in (its width set from the script, letter by letter, so the room either side stays even). */
+.csAsk {
+  overflow: hidden;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  transform-origin: 100% 50%;
+  transition: background-color 200ms ease, color 200ms ease, opacity 500ms ease, transform 550ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.csAsk[data-intro="hidden"] {
+  opacity: 0;
+  transform: scale(0.4);
 }
 
 .csAsk:hover {
@@ -231,30 +252,42 @@
   color: #fff;
 }
 
-/* The cursor, blinking as if the box is waiting for the case. */
-.csAsk i {
-  position: absolute;
-  left: calc(33 * var(--u));
-  top: 50%;
-  width: 1.5px;
-  height: calc(26 * var(--u));
-  background: currentColor;
-  transform: translateY(-50%);
-  animation: cs-blink 1.06s steps(1) infinite;
-}
-
-@keyframes cs-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 .csPartners {
   /* No z-index: its own stacking context would leave the logos blending onto nothing. */
   position: absolute;
   left: calc(64 * var(--u));
-  bottom: calc(64 * var(--u));
+  bottom: calc(48svh + 64 * var(--u));
   width: calc(440 * var(--u));
+}
+
+/* Stepping aside while the globes gather: each faded on its own, since fading the group would lose their blending. */
+.csPartners p,
+.csPartners img,
+.csStanford {
+  transition: opacity 300ms ease;
+}
+
+.csPartners p:not([data-in]),
+.csPartners[data-away] p {
+  opacity: 0;
+}
+
+.csPartners p {
+  transition: opacity 500ms ease;
+}
+
+/* The logos fade in once, one by one, left to right, after the line above them. */
+.csPartners [data-logo] {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.csPartners [data-logo][data-in] {
+  opacity: var(--logo, 1);
+}
+
+.csPartners[data-away] [data-logo] {
+  opacity: 0;
 }
 
 .csPartners p {
@@ -272,16 +305,18 @@
   gap: calc(40 * var(--u));
 }
 
-.csPartners img,
+/* All white: brightness taken as strength (see the filter in globe-hero), so no blend is needed. */
+.csOpenai,
+.csMayo,
 .csStanford {
-  mix-blend-mode: plus-lighter;
+  filter: url(#cs-white);
 }
 
 .csOpenai {
   width: calc(120 * var(--u));
   height: calc(34 * var(--u));
   object-fit: cover;
-  opacity: 0.5;
+  --logo: 0.5;
 }
 
 .csStanford {
@@ -294,15 +329,13 @@
 .csStanford img {
   position: absolute;
   max-width: none;
-  /* Blended as one, on the wrapper: nested blends are lost. */
-  mix-blend-mode: normal;
 }
 
 .csMayo {
   width: calc(120 * var(--u));
   height: calc(25.3 * var(--u));
   object-fit: cover;
-  opacity: 0.5;
+  --logo: 0.5;
 }
 
 /* How it works: three screens, each with its own phone. */
@@ -322,12 +355,12 @@
 
 .csHowLabel {
   position: absolute;
-  left: calc(32 * var(--u));
+  left: calc(54 * var(--u));
 }
 
 .csHowTitles {
   position: absolute;
-  left: calc(32 * var(--u));
+  left: calc(54 * var(--u));
   top: calc(218 * var(--u));
 }
 
@@ -346,15 +379,24 @@
 
 .csCards {
   position: absolute;
-  left: calc(32 * var(--u));
-  bottom: calc(32 * var(--u));
+  left: calc(54 * var(--u));
+  bottom: calc(54 * var(--u));
   display: flex;
   gap: calc(16 * var(--u));
 }
 
-/* The cards come in once, the first time, and stay. */
+/* The cards come in once, the first time, and stay: the card, then what is on it, icon, heading, words, the second card a beat behind the first. */
 .csCard[data-shown="false"] {
   opacity: 0;
+}
+
+.csCard > * {
+  transition: opacity 500ms ease calc(var(--card, 0) * 140ms + (var(--n, 0) + 1) * 110ms);
+}
+
+.csCard[data-shown="false"] > * {
+  opacity: 0;
+  transition: none;
 }
 
 /* One step's words over another's in the same place; only the step that is in shows, crossfading. */
@@ -371,6 +413,11 @@
 .csSwap > [data-on] {
   opacity: 1;
   transition: opacity 450ms ease 200ms;
+}
+
+/* On the cards, each step's words come in staggered too: heading, then words, the second card a beat behind. */
+.csCard .csSwap > [data-on] {
+  transition-delay: calc(200ms + var(--card, 0) * 140ms + (var(--n, 0) - 1) * 100ms);
 }
 
 /* The big titles don't fade in: they type in, once the one going has faded out. */

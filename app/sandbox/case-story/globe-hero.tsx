@@ -126,6 +126,8 @@ export default function GlobeHero() {
         if (ask.style.width !== width) ask.style.width = width;
         const padding = left === lead ? "" : `${left.toFixed(1)}px`;
         if (ask.style.paddingLeft !== padding) ask.style.paddingLeft = padding;
+        // Once all typed, sized by its words again, not by what was measured: so however the window is scaled after, the room either side stays even.
+        if (n === edges.length) [ask.style.width, ask.style.paddingLeft] = ["", ""];
       }
       void past;
     };

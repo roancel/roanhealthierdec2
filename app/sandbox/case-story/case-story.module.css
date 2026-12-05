@@ -218,8 +218,9 @@
   width: max-content;
   white-space: nowrap;
   text-decoration: none;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  /* Frosted: what passes under it blurred. */
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
   transition: background-color 200ms ease, color 200ms ease, opacity 300ms ease;
 }
 

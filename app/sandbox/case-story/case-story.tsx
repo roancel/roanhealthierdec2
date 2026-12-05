@@ -32,7 +32,7 @@ const HOW_LABEL: Run[] = [["H", -5], ["ow it work", -4], ["s", -5], [":", -4]];
 /** How it works, in three steps, beside the one phone. */
 const STEPS: { title: Run[]; cards: [string, string, string][] }[] = [
   {
-    title: [["t", -2], ["e", -3], ["l", -6], ["l us ", -3], ["a", -5], ["b", -1], ["out\n", -3], ["y", -4], ["o", -3], ["u", -4], ["r ", -3], ["c", -2], ["a", -3], ["se", -2], [".", -3]],
+    title: [["T", -2], ["e", -3], ["l", -6], ["l us ", -3], ["a", -5], ["b", -1], ["out\n", -3], ["y", -4], ["o", -3], ["u", -4], ["r ", -3], ["c", -2], ["a", -3], ["se", -2], [".", -3]],
     cards: [
       ["user-follow", "Link your EHR.", "You can sign in through portals like MyChart, or upload files and photos."],
       ["documents", "Understand your case.", "We’ll deliver you a plain language summary of your care timeline, with any relevant callouts."],
@@ -46,7 +46,7 @@ const STEPS: { title: Run[]; cards: [string, string, string][] }[] = [
     ],
   },
   {
-    title: [["w", -4], ["e", -3], ["’", -4], ["l", -6], ["l pr", -3], ["o", -4], ["v", -2], ["i", -3], ["d", -4], ["e\n", -3], ["a", -4], ["n", -3], ["sw", -4], ["e", -3], ["r", -2], ["s & ", -3], ["u", -5], ["p", -1], ["d", -4], ["a", -2], ["t", -3], ["e", -2], ["s\nalong the way.", -3]],
+    title: [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l pr", -3], ["o", -4], ["v", -2], ["i", -3], ["d", -4], ["e\n", -3], ["a", -4], ["n", -3], ["sw", -4], ["e", -3], ["r", -2], ["s & ", -3], ["u", -5], ["p", -1], ["d", -4], ["a", -2], ["t", -3], ["e", -2], ["s\nalong the way.", -3]],
     cards: [
       ["user-follow", "Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],
       ["documents", "Up-to-date research.", "Every week, Healthier updates you with new relevant research, trials, and clinical guidance."],
@@ -139,6 +139,9 @@ export default function CaseStory() {
     const GREY = [1, 0.2, 0];
     const swaps = [...how.querySelectorAll<HTMLElement>("[data-at]")];
     let step = -1;
+    // The step the scroll is nearest, and since when: a step is only taken once the scroll has stayed by it a moment, so passing by one, or a snap overshooting and coming back, never starts the wrong title typing.
+    let near = -1;
+    let nearSince = 0;
     // The big titles there: the one going fades out, the one coming types in, in the same place.
     const titles = [...how.querySelectorAll<HTMLElement>("[data-title]")];
     for (const el of titles) typeTo(el, 0);
@@ -195,7 +198,8 @@ export default function CaseStory() {
       pin.toggleAttribute("data-gone", into > h * 2.04);
       // How it works: which step is in, by the nearest snap.
       const at = Math.max(0, Math.min(STEPS.length - 1, Math.round(-how.getBoundingClientRect().top / h)));
-      if (at !== step) {
+      if (at !== near) [near, nearSince] = [at, now];
+      if (at !== step && (step < 0 || now - nearSince > 140)) {
         step = at;
         for (const el of swaps) el.toggleAttribute("data-on", Number(el.dataset.at) === at);
         typeTo(titles[at], 0);
@@ -204,7 +208,8 @@ export default function CaseStory() {
       }
       if (rushAt >= 0) {
         for (const part of parts) if (part.started >= 0 && rushAt - part.started > 400) part.skip += 1000;
-        if (titleAt >= 0 && rushAt - titleAt > 400) titleAt -= 1e6;
+        // Typed through: started long enough ago to be done. (Never below zero, which would read as not yet landed and start it over.)
+        if (titleAt >= 0 && rushAt - titleAt > 400) titleAt = Math.max(0, now - 10000);
         rushAt = -1;
       }
       for (const part of parts) {

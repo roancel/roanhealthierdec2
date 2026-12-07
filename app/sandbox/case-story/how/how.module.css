@@ -37,7 +37,7 @@
   scroll-snap-align: start;
 }
 
-/* The menu: the mark in its square (white at 30%, as exported), fixed top right, 32 in. */
+/* The menu: the hamburger and the mark in their square (white at 30%, as exported), fixed top right, 32 in. */
 .navMark {
   position: fixed;
   top: calc(32 * var(--u));
@@ -48,8 +48,30 @@
 
 .navMark img {
   display: block;
-  width: calc(59.7822 * var(--u));
+  width: calc(97.3822 * var(--u));
   height: calc(50 * var(--u));
+}
+
+/* Over the drawing, each half its own: the hamburger (to 45.6, halfway between it and the mark) and the mark. */
+.navMenu,
+.navHome {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.navMenu {
+  left: 0;
+  width: calc(45.6 * var(--u));
+}
+
+.navHome {
+  left: calc(45.6 * var(--u));
+  right: 0;
 }
 
 /* Over the globes, top left at the page's margin, level with the steps' headlines: the line, then the three logos 120 wide, 40 apart (Figma 2110:10055).

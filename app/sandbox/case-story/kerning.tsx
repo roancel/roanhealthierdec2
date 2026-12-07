@@ -66,7 +66,7 @@ export function kern(root: HTMLElement) {
     g.font = font;
     g.fontKerning = "normal";
     const width = (text: string) => g.measureText(text).width;
-    const letter = (node: ChildNode | undefined): node is HTMLElement => !!node && (node as HTMLElement).dataset !== undefined && "ch" in (node as HTMLElement).dataset;
+    const letter = (node: ChildNode | null | undefined): node is HTMLElement => !!node && (node as HTMLElement).dataset !== undefined && "ch" in (node as HTMLElement).dataset;
     // Ligatures first: the pair in one span, spaced as its second letter was.
     for (const node of [...block.childNodes]) {
       const next = node.nextSibling;

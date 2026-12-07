@@ -238,11 +238,14 @@ export default function HowItWorks() {
 
   return (
     <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
-      {/* The menu now, as in Figma (2110:9925): the mark alone, top right, in a pale square, 32 from the top and the right, held there over every section. */}
-      <Link href="/" aria-label="Healthier home" className={s.navMark}>
+      {/* The menu now, as in Figma (2110:9979): a hamburger, then the mark, in a pale square top right, 32 from the top and the right, held there over every section.
+          Drawn as exported; the hamburger a button (it opens nothing yet), the mark the way home. */}
+      <div className={s.navMark}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/case-story/how/nav-mark.svg" alt="" width={59.7822} height={50} />
-      </Link>
+        <img src="/case-story/how/nav.svg" alt="" width={97.3822} height={50} />
+        <button type="button" aria-label="Menu" className={s.navMenu} />
+        <Link href="/" aria-label="Healthier home" className={s.navHome} />
+      </div>
       {/* The menu, gone for now (Caliper): everything that sat under it up in the corner, 32 from the top as from the left.
       <header ref={navRef} className={cs.csNav} data-tone="light" data-links="true" data-end="">
         <div className={cs.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>

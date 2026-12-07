@@ -56,7 +56,7 @@ const SHARE = ["Share with your oncologist", "Invite a family member"];
  */
 function ReportStep() {
   return (
-    <section className={s.reportStep} aria-label="Your research report">
+    <section className={s.reportStep} aria-label="Your research report" data-under="gradient">
       <h2 className={`${s.head} ${s.reportHead}`}>
         <Kerned runs={REPORT_TITLE} />
       </h2>
@@ -128,6 +128,7 @@ function ReportStep() {
  */
 export default function HowItWorks() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -137,6 +138,32 @@ export default function HowItWorks() {
     return () => {
       html.style.removeProperty("scroll-snap-type");
     };
+  }, []);
+
+  // The menu: white over the blue, as on the case story (Caliper). What's under its line says which: the statements and the steps are light, the globes and the case study blue,
+  // the report light at its pale top and blue once its gradient has deepened. Its right end, white over the blue half behind the phone, only beside the steps.
+  useEffect(() => {
+    const nav = navRef.current!;
+    const root = rootRef.current!;
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const edge = nav.querySelector("nav")!.getBoundingClientRect().bottom;
+      const under = [...root.querySelectorAll<HTMLElement>("[data-under]")].find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= edge && r.bottom > edge;
+      });
+      let tone = under?.dataset.under ?? "light";
+      if (tone === "gradient") {
+        const r = under!.getBoundingClientRect();
+        tone = (edge - r.top) / r.height > 0.5 ? "blue" : "light";
+      }
+      if (nav.dataset.tone !== tone) nav.dataset.tone = tone;
+      const end = under?.dataset.end ?? "";
+      if (nav.dataset.end !== end) nav.dataset.end = end;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // The two statements type in as each lands, at the case story's pace, a moment after it's mostly in view; scrolled right away, each types again next time (Caliper).
@@ -168,7 +195,7 @@ export default function HowItWorks() {
 
   return (
     <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
-      <header className={cs.csNav} data-tone="light" data-links="true" data-end="blue">
+      <header ref={navRef} className={cs.csNav} data-tone="light" data-links="true" data-end="">
         <div className={cs.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>
         <Link href="/" aria-label="Healthier home" className={cs.csMark} />
         <nav aria-label="Main">
@@ -184,18 +211,18 @@ export default function HowItWorks() {
 
       {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
       {STATEMENTS.map(({ width, runs }, i) => (
-        <section key={i} className={s.statement} data-statement="">
+        <section key={i} className={s.statement} data-statement="" data-under="light">
           <h2 className={cs.csStatement} data-type="" style={{ width: `calc(${width} * var(--u))` }}>
             <Kerned runs={runs} />
           </h2>
         </section>
       ))}
-      <section className={s.orbs} aria-label="Healthier researches your case">
+      <section className={s.orbs} aria-label="Healthier researches your case" data-under="blue">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/case-story/how/orbs.jpg" alt="" />
       </section>
 
-      <main className={s.grid} aria-label="How it works">
+      <main className={s.grid} aria-label="How it works" data-under="light" data-end="blue">
         <div className={s.steps}>
           {TITLES.map((title, i) => (
             <section key={i} className={s.step} data-how-step="">
@@ -246,7 +273,7 @@ export default function HowItWorks() {
       <ReportStep />
 
       {/* A case, a screen of its own: what happened, its headline at the top and the story at the foot. */}
-      <section className={s.caseStudy} aria-label="A case study">
+      <section className={s.caseStudy} aria-label="A case study" data-under="blue">
         <h2>
           Healthier surfaced a new test that qualified Alice for a clinical trial.
         </h2>

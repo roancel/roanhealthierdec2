@@ -179,6 +179,8 @@
 .csNav nav a {
   color: #999;
   text-decoration: none;
+  /* Eased to white over the blue, and back (Caliper). */
+  transition: color 250ms ease, opacity 150ms ease;
 }
 
 /* Over the blue band, white as before. */
@@ -219,6 +221,7 @@
 .csNavEnd a {
   color: #999;
   text-decoration: none;
+  transition: color 250ms ease, background-color 250ms ease, opacity 150ms ease;
 }
 
 /* Hovered, underlined rather than faded, so over the blue it stays white. */

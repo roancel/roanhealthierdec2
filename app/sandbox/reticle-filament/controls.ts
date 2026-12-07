@@ -374,6 +374,8 @@ export function mountReticleControls(onReplay: () => void) {
     rimShade: [1, 0, 1, 0.01] as Dial,
     /** CSS pixels at the outline not looked through (the glass there bends light almost sideways and breaks into dots); the glass a little way in shown instead. */
     edgeHold: [1.25, 0, 4, 0.05] as Dial,
+    /** The headline and the prompt bent through the glass as the research is (the real ones cut away under the orb). */
+    bendWords: true,
     /** A crisp hairline at the outline, its width in CSS pixels whatever the orb's size, and its color. */
     wallEdge: [0, 0, 1, 0.01] as Dial,
     wallEdgeWidth: [1.2, 0.5, 4, 0.05] as Dial,

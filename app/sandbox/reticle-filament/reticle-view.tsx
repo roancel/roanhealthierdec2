@@ -342,12 +342,12 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       {heroKind === "Orb" && <Understand hero />}
       {/* The blank page: only the orbs, and who it was built with, top left. */}
       {heroKind === "Blank" && (
-        <div className={styles.caseIntro}>
+        <div className={styles.caseIntro} data-bend-words="">
           <h1>1/3 of patients changed the course of their care based on research.</h1>
           {/* Like a chat prompt: where to start telling us, and the button to send. */}
-          <a className={styles.caseButton} href="/landing#case">
+          <a className={styles.caseButton} href="/landing#case" data-bend-box="">
             <span>Tell us about your case.</span>
-            <i aria-hidden="true">
+            <i aria-hidden="true" data-bend-box="">
               <svg viewBox="0 0 16 16" width="16" height="16">
                 <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

@@ -6,6 +6,7 @@ import { channels } from "./orb-tint";
 import { printField } from "./print-field";
 import { getEditing, getPoses } from "./orb-poses";
 import { createPetri } from "./petri-dish";
+import { createWords } from "./words-layer";
 import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot, type Trip } from "./roll";
 import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
@@ -72,6 +73,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   let searches = 0;
   const scene = createOrbScene(canvas);
   if (!scene) return null;
+  /** The headline and prompt, for the glass to bend (Glass › bendWords). */
+  const words = createWords(stage);
   // A second layer over everything (headline, phone, nav), for an orb that goes over all of it.
   const topScene = parts.top ? createOrbScene(parts.top, true) : null;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -918,7 +921,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const numbers = {
       uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uOrbsFull: stage.dataset.hero === "blank" ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: width, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
-      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uGloss: g.gloss, uGlossSize: g.glossSize, uGlossAngle: g.glossAngle, uGlossOut: g.glossOut, uGlossRim: g.glossRim, uGradInner: gradient ? e.gradientInner : 0, uInkOver: g.inkOver, uRimShade: g.rimShade, uEdgeHold: g.edgeHold, uWallEdge: g.wallEdge, uWallEdgeWidth: g.wallEdgeWidth, uWall: g.wall, uWallLine: g.wallLine, uWallDark: g.wallDark, uWallHaze: g.wallHaze, uSoftbox: g.softbox, uSoftboxSize: g.softboxSize, uTexture: g.texture, uTextureScale: g.textureScale, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
+      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uGloss: g.gloss, uGlossSize: g.glossSize, uGlossAngle: g.glossAngle, uGlossOut: g.glossOut, uGlossRim: g.glossRim, uGradInner: gradient ? e.gradientInner : 0, uWordsOn: g.bendWords && words.ready ? 1 : 0, uInkOver: g.inkOver, uRimShade: g.rimShade, uEdgeHold: g.edgeHold, uWallEdge: g.wallEdge, uWallEdgeWidth: g.wallEdgeWidth, uWall: g.wall, uWallLine: g.wallLine, uWallDark: g.wallDark, uWallHaze: g.wallHaze, uSoftbox: g.softbox, uSoftboxSize: g.softboxSize, uTexture: g.texture, uTextureScale: g.textureScale, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
       uShowLine: 0, uWeight: r.weight, uReticle: r.size, uTime: now / 1000,
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
@@ -953,6 +956,10 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       petri.draw({ x: lead.x, y: lead.y, radius, unit, strip: { ...dials.backdrop.values, chartInk: dials.glass.values.chartInk }, vx: (lead.x - was.x) / Math.max(dt, 1e-3), vy: (lead.y - was.y) / Math.max(dt, 1e-3), values: dials.petri.values }, dt);
       petriWas = { x: lead.x, y: lead.y };
     }
+    // The words drawn again if they have moved or changed, and cut away under the orbs (the bent copy shows there).
+    const bendWords = !!dials.glass.values.bendWords && heroInView && !petriOn && !onTop;
+    if (bendWords && words.refresh(performance.now())) scene.setWords(words.canvas);
+    words.hole(bendWords && words.ready ? drawList : [], bendWords);
     if (heroInView && !petriOn) {
       scene.draw(onTop ? [] : drawList, drawPhone, width, height, fadeSpan, numbers, colors);
       topScene?.draw(onTop ? drawList.map((orb) => ({ ...orb, z: Math.abs(orb.z) + orb.radius })) : [], drawPhone, width, height, fadeSpan, numbers, colors);
@@ -1051,6 +1058,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       scene.destroy();
       petri?.destroy();
       topScene?.destroy();
+      words.destroy();
     },
   };
 }

@@ -13,7 +13,7 @@ export const fragment = /* glsl */ `
   precision highp float;
   precision highp int;
   out vec4 outColor;
-  uniform sampler2D uSheet;
+  uniform sampler2D uSheet, uWords;
   uniform vec2 uPage, uFade, uPhoneAt, uPhoneHalf, uPan;
   uniform float uPhoneRound, uUnit;
   uniform float uDay, uRatio, uScale, uVeil, uOpacity, uEdges, uReveal;
@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradInner, uInkOver, uRimShade, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform float uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
   uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
@@ -1095,6 +1095,11 @@ export const fragment = /* glsl */ `
         // Kept to the outside, if wanted: from uGradInner out, rising to full well before the rim; plain glass in the middle.
         float outer = uGradInner > 0.0 ? smoothstep(uGradInner, mix(uGradInner, 0.9, 0.65), r) : 1.0;
         color[i] = mix(color[i], seen_ / 5.0, uEnvRefract * readable * outer);
+      }
+      // The headline and the prompt, bent with the rest of the page (premultiplied: their own colors, over whatever the glass shows).
+      if (uWordsOn > 0.5) {
+        vec4 word = texture(uWords, (foot + uPage * 0.5) / uPage);
+        color[i] = color[i] * (1.0 - word.a * readable) + word[i] * readable;
       }
       if (i == 1) {
         overInk = there;

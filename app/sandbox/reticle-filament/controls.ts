@@ -1,7 +1,7 @@
 import { createHiddenKit, createShownSettingsKit } from "./hidden-kit";
 
 /** The panels on the screen: the ones in use. The rest keep their values (instances set them) but stay off the screen. */
-const SHOWN = ["Roll", "Glass", "Orb gradient", "Page gradient"] as const;
+const SHOWN = ["Roll", "Glass", "Orb gradient", "Page gradient", "Petri dish"] as const;
 const createSettingsKit = createShownSettingsKit(SHOWN);
 import { MAX_ORBS } from "./orbit";
 
@@ -459,5 +459,27 @@ export function mountReticleControls(onReplay: () => void) {
     /** Where (down the page) the bottom colour is reached; past it the gradient fades into the paper of the page below. The three colours keep to above it. */
     fadeAt: [0.72, 0.4, 1, 0.01] as Dial,
   }, "reticle-filament-dusk");
-  return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance, dusk };
+  /** Petri dish: the research laid flat on a plane seen from above at an angle, and the orb a disk of glass sliding across it (Roll moves it). */
+  const petri = createSettingsKit("Petri dish", {
+    on: false,
+    /** Degrees the camera looks down at the field (35.26 is true isometric), and turned about it. */
+    elevation: [35.26, 10, 90, 0.01] as Dial,
+    azimuth: [45, -180, 180, 1] as Dial,
+    /** The disk: its thickness and the rounding of its edge, as shares of its radius; how strongly it bends. */
+    thickness: [0.09, 0.01, 0.4, 0.005] as Dial,
+    bevel: [0.035, 0, 0.2, 0.005] as Dial,
+    ior: [1.5, 1, 2.3, 0.01] as Dial,
+    /** The field: its research faint, bright under the lens, magnified there, and its size on the plane. */
+    faint: [0.035, 0, 0.4, 0.005] as Dial,
+    reveal: [0.85, 0, 1, 0.01] as Dial,
+    magnify: [1.25, 1, 3, 0.01] as Dial,
+    fieldScale: [1, 0.3, 3, 0.01] as Dial,
+    /** Its shadow on the field, and the crescent of light it gathers there. */
+    shadow: [0.6, 0, 1, 0.01] as Dial,
+    caustic: [0.35, 0, 1.5, 0.01] as Dial,
+    /** Degrees it leans into its way at full pace. */
+    lean: [4, 0, 15, 0.1] as Dial,
+    accent: "#3a7fe0",
+  }, "reticle-filament-petri");
+  return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance, dusk, petri };
 }

@@ -3,7 +3,7 @@ import type { mountReticleControls } from "./controls";
 type Dials = ReturnType<typeof mountReticleControls>;
 type Value = number | boolean | string;
 /** The panels an instance holds: everything about the orbs. Each is reset to its defaults first, so an instance looks the same whichever came before. */
-const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day", "dusk", "page"] as const;
+const PANELS = ["roll", "filament", "backdrop", "field", "heroOrb", "cube", "screen", "lamp", "glass", "pool", "reticle", "day", "dusk", "page", "petri"] as const;
 type Panel = (typeof PANELS)[number];
 
 export interface Instance {
@@ -450,8 +450,20 @@ export const INSTANCES: Instance[] = [
   if (one) INSTANCES.splice(INSTANCES.indexOf(one) + 1, 0, { name: "Glass strip", set: { ...one.set, backdrop: { ...(one.set.backdrop ?? {}), gradientProfile: "Strip", gradientScale: 300 /* strips between two and three times as often down the page (765 at first) */, gradientTop: "#ffffff", gradientDispersion: 0.012 /* white on black splits hard: a faint fringe only (0.08 on Three orbs went peach and cyan across the whole glass) */, gradientRefract: 0.92 /* the strip and its black nearly all of what is seen through it (0.75) */, gradientBottom: "#0b1846", band: "#dfeaff" /* its shine too: white above, navy below, a cool line between (Dusk's were purple and pink, warming the rim) */, gradientIridescence: 0, stripCore: 0.0833, stripReach: 0.255, stripSliverWidth: 0.0064 /* the white 25 units each side of its middle (half as tall again as at first), the blue and the sliver as they were on the page */ }, roll: { ...(one.set.roll ?? {}), centerBand: false, bandAlways: false /* the field as it lies: the strips pass through the glass as it crosses them */, snapBand: true, bandAt: -0.1 /* each resting point nudged onto a strip, so one crosses the glass just below its middle there */, fromX: 0.22, fromY: 0.27, toX: 0.78, toY: 0.73 /* top left to bottom right */ }, dusk: { ...(one.set.dusk ?? {}), top: "#000000", middle: "#000000", bottom: "#000000", fadeAt: 1 /* the page flat black, no gradient */ }, day: { ...(one.set.day ?? {}), haze: 0 /* no lamp haze on the page: it would glow up the black */ }, field: { ...(one.set.field ?? {}), pageResearch: 0.035, pageBlur: 2 /* the research across the whole page, in white, super faint */ }, glass: { ...(one.set.glass ?? {}), gloss: 1.6, glossSize: 0.7, glossRim: 0.8 /* polished: a large hard studio light upper left, a catch-light lower right, a bright rim */ } } });
 }
 
-// In the bar: One orb and Glass strip. The rest archived.
-for (const instance of INSTANCES) if (instance.name !== "One orb" && instance.name !== "Glass strip") instance.archived = true;
+// Glass strip inverse: Glass strip with its gradient turned over: the strip black, the black about it white, the navy pale; the blue and the sliver kept blue.
+// Petri dish: Glass strip's black page, but the field laid flat on a plane seen from above at an angle, and the orb a flat disk of glass sliding across it.
+{
+  const strip = INSTANCES.find((instance) => instance.name === "Glass strip");
+  if (strip) {
+    const at = INSTANCES.indexOf(strip) + 1;
+    INSTANCES.splice(at, 0, { name: "Glass strip inverse", set: { ...strip.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientTop: "#000000" /* the strip */, stripDark: "#ffffff", stripNavy: "#d6e2f7", band: "#1a2236" /* its shine dark where it was light */, gradientBottom: "#eef3ff" } } });
+    INSTANCES.splice(at + 1, 0, { name: "Petri dish", set: { ...strip.set, petri: { on: true }, roll: { ...(strip.set.roll ?? {}), snapBand: false } } });
+  }
+}
+
+// In the bar: One orb, Glass strip, its inverse, and Petri dish. The rest archived.
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Petri dish"];
+for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {
   for (const panel of PANELS) {

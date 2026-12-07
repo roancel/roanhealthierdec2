@@ -5,6 +5,7 @@ import { createOrbScene } from "./orb-scene";
 import { channels } from "./orb-tint";
 import { printField } from "./print-field";
 import { getEditing, getPoses } from "./orb-poses";
+import { createPetri } from "./petri-dish";
 import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot, type Trip } from "./roll";
 import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
@@ -58,6 +59,9 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   /** A scene of its own for each other place on the page that shows the orb, and the printed research for it. */
   const slotScenes = new Map<OrbSlot, NonNullable<ReturnType<typeof createOrbScene>>>();
   let printed: HTMLCanvasElement | null = null;
+  /** The petri dish (Petri dish › on): drawn instead of the orbs, made the first time it is wanted. */
+  let petri: ReturnType<typeof createPetri> | null = null;
+  let petriWas: Spot | null = null;
   /** What each step of the thinking finds, very shortly: the first search, then the research brief. */
   const TRACE_LABELS = [
     ["14 trials nearby", "212 ESR1 papers", "PIK3CA match"],
@@ -936,7 +940,20 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const onTop = !h.show && o.onTop && !!topScene;
     // Scrolled out of view, the hero is not drawn at all (the page below it has its own orbs to draw).
     const heroInView = stage.getBoundingClientRect().bottom > 0 && stage.dataset.hero !== "orb";
-    if (heroInView) {
+    const petriOn = !!dials.petri.values.on;
+    if (petriOn && !petri) {
+      petri = createPetri(parts.canvas);
+      if (printed) petri.setSheet(printed);
+    }
+    parts.canvas.style.visibility = petriOn ? "hidden" : "";
+    petri?.show(petriOn);
+    if (petriOn && petri && heroInView && rollers[0]) {
+      const lead = rollers[0];
+      const was = petriWas ?? { x: lead.x, y: lead.y };
+      petri.draw({ x: lead.x, y: lead.y, radius, vx: (lead.x - was.x) / Math.max(dt, 1e-3), vy: (lead.y - was.y) / Math.max(dt, 1e-3), values: dials.petri.values }, dt);
+      petriWas = { x: lead.x, y: lead.y };
+    }
+    if (heroInView && !petriOn) {
       scene.draw(onTop ? [] : drawList, drawPhone, width, height, fadeSpan, numbers, colors);
       topScene?.draw(onTop ? drawList.map((orb) => ({ ...orb, z: Math.abs(orb.z) + orb.radius })) : [], drawPhone, width, height, fadeSpan, numbers, colors);
     }
@@ -971,6 +988,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       const print = printField(plane, Math.min(DENSITY, scene.maxTexture / SHEET.width));
       scene.setSheet(print);
       topScene?.setSheet(print);
+      petri?.setSheet(print);
       printed = print;
       for (const slotScene of slotScenes.values()) slotScene.setSheet(print);
     },
@@ -1031,6 +1049,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     destroy() {
       cancelAnimationFrame(id);
       scene.destroy();
+      petri?.destroy();
       topScene?.destroy();
     },
   };

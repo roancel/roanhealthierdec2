@@ -219,10 +219,11 @@ export const OPTIONS: [kind: string, which: string, more: string][] = [
 ];
 
 /** What the brief found in her records, each with its source. */
+// Condensed, each a line or so (Caliper).
 export const FOUND = [
-  "Your breast cancer is hormone receptor positive, and had spread to your bones when it was found",
-  "Your Nov 10 scan shows those bone metastases are stable",
-  "Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA",
+  "Your breast cancer is hormone receptor positive.",
+  "Your bone metastases are stable.",
+  "Your blood test found ESR1 and PIK3CA changes.",
 ];
 
 /** A source cited, by number. */

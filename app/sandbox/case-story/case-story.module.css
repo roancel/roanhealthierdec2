@@ -201,8 +201,7 @@
   left: calc(54 * var(--u));
   top: 43.6%;
   margin: 0;
-  /* 71 (from 77.344), so the longest line, "research in the world to work on your case.", fits between the margins. */
-  font-size: calc(71 * var(--u));
+  font-size: calc(77.344 * var(--u));
   font-weight: 800;
   line-height: 0.936;
   letter-spacing: 0;

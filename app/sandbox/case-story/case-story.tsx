@@ -8,15 +8,15 @@ import GlobeHero from "./globe-hero";
 import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
-/** The two things said first, one screen each, two lines each: the words that matter in blue, the rest in black. -4% throughout for now, to be kerned more closely. */
+/** The two things said first, one screen each, three lines each in a balanced rag (short, long, middling): the words that matter in blue, the rest in black. -4% throughout for now, to be kerned more closely. */
 const STATEMENTS: { width: number; runs: Run[] }[] = [
   {
     width: 1404,
-    runs: [["The world of medical research is\n", -4, true], ["advancing faster now than ever before.", -4]],
+    runs: [["The world of medical\nresearch is", -4, true], [" advancing faster\nnow than ever before.", -4]],
   },
   {
     width: 1404,
-    runs: [["Healthier puts ", -4, true], ["the most advanced\nresearch in the world ", -4], ["to work on your case.", -4, true]],
+    runs: [["Healthier puts ", -4, true], ["the most\nadvanced research in the world\n", -4], ["to work on your case.", -4, true]],
   },
 ];
 
@@ -101,12 +101,12 @@ export default function CaseStory() {
     const settle = () => {
       const unit = Math.min(innerWidth / 1512, innerHeight / 982);
       // The first, just above the second, as the next line of one paragraph would be: a line's height from its last baseline to the second's capitals.
-      const size = 71 * unit;
+      const size = 77.344 * unit;
       const g = document.createElement("canvas").getContext("2d")!;
       g.font = `800 ${size}px "KTF Prima"`;
       const cap = g.measureText("H").actualBoundingBoxAscent;
       // Between statements, nearly two lines: from one's last baseline to the next's first, 1.9 times the line height.
-      const gap = 1.9 * 71 * 0.936 * unit - cap;
+      const gap = 1.9 * 72.394 * unit - cap;
       pushes = [first.offsetHeight + gap];
       stage = -1;
     };

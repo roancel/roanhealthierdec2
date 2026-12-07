@@ -168,7 +168,7 @@ export default function GlobeHero() {
 
   return (
     <div ref={trackRef} className={styles.csTrack} style={{ height: `${100 + HELD * 100}svh` }}>
-    <section ref={stageRef} className={`${styles.csGlobes} ${flat.flat}`} data-tone="blue" aria-label="Built with">
+    <section ref={stageRef} className={`${styles.csGlobes} ${flat.flat}`} data-tone="light" aria-label="Built with">
       <div ref={faintRef} className={`${flat.floor} ${styles.csFaint}`} aria-hidden="true">
         <div className={flat.plane} style={{ width: SHEET.width, height: SHEET.height }}><ResearchSheet /></div>
       </div>
@@ -177,6 +177,9 @@ export default function GlobeHero() {
         <div className={flat.plane} style={{ width: SHEET.width, height: SHEET.height }}><ResearchSheet /></div>
       </div>
       <div ref={overRef} className={flat.layer} aria-hidden="true" />
+      {/* For now, a still over the live globes in their place (placeholder): the glass globes on grey. The menu dark over it. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/case-story/how/orbs.jpg" alt="" className={styles.csLensStill} aria-hidden="true" />
       {/* The way in, commented out for now (Caliper).
       <a ref={askRef} href="/landing#case" className={styles.csAsk} data-pill="" data-intro="hidden" aria-label="Tell us about your case.">
         <span data-ask=""><Kerned runs={[["Tell us about your case.", -1]]} /></span>

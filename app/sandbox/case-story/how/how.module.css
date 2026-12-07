@@ -88,7 +88,7 @@
 }
 
 .label {
-  color: #8f8e83;
+  color: var(--tone);
 }
 
 /* The selector, small (85%), 24 under the phone, centred. */
@@ -279,7 +279,7 @@
 }
 
 .reportTop h3 span {
-  color: #0090f8;
+  color: var(--tone);
 }
 
 /* Smaller (was 56) (Caliper). */
@@ -348,7 +348,7 @@
 }
 
 .options p span {
-  color: #1f84ff;
+  color: var(--tone);
 }
 
 .options small {

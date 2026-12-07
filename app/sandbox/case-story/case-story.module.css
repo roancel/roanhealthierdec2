@@ -63,6 +63,8 @@
   --navy: #002766;
   /* The page's ground, light grey throughout (Caliper). */
   --page: #eaeaea;
+  /* Two-tone type: this grey against black (Caliper). */
+  --tone: #a4a3a3;
   position: relative;
   background: var(--page);
   color: #000;
@@ -309,7 +311,7 @@
 }
 
 .csStatement [data-blue] {
-  color: var(--blue);
+  color: var(--tone);
 }
 
 /* What was said, pushed up just above what comes next and greyed, all in one move (set from the script). */
@@ -569,7 +571,7 @@
 }
 
 .csHowLabel {
-  color: #0090f8;
+  color: var(--tone);
 }
 
 /* A point: the icon, and beside it its title over its words. */

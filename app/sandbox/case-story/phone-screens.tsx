@@ -346,9 +346,35 @@ export default function PhoneScreens() {
       return last ? need(last) : 0;
     };
 
+    /**
+     * The thinking traces go once the results they led to come in (Caliper): folded away, and the chat lowered by as much so nothing is left blank under it.
+     * Instantly when a chapter is simply put there.
+     */
+    const away = (trace: HTMLElement, instant = false) => {
+      if (trace.hasAttribute("data-gone")) return;
+      const gap = parseFloat(getComputedStyle(content).rowGap) || 0;
+      const fold = trace.offsetHeight + gap;
+      trace.style.transition = instant ? "none" : "";
+      trace.style.height = `${trace.offsetHeight}px`;
+      void trace.offsetHeight;
+      trace.setAttribute("data-gone", "");
+      trace.style.height = "0px";
+      trace.style.marginBottom = `${-gap}px`;
+      if (instant) {
+        void trace.offsetHeight;
+        trace.style.transition = "";
+      }
+      lift(lifted - fold, instant);
+    };
+    const back = (trace: HTMLElement) => {
+      trace.removeAttribute("data-gone");
+      for (const key of ["height", "marginBottom", "transition"] as const) trace.style[key] = "";
+    };
+
     /** A chapter not yet said. */
     const hide = (k: number) => {
       for (const beat of beatsOf(k)) beat.removeAttribute("data-in"), beat.removeAttribute("data-typing");
+      for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) back(trace);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `0 ${count.closest<HTMLElement>("[data-unit]")!.dataset.unit}`;
       // Its button not yet pressed, if the chapter after presses it.
@@ -358,6 +384,7 @@ export default function PhoneScreens() {
     /** A chapter all said, at once. */
     const showNow = (k: number) => {
       for (const beat of beatsOf(k)) beat.setAttribute("data-in", ""), beat.removeAttribute("data-typing");
+      for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) away(trace, true);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) {
         const step = count.closest<HTMLElement>("[data-unit]")!;
@@ -438,7 +465,9 @@ export default function PhoneScreens() {
             t += long;
             at(t, () => (step.dataset.step = "done"));
           }
-          t += 300;
+          t += 450;
+          at(t, () => away(beat));
+          t += 350;
         }
       }
     };

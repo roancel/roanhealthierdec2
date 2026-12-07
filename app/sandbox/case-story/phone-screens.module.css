@@ -1096,3 +1096,13 @@
 .full .trace .steps li {
   opacity: 1;
 }
+
+/* Traces folding away once their results are in (height and the gap after it set by the script). */
+.screens:not(.full) .trace {
+  overflow: hidden;
+  transition: height 500ms cubic-bezier(0.4, 0, 0.2, 1), margin 500ms cubic-bezier(0.4, 0, 0.2, 1), opacity 250ms ease, transform 550ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+.screens:not(.full) .trace[data-gone] {
+  opacity: 0;
+}

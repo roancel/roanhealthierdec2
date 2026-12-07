@@ -481,8 +481,8 @@ export const INSTANCES: Instance[] = [
         ...bold.set,
         backdrop: {
           ...(bold.set.backdrop ?? {}),
-          gradientRefract: 0.6 /* the gradient less of what the glass shows (0.92): the page and the research through it more */,
-          depth: 1.2 /* the gradient as if nearer behind the glass (2): bent less steeply, the strip less squeezed into the rim */,
+          // The gradient still all of what the glass shows (0.92), so the glass stays clear and sharp, not washed over; calmer by bending less instead.
+          depth: 1.5 /* how far the glass bends the gradient (2): the strip less squeezed into the rim */,
           gradientDispersion: 0.015 /* (0.022) */,
         },
         day: { ...(bold.set.day ?? {}), page: "#f1f4f9" /* the glass's own inside near the white of the page (Pyrex's near black greyed it all, once the gradient was less of it) */ },
@@ -491,10 +491,10 @@ export const INSTANCES: Instance[] = [
           refraction: 1.12 /* the glass bending less (1.2) */,
           saturation: 1 /* (1.3) */,
           inkOver: 0.6 /* (0.85) */,
-          gloss: 0.35 /* (0.5) */,
-          wallLine: 0.7, wallDark: 0.3, wallHaze: 0.12 /* the layered edge quieter (1.1, 0.55, 0.22) */,
+          gloss: 0.12 /* the studio light a faint glint only (0.5) */, glossSoft: 0.3 /* soft-edged, not a fog (0.7) */,
+          wallLine: 0.7, wallDark: 0.3, wallHaze: 0.05 /* the layered edge quieter (1.1, 0.55, 0.22) */,
           rimShade: 0.6 /* (1) */,
-          softbox: 0.2, texture: 0.2 /* (0.35, 0.35) */,
+          softbox: 0.1, texture: 0 /* no milky light or grain over it (0.35, 0.35) */,
         },
       };
     }

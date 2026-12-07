@@ -379,7 +379,7 @@ export function mountReticleControls(onReplay: () => void) {
     /** CSS pixels at the outline not looked through (the glass there bends light almost sideways and breaks into dots); the glass a little way in shown instead. */
     edgeHold: [1.25, 0, 4, 0.05] as Dial,
     /** The headline and the prompt bent through the glass as the research is (the real ones cut away under the orb). */
-    bendWords: true,
+    bendWords: false,
     /** Cast glass: how uneven the surface is (light bending more here, less there, into odd streaks of light and dark), how small the lumps, and how much they run one way (above 1, in bands across). */
     wobble: [0, 0, 1, 0.01] as Dial,
     wobbleScale: [2.2, 0.5, 8, 0.05] as Dial,

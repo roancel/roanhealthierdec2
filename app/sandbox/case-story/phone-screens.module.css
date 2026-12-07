@@ -650,7 +650,8 @@
 .thumb {
   position: absolute;
   inset: 0;
-  background: #fff;
+  /* Not full white: a more opaque white than the track (Caliper). */
+  background: rgb(255 255 255 / 0.32);
   /* Straight to the tab showing, no slide (Caliper). */
   clip-path: inset(calc(4 * var(--u)) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(4 * var(--u)) var(--x, 0px) round 999px);
 }
@@ -679,9 +680,9 @@
   }
 }
 
-/* The one showing: on the white pill, in the blue. */
+/* The one showing: on the lighter pill, in white. */
 .tab[aria-pressed="true"] {
-  color: var(--sky);
+  color: #fff;
 }
 
 .tab:focus-visible {

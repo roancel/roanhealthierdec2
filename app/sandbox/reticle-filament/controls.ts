@@ -79,6 +79,8 @@ export function mountReticleControls(onReplay: () => void) {
     fromY: [0.62, 0, 1, 0.01] as Dial,
     toX: [0.81, 0, 1, 0.01] as Dial,
     toY: [0.62, 0, 1, 0.01] as Dial,
+    /** Back and forth: each point nudged (across the gradient's stripes, by at most half of one) so a band crosses the orb there where bandAt puts it: the gradient itself never slides. */
+    snapBand: false,
     /** How far the way between bows from straight, as a share of the distance (less than nothing, upward). */
     bow: [0, -0.5, 0.5, 0.01] as Dial,
   }, "reticle-filament-roll-7");

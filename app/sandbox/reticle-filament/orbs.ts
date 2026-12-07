@@ -191,7 +191,24 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   let betweenAt = 0;
   const betweenSpot = (which: number): Spot => {
     const o = dials.roll.values;
-    return which === 0 ? { x: o.fromX * size.width, y: o.fromY * roomHeight() } : { x: o.toX * size.width, y: o.toY * roomHeight() };
+    const s = which === 0 ? { x: o.fromX * size.width, y: o.fromY * roomHeight() } : { x: o.toX * size.width, y: o.toY * roomHeight() };
+    if (o.snapBand) {
+      // As centerBand slides the gradient to the orb, but the other way round: the orb moved to where the band already lies.
+      const env = dials.backdrop.values;
+      const unit = phone.height / 768;
+      const L = Math.max(40, env.gradientScale * unit);
+      const a = (env.angle * Math.PI) / 180;
+      const phase = (Math.sin(a) * (s.x - size.width / 2) + Math.cos(a) * (s.y - size.height / 2)) / L;
+      let slide = -(o.bandAt * o.size * unit) / L - phase;
+      slide -= Math.round(slide);
+      // The nearest band that keeps the whole orb on the page: else the nearest.
+      const radius = o.size * unit;
+      const at = (k: number) => ({ x: s.x + Math.sin(a) * k * L, y: s.y + Math.cos(a) * k * L });
+      const inside = (p: Spot) => p.x > radius && p.x < size.width - radius && p.y > radius && p.y < roomHeight() - radius;
+      const best = [slide, slide - 1, slide + 1].sort((p, q) => Math.abs(p) - Math.abs(q)).find((k) => inside(at(k))) ?? slide;
+      Object.assign(s, at(best));
+    }
+    return s;
   };
   /** Back and forth: the way between, straight or bowed (a share of the distance; less than nothing, up the page). */
   const bowed = (from: Spot, to: Spot, bow: number): Spot[] => {

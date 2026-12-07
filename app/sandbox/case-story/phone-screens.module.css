@@ -79,7 +79,9 @@
 .status {
   position: absolute;
   z-index: 3;
-  left: calc(0.19 * var(--s));
+  /* Centred on the phone (where it was, 0.19 in, at its own size), so if the chat is drawn larger than its phone it crops evenly from both ends. */
+  left: calc(50% + 0.2345 * var(--s));
+  translate: -50%;
   top: 0;
   width: calc(301.689 * var(--s));
   height: calc(50.111 * var(--s));

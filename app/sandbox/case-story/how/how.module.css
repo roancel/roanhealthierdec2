@@ -166,3 +166,8 @@
   overflow: hidden;
   background: #fff;
 }
+
+/* Everything in the phone 5% larger, the phone itself as drawn (Caliper): the chat's unit scaled up inside it. */
+.phone > * {
+  --u: calc(min(100vw / 1512, 100svh / 982) * 311 / (377 * 0.85) * 1.05);
+}

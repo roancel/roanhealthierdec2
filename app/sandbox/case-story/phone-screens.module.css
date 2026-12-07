@@ -328,7 +328,8 @@
 .bubble {
   position: relative;
   margin: 0 0 calc(-7.2 * var(--s));
-  padding: calc(7.2 * var(--s)) calc(10.4 * var(--s));
+  /* Even all round, to the letters: Melange sits low in its line, so less above than below, and the sides less their side-bearing. */
+  padding: calc(6.4 * var(--s)) calc(8 * var(--s)) calc(8 * var(--s));
   border-radius: calc(16 * var(--s));
   background: #0090f8;
   color: #fff;
@@ -1230,12 +1231,13 @@
 
 /* Traces folding away once their results are in (height and the gap after it set by the script). */
 .screens:not(.full) .trace {
-  overflow: hidden;
   /* Folding is the one height animation (an accordion's, which transform can't do): on the chat's own curve and time, so what's below holds still. */
   transition: height 450ms var(--ease-in-out), margin 450ms var(--ease-in-out), opacity 200ms var(--ease-out), transform 400ms var(--ease-out);
 }
 
+/* Clipped only as it folds, so the question's hung opening mark and its first line aren't cut while it's read. */
 .screens:not(.full) .trace[data-gone] {
+  overflow: hidden;
   opacity: 0;
 }
 

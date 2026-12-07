@@ -156,15 +156,16 @@ function Card({ head, aside, children }: { head: string; aside?: string; childre
  * Where she connects her records, before anything is said: hospitals by the record system each runs on, the systems themselves, or files.
  * The ones she picks (pick) are tapped in turn; then Continue, and it folds away as Healthier starts reading.
  */
-const SOURCES: { name: string; via: string; mark: string; pick?: true }[] = [
-  { name: "Fred Hutch", via: "Epic MyChart", mark: "FH", pick: true },
-  { name: "UW Medicine", via: "Epic MyChart", mark: "UW", pick: true },
-  { name: "Providence Swedish", via: "Epic MyChart", mark: "PS" },
-  { name: "Kaiser Permanente", via: "kp.org", mark: "KP" },
-  { name: "Epic MyChart", via: "Any hospital on Epic", mark: "E" },
-  { name: "Oracle Health", via: "Formerly Cerner", mark: "O" },
-  { name: "athenahealth", via: "Clinics and practices", mark: "a" },
-  { name: "Upload files", via: "PDFs or photos", mark: "+" },
+/** Each a logo only, as a picker shows them (from each one's own site, or Wikimedia Commons). */
+const SOURCES: { name: string; logo: string; pick?: true }[] = [
+  { name: "Fred Hutch Cancer Center", logo: "fredhutch.svg", pick: true },
+  { name: "UW Medicine", logo: "uwmedicine.png", pick: true },
+  { name: "Swedish", logo: "swedish.png" },
+  { name: "Providence", logo: "providence.svg" },
+  { name: "Kaiser Permanente", logo: "kp.svg" },
+  { name: "MyChart", logo: "mychart.svg" },
+  { name: "Epic", logo: "epic.svg" },
+  { name: "Oracle Health", logo: "oraclehealth.png" },
 ];
 
 /** Whether the chat is laid out in full, on its own page, rather than playing in the phone. */
@@ -193,15 +194,10 @@ function ConnectSheet() {
         Search hospitals, clinics or EHRs
       </span>
       <div className={s.tiles}>
-        {SOURCES.map(({ name, via, mark, pick }, k) => (
+        {SOURCES.map(({ name, logo, pick }) => (
           <span key={name} className={s.tile} data-pick={pick ? "" : undefined}>
-            <i className={s.tileMark} aria-hidden="true">
-              {mark}
-            </i>
-            <span>
-              <b>{name}</b>
-              <small>{via}</small>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/case-story/logos/${logo}`} alt={name} data-logo={logo.split(".")[0]} />
           </span>
         ))}
       </div>

@@ -164,7 +164,7 @@
   pointer-events: none;
 }
 
-/* The phone, 311 by 670, rounded 48.662, centred in the blue. The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */
+/* The phone, 311 by 670, centred in the blue; rounded in Beside's proportion as on the case story (56 on 340, 16.47% of its width: 51.22 here, not Figma's 48.662) (Caliper). The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */
 .phone {
   --u: calc(min(100vw / 1512, 100svh / 982) * 311 / (377 * 0.85));
   position: absolute;
@@ -173,7 +173,7 @@
   width: calc(377 * 0.85 * var(--u));
   height: calc(670 * 377 * 0.85 / 311 * var(--u));
   transform: translate(-50%, -50%);
-  border-radius: calc(48.662 * 377 * 0.85 / 311 * var(--u));
+  border-radius: calc(311 * 56 / 340 * 377 * 0.85 / 311 * var(--u));
   overflow: hidden;
   background: #fff;
 }

@@ -223,7 +223,7 @@ export const OPTIONS: [kind: string, which: string, more: string][] = [
 export const FOUND = [
   "Your breast cancer is hormone receptor positive.",
   "It’s metastasized to your bones, but stable.",
-  "Your blood test found ESR1 and PIK3CA changes.",
+  "There are changes in two genes, ESR1 and PIK3CA.",
 ];
 
 /** A source cited, by number. */

@@ -113,11 +113,6 @@
   color: var(--tone);
 }
 
-/* The first, with no lines set: broken where they balance, within the same width. */
-.heroBalanced {
-  white-space: normal;
-  text-wrap: balance;
-}
 
 /* The band of globes, a screen, as a still for now: the glass globes on grey (a test render). */
 .orbs {

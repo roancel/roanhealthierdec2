@@ -18,10 +18,17 @@ const T4 = at133(-5.32);
 
 /**
  * The hero's two headlines, ExtraBlack 133 at 0.8, the lead in the grey and the rest in black.
- * The second exactly as kerned in Figma (2110:9956), its lines as set there; the first in its type and the headline's usual -7%, its lines balanced to the same width.
+ * Both exactly as kerned in Figma (2099:1531, 2110:9956), their lines as set there.
  */
 const HERO: Run[][] = [
-  [["The world of medical research", -7, true], [" is advancing faster now than ever before.", -7]],
+  // As kerned in Figma (2099:1531), its lines as set there: -8% throughout, some letters at their own (Figma's export gives those in px at 16, so -0.48 is -3%: measured, it sets the lines 1154, 1177 and 1255 wide, as Figma's own render).
+  [
+    ["T", -3, true], ["h", -7, true], ["e wo", -8, true], ["r", -6, true], ["ld ", -8, true], ["o", -7, true], ["f ", -8, true],
+    ["m", -7, true], ["e", -6, true], ["d", -8, true], ["i", -7, true], ["c", -6, true], ["al\n", -8, true],
+    ["r", -6, true], ["ese", -7, true], ["a", -8, true], ["r", -6, true], ["c", -8, true], ["h", -8, true], [" ", -8], ["i", -7], ["s ", -8],
+    ["ad", -7], ["va", -8], ["n", -7], ["c", -8], ["i", -9], ["n", -7], ["g\n", -8],
+    ["f", -6], ["a", -8], ["s", -6], ["t", -7], ["er ", -8], ["t", -8], ["han e", -8], ["ve", -8], ["r ", -8], ["be", -7], ["f", -6], ["o", -8], ["r", -6], ["e.", -8],
+  ],
   [
     ["H", T8, true], ["e", T6, true], ["a", T8, true], ["l", T5, true], ["t", T7, true], ["h", T9, true], ["ier ", T7, true],
     ["p", T7], ["u", T5], ["t", T6], ["s t", T7], ["h", T6], ["e wo", T7], ["r", T6], ["ld\n", T7],
@@ -250,7 +257,7 @@ export default function HowItWorks() {
       {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
       {HERO.map((runs, i) => (
         <section key={i} className={s.statement} data-statement="" data-under="light">
-          <h2 className={`${s.hero} ${i === 0 ? s.heroBalanced : ""}`} data-type="">
+          <h2 className={s.hero} data-type="">
             <Kerned runs={runs} />
           </h2>
         </section>

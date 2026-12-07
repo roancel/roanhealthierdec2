@@ -37,6 +37,68 @@ const HERO: Run[][] = [
   ],
 ];
 
+/** Alice's headline, as kerned in Figma: whole (2110:10327), then cut to its first words, dimmed, once her story starts (2110:10364). */
+const ALICE_HEAD: Run[] = [
+  ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
+  ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e\n", -8],
+  ["q", -8], ["u", -7], ["al", -8], ["i", -6], ["f", -1], ["y ", -7], ["f", -6], ["or\n", -7],
+  ["a c", -7], ["lin", -8], ["i", -7], ["c", -5], ["al t", -7], ["r", -5], ["ial.", -7],
+];
+const ALICE_SHORT: Run[] = [
+  ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
+  ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e.", -8],
+];
+
+/** Her story, a part to each screen after the first. */
+const ALICE_STORY = [
+  "Alice was only a few days from her first chemotherapy infusion.",
+  "Then she used Healthier, which surfaced a new trial with an urgent message to explore the option.",
+  "Alice was screened and accepted. Had Healthier not notified her, the coming chemotherapy infusion would have disqualified her.",
+];
+
+/**
+ * Alice's case: a screen held through four, snapping to each. First the headline whole; then, cut to "Healthier helped Alice." and dimmed, her story a part at a time,
+ * each new part coming up in white where the last was as that one moves up and dims, the one before it fading away (Figma 2110:10327, 10364, 10376, 10389).
+ */
+function AliceCase() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = ref.current!;
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const step = String(Math.min(3, Math.max(0, Math.round(-section.getBoundingClientRect().top / innerHeight))));
+      if (section.dataset.step !== step) section.dataset.step = step;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <section ref={ref} className={s.alice} aria-label="A case study" data-under="blue" data-step="0">
+      {[0, 1, 2, 3].map((k) => (
+        <i key={k} className={s.aliceStop} style={{ top: `${k * 100}svh` }} aria-hidden="true" />
+      ))}
+      <div className={s.aliceStage}>
+        <h2 className={s.aliceHead}>
+          <Kerned runs={ALICE_HEAD} />
+        </h2>
+        <p className={`${s.aliceHead} ${s.aliceShort}`} aria-hidden="true">
+          <Kerned runs={ALICE_SHORT} />
+        </p>
+        {ALICE_STORY.map((text, k) => (
+          <p key={k} className={s.aliceLine} data-line={k}>
+            {text}
+          </p>
+        ))}
+        <div className={s.alicePhoto}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/case-story/how/alice.jpg" alt="Alice" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** "How it works:", in grey, its letter spacing as set in Figma (2084:8300): px at 133, given here in percent of the size. */
 const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -6], [":", -6]];
 
@@ -348,27 +410,8 @@ export default function HowItWorks() {
       {/* Under the phone's last step, the research report, the whole width. */}
       <ReportStep />
 
-      {/* A case, a screen of its own: what happened, its headline at the top and the story at the foot. */}
-      <section className={s.caseStudy} aria-label="A case study" data-under="blue">
-        <h2>
-          Healthier surfaced a new test that qualified Alice for a clinical trial.
-        </h2>
-        <div className={s.caseBody}>
-          <p>Alice was only a few days from her first chemotherapy infusion.</p>
-          <p>
-            Then she used Healthier, which surfaced a new
-            <br />
-            trial with an urgent message to explore the option.
-          </p>
-          <p>
-            Alice got screened and accepted into the trial.
-            <br />
-            Had Healthier not notified her, the coming
-            <br />
-            chemotherapy infusion would have disqualified her.
-          </p>
-        </div>
-      </section>
+      {/* Alice's case, as in Figma (2110:10327, then 10364, 10376, 10389): a screen held while it's scrolled through, her photo on the right. */}
+      <AliceCase />
     </div>
   );
 }

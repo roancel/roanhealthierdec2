@@ -217,7 +217,7 @@ export default function HowItWorks() {
           </h2>
         </section>
       ))}
-      <section className={s.orbs} aria-label="Healthier researches your case" data-under="blue">
+      <section className={s.orbs} aria-label="Healthier researches your case" data-under="light">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/case-story/how/orbs.jpg" alt="" />
       </section>

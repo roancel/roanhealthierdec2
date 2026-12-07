@@ -61,8 +61,10 @@
   --blue: #00aaec;
   --sky: #209ef7;
   --navy: #002766;
+  /* The page's ground, light grey throughout (Caliper). */
+  --page: #eaeaea;
   position: relative;
-  background: #fff;
+  background: var(--page);
   color: #000;
   font-family: "Circular XX", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -146,7 +148,8 @@
 .csNavBlur i:nth-child(4) {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  background: rgb(255 255 255 / 0.35);
+  /* Tinted with the page's grey, not white, so it doesn't show as a lighter strip. */
+  background: color-mix(in srgb, var(--page) 35%, transparent);
   mask: linear-gradient(to bottom, #000 0%, transparent 40%);
 }
 
@@ -272,7 +275,7 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #fff;
+  background: var(--page);
 }
 
 .csStop {
@@ -510,7 +513,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #fff;
+  background: var(--page);
   color: #000;
 }
 

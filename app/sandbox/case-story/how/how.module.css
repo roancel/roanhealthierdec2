@@ -37,13 +37,13 @@
   scroll-snap-align: start;
 }
 
-/* The band of globes, a screen, as a still for now: the case story's band captured once its globes have gathered. */
+/* The band of globes, a screen, as a still for now: the glass globes on grey (a test render). */
 .orbs {
   position: relative;
   height: 100svh;
   scroll-snap-align: start;
   overflow: clip;
-  background: #0a5fc8;
+  background: #a7aeb8;
 }
 
 .orbs img {

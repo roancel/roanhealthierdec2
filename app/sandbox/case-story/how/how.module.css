@@ -37,6 +37,63 @@
   scroll-snap-align: start;
 }
 
+/* Over the globes, top left at the page's margin, level with the steps' headlines: the line, then the three logos 120 wide, 40 apart (Figma 2110:10055).
+   White, added onto the still. */
+.partners {
+  position: absolute;
+  left: calc(32 * var(--u));
+  top: calc(98 * var(--u));
+  color: #fff;
+}
+
+.partners p {
+  margin: 0 0 calc(37 * var(--u));
+  font-size: calc(19.204 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0.8;
+  mix-blend-mode: plus-lighter;
+  text-box: trim-both cap alphabetic;
+}
+
+.partners div {
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--u));
+}
+
+.openai,
+.mayo,
+.stanford {
+  display: block;
+  width: calc(120 * var(--u));
+  filter: url(#how-white);
+  mix-blend-mode: plus-lighter;
+}
+
+.openai {
+  height: calc(34 * var(--u));
+  object-fit: cover;
+  opacity: 0.5;
+}
+
+.stanford {
+  position: relative;
+  height: calc(32.955 * var(--u));
+}
+
+.stanford img {
+  position: absolute;
+  max-width: none;
+}
+
+.mayo {
+  height: calc(25.299 * var(--u));
+  object-fit: cover;
+  opacity: 0.5;
+}
+
 /* The hero's headlines, as in Figma (2110:9956): Circular XX ExtraBlack 133, leading 0.8, trimmed to its capitals and baseline, 1445 wide;
    the lead in the grey, the rest black. At the page's margin, in the middle of the screen. Each letter's spacing as set there (kern() puts the font's pairs back on top). */
 .hero {
@@ -71,7 +128,7 @@
   background: #a7aeb8;
 }
 
-.orbs img {
+.orbs > img {
   display: block;
   width: 100%;
   height: 100%;

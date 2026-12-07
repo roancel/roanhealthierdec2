@@ -255,6 +255,31 @@ export default function HowItWorks() {
       <section className={s.orbs} aria-label="Healthier researches your case" data-under="light">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/case-story/how/orbs.jpg" alt="" />
+        {/* Top left, as in Figma (2110:10055): who it's built with, the line over the three logos (ours, the real ones, as on the case story). */}
+        <div className={s.partners}>
+          <p>Built in collaboration with top institutions:</p>
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/case-story/openai.png" alt="OpenAI" className={s.openai} />
+            <span className={s.stanford} role="img" aria-label="Stanford Medicine">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/case-story/stanford-a.svg" alt="" style={{ left: "28.72%", top: "68.19%", width: "71.28%", height: "29.49%" }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/case-story/stanford-b.svg" alt="" style={{ left: "28.65%", top: "0", width: "71.35%", height: "54.4%" }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/case-story/stanford-c.svg" alt="" style={{ left: "0", top: "4.59%", width: "22.42%", height: "95.41%" }} />
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/case-story/mayo.png" alt="Mayo Clinic Platform" className={s.mayo} />
+          </div>
+          {/* The logos all white, as drawn: each pixel white, its brightness its strength. */}
+          <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+            <filter id="how-white" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.2126 0.7152 0.0722 0 0" result="lit" />
+              <feComposite in="lit" in2="SourceAlpha" operator="in" />
+            </filter>
+          </svg>
+        </div>
       </section>
 
       <main className={s.grid} aria-label="How it works" data-under="light" data-end="blue">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createDialRoot } from "dialkit/vanilla";
 import "dialkit/vanilla/styles.css";
 import GlobeHero from "./globe-hero";
-import PhoneScreens from "./phone-screens";
+import PhoneScreens, { PhoneTabs } from "./phone-screens";
 import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
@@ -340,6 +340,9 @@ export default function CaseStory() {
           <div className={styles.csHowStage}>
             <div className={styles.csHowPhone}>
               <PhoneScreens />
+            </div>
+            <div className={styles.csHowTabs}>
+              <PhoneTabs />
             </div>
           </div>
         </div>

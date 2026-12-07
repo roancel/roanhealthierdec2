@@ -117,6 +117,14 @@ function Chrome({ children }: { children: ReactNode }) {
           {children}
         </div>
       </div>
+      {/* The chat bar: where each question is typed before it's sent. */}
+      <div className={s.bar} aria-hidden="true">
+        <span className={s.barAdd} />
+        <span className={s.barField}>
+          <span data-draft="" />
+        </span>
+        <span className={s.barSend} />
+      </div>
       <i className={s.home} aria-hidden="true" />
     </>
   );
@@ -248,6 +256,7 @@ export default function PhoneScreens() {
       }
       for (const step of screen.querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
       for (const count of screen.querySelectorAll<HTMLElement>("[data-count]")) count.textContent = "0 sources read";
+      screen.querySelector<HTMLElement>("[data-draft]")!.textContent = "";
     };
 
     /** All of it there at once, the screen at its top: for those who would rather nothing moved. */
@@ -288,8 +297,21 @@ export default function PhoneScreens() {
           at(t, () => show(beat));
           t += 450 + rows * 110;
         } else if (kind === "bubble") {
-          t += 300;
-          at(t, () => show(beat));
+          // Typed into the chat bar first, a letter at a time, then sent up into the chat.
+          const draft = screen.querySelector<HTMLElement>("[data-draft]")!;
+          const text = beat.textContent ?? "";
+          const per = Math.min(34, 1300 / text.length);
+          t += 250;
+          for (let n = 1; n <= text.length; n++)
+            at(t + n * per, () => {
+              draft.textContent = text.slice(0, n);
+              draft.parentElement!.scrollLeft = draft.parentElement!.scrollWidth;
+            });
+          t += text.length * per + 350;
+          at(t, () => {
+            draft.textContent = "";
+            show(beat);
+          });
           t += 650;
         } else if (kind === "reply") {
           at(t, () => {
@@ -343,8 +365,18 @@ export default function PhoneScreens() {
         return r.top <= mid && r.bottom > mid;
       });
       if (now < 0) now = steps[0].getBoundingClientRect().top > mid ? -1 : steps.length - 1;
+      // The selector under the phone follows along, its thumb kept on the tab showing (re-measured each frame, so type loading or a resize can't leave it behind).
+      const tabs = [...document.querySelectorAll<HTMLElement>("[data-phone-tab]")];
+      const on = tabs[Math.max(0, now)];
+      const track = on?.parentElement;
+      if (on && track) {
+        const [x, w] = [`${on.offsetLeft}px`, `${on.offsetWidth}px`];
+        if (track.style.getPropertyValue("--x") !== x) track.style.setProperty("--x", x);
+        if (track.style.getPropertyValue("--w") !== w) track.style.setProperty("--w", w);
+      }
       if (now === active) return;
       active = now;
+      tabs.forEach((tab, k) => tab.setAttribute("aria-pressed", String(k === Math.max(0, now))));
       stop();
       screens.forEach((screen, k) => {
         const on = k === Math.max(0, now);
@@ -369,6 +401,26 @@ export default function PhoneScreens() {
         <div key={k} className={s.screen} data-screen="" role="img" aria-label={`The Healthier app: ${label}`}>
           <Chrome>{body}</Chrome>
         </div>
+      ))}
+    </div>
+  );
+}
+
+const TABS = ["Your case", "Your research", "Your guidance"];
+
+/** Under the phone: a screen to each step, the one showing marked; choosing one scrolls to its step. */
+export function PhoneTabs() {
+  const go = (k: number) => {
+    const step = document.querySelectorAll<HTMLElement>("[data-how-step]")[k];
+    step?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+  return (
+    <div className={s.tabs} role="group" aria-label="Phone screens">
+      <i className={s.thumb} aria-hidden="true" />
+      {TABS.map((label, k) => (
+        <button key={label} type="button" className={s.tab} data-phone-tab="" aria-pressed={k === 0} onClick={() => go(k)}>
+          {label}
+        </button>
       ))}
     </div>
   );

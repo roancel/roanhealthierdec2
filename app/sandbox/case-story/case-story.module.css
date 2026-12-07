@@ -624,6 +624,14 @@
     0 calc(32 * var(--u)) calc(64 * var(--u)) rgb(0 0 0 / 0.045);
 }
 
+/* The selector, centred under the phone, 28 below it. */
+.csHowTabs {
+  position: absolute;
+  left: calc(50% + 0.5 * var(--u));
+  top: calc(50% + 0.09 * var(--u) + 810.172 * 0.85 / 2 * var(--u) + 28 * var(--u));
+  transform: translateX(-50%);
+}
+
 /* Kerned type: every letter its own span, the font's pair kerning put back by hand, so none is applied twice. */
 .csStory [data-kerned] {
   font-kerning: none;

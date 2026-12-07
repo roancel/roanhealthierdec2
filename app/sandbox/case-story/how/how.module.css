@@ -612,8 +612,40 @@
   text-box: trim-both cap alphabetic;
 }
 
-.aliceHead [data-dim] {
+/* Lit a part at a time: Healthier helped Alice first, the rest dim; a screen's scroll on, the other way round. */
+.aliceHead [data-ch] {
+  transition: color 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aliceHead [data-dim],
+.alice[data-step="1"] .aliceHead [data-blue] {
   color: var(--dim);
+}
+
+.alice[data-step="1"] .aliceHead [data-dim] {
+  color: #fff;
+}
+
+/* Her headline's screen held through two screens' scroll, snapping to each. */
+.alice.aliceHeld {
+  height: 200svh;
+  overflow: visible;
+  scroll-snap-align: none;
+}
+
+.aliceStop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 100svh;
+  scroll-snap-align: start;
+}
+
+.aliceStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
 }
 
 /* Her photo: 588 by 596, against the right edge, in the middle of the screen; the picture 836 by 642 within it, centred, from its top. */

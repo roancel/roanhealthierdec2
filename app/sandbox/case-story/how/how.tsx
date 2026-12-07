@@ -39,8 +39,8 @@ const HERO: Run[][] = [
 
 /** Alice's headline, as kerned in Figma, its second half in the dim brown (2110:10443). */
 const ALICE_HEAD: Run[] = [
-  ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
-  ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e\n", -8],
+  ["H", -8, true], ["e", -6, true], ["a", -8, true], ["l", -6, true], ["t", -7, true], ["h", -8, true], ["ie", -7, true], ["r\n", -8, true],
+  ["he", -7, true], ["l", -9, true], ["p", -6, true], ["e", -5, true], ["d ", -8, true], ["A", -5, true], ["l", -8, true], ["i", -7, true], ["c", -6, true], ["e\n", -8, true],
   ["q", -8, "dim"], ["u", -7, "dim"], ["al", -8, "dim"], ["i", -6, "dim"], ["f", -1, "dim"], ["y ", -7, "dim"], ["f", -6, "dim"], ["or\n", -7, "dim"],
   ["a c", -7, "dim"], ["lin", -8, "dim"], ["i", -7, "dim"], ["c", -5, "dim"], ["al t", -7, "dim"], ["r", -5, "dim"], ["ial.", -7, "dim"],
 ];
@@ -55,15 +55,32 @@ const ALICE_STORY: [string, boolean][] = [
 
 /** Alice's case, a screen each, snapping one at a time: her headline and photo (Figma 2110:10327, 2110:10443), then her story (2110:10549). */
 function AliceCase() {
+  const ref = useRef<HTMLElement>(null);
+  // Held through two screens' scroll, snapping to each: its headline lit a part at a time, Healthier helped Alice, then qualify for a clinical trial. (Caliper).
+  useEffect(() => {
+    const section = ref.current!;
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const step = -section.getBoundingClientRect().top > innerHeight / 2 ? "1" : "0";
+      if (section.dataset.step !== step) section.dataset.step = step;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <>
-      <section className={s.alice} aria-label="A case study" data-under="blue">
-        <h2 className={s.aliceHead}>
-          <Kerned runs={ALICE_HEAD} />
-        </h2>
-        <div className={s.alicePhoto}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/case-story/how/alice.jpg" alt="Alice" />
+      <section ref={ref} className={`${s.alice} ${s.aliceHeld}`} aria-label="A case study" data-under="blue" data-step="0">
+        <i className={s.aliceStop} style={{ top: 0 }} aria-hidden="true" />
+        <i className={s.aliceStop} style={{ top: "100svh" }} aria-hidden="true" />
+        <div className={s.aliceStage}>
+          <h2 className={s.aliceHead}>
+            <Kerned runs={ALICE_HEAD} />
+          </h2>
+          <div className={s.alicePhoto}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/case-story/how/alice.jpg" alt="Alice" />
+          </div>
         </div>
       </section>
       <section className={`${s.alice} ${s.aliceStory}`} aria-label="Alice's story" data-under="blue">

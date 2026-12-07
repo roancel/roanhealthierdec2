@@ -200,7 +200,7 @@ const CHAPTERS: ReactNode[] = [
           // The trials simply named, what else there is to say beneath (Caliper).
           ["ETX‑636 Trial in Seattle", "26 miles away • Phase 1b enrolling"],
           ["RGT‑490 Trial in Los Angeles", "1,200 miles away • Phase 2 enrolling"],
-          ["Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer, doubling the time before cancer grew.", "U.S. FDA • 14 days ago"],
+          ["New treatment for ESR1 mutation", "Imlunestrant + abemaciclib • FDA approved 14 days ago"],
         ].map(([finding, source], k) => (
           <li key={k} {...row(k + 2)}>
             <p>{finding}</p>

@@ -38,12 +38,13 @@
 /* Motion: the curves from the animate skill (Emil Kowalski's), and how far things rise as they come in (none, for reduced motion). */
 .screens,
 .tabs {
-  /* Under every card with a background (Caliper): a super light stack of shadows, close and soft, lifting it barely off the page. */
+  /* Every card with a background (Caliper): a light stroke just inside its edge, and under it a super light stack of shadows, close and soft, lifting it barely off the page. */
   --lift:
-    0 calc(0.5 * var(--s)) calc(1 * var(--s)) rgb(0 0 0 / 0.02),
-    0 calc(2 * var(--s)) calc(4 * var(--s)) rgb(0 0 0 / 0.02),
-    0 calc(6 * var(--s)) calc(12 * var(--s)) rgb(0 0 0 / 0.025),
-    0 calc(16 * var(--s)) calc(32 * var(--s)) rgb(0 0 0 / 0.03);
+    inset 0 0 0 1px rgb(0 0 0 / 0.05),
+    0 calc(0.5 * var(--s)) calc(1 * var(--s)) rgb(0 0 0 / 0.012),
+    0 calc(2 * var(--s)) calc(4 * var(--s)) rgb(0 0 0 / 0.012),
+    0 calc(6 * var(--s)) calc(12 * var(--s)) rgb(0 0 0 / 0.015),
+    0 calc(16 * var(--s)) calc(32 * var(--s)) rgb(0 0 0 / 0.018);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --rise: 1;
@@ -258,8 +259,10 @@
   overflow: hidden;
 }
 
+/* In line with the rows under it, 19.2 from the card's side however wide it is; a little lower too (Caliper). */
 .cardHead {
-  width: calc(228.594 * var(--s));
+  width: 100%;
+  padding: calc(6.4 * var(--s)) calc(19.2 * var(--s)) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

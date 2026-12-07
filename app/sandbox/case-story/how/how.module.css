@@ -488,18 +488,14 @@
   /* Smaller (was 36) (Caliper). */
   gap: calc(1.25 * 28 * var(--u));
   font-size: calc(28 * var(--u));
-  font-weight: 400;
+  /* Bold, all three (Caliper). */
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
 
 .caseBody p {
   margin: 0;
-}
-
-/* Its first line, where the story starts, in Bold (Caliper). */
-.caseBody p:first-child {
-  font-weight: 700;
 }
 
 /* Its last line held to its baseline, so the foot's margin is the padding alone. */

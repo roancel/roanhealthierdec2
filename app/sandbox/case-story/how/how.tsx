@@ -65,7 +65,12 @@ function ReportStep() {
             <h3>Janet,</h3>
             <i className={s.reportMark} aria-hidden="true" />
           </header>
-          <p className={s.reportLede}>Here’s your research brief on ESR1 and PIK3CA.</p>
+          {/* Under her name, the brief's headline in its two tones, as in the phone. */}
+          <p className={s.reportLede}>
+            <span>Your research brief</span>
+            <br />
+            on ESR1 and PIK3CA.
+          </p>
           <section>
             <h4>What we found:</h4>
             <ul className={s.found}>

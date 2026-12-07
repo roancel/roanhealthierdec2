@@ -246,12 +246,17 @@
   mask: url(/case-story/mark.svg) center / contain no-repeat;
 }
 
+/* The brief's headline: Melange 500, "Your research brief" in the blue, the rest in black. */
 .reportLede {
-  margin: calc(4 * var(--u)) 0 0;
-  font: 400 calc(18 * var(--u)) / 1.2 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-  color: rgb(0 0 0 / 0.6);
+  margin: calc(-8 * var(--u)) 0 calc(8 * var(--u));
+  font: 500 calc(36 * var(--u)) / 1 "CS Melange", sans-serif;
+  letter-spacing: -0.04em;
+  color: #000;
   text-box: trim-both cap alphabetic;
+}
+
+.reportLede span {
+  color: #0090f8;
 }
 
 .report section {

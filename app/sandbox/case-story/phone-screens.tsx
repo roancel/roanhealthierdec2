@@ -242,6 +242,63 @@ const WORD = 32;
 const TYPING = 950;
 const STEP = 750;
 
+/** The chat's screen: status bar, head, the chat itself, the bar along the foot. Laid out in full, it is all one tall screen, nothing clipped. */
+function ChatScreen() {
+  return (
+  <div className={s.screen} data-on="">
+    <i className={s.island} aria-hidden="true" />
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className={s.status} src="/case-story/chat/status.png" alt="" />
+    <div className={s.head} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={s.back} src="/case-story/chat/back.svg" alt="" />
+      <span className={s.avatar}>JM</span>
+    </div>
+    <div className={s.scroller}>
+      <div className={s.content} data-content="">
+        {CHAPTERS.map((chapter, k) => (
+          <div key={k} className={s.chapter} data-chapter={k} data-label={TABS[k]}>
+            {chapter}
+          </div>
+        ))}
+      </div>
+    </div>
+    {/* The chat bar: where each question is typed before it's sent. */}
+    <div className={s.bar} aria-hidden="true">
+      <span className={s.barAdd} />
+      <span className={s.barField}>
+        <span data-draft="" />
+      </span>
+      <span className={s.barSend} />
+    </div>
+    <i className={s.home} aria-hidden="true" />
+  </div>
+  );
+}
+
+const ALL_SAID = "The Healthier app, one chat: Janet uploads her records; Healthier reads them, calls out what stands out, and flags two gene changes in a recent blood test. Deep research runs and returns a research brief on her treatment options. She asks what to tell her clinician: two questions, and the brief to share.";
+
+/** The whole chat on one page, every chapter said and every step done: to read and adjust it all at once. What's changed here is changed in the phone. */
+export function PhoneChatPage() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rootRef.current!;
+    for (const beat of root.querySelectorAll<HTMLElement>("[data-beat]")) beat.setAttribute("data-in", "");
+    for (const step of root.querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
+    for (const count of root.querySelectorAll<HTMLElement>("[data-count]")) {
+      const step = count.closest<HTMLElement>("[data-unit]")!;
+      count.textContent = `${step.dataset.read} ${step.dataset.unit}`;
+    }
+  }, []);
+  return (
+    <main className={s.page}>
+      <div ref={rootRef} className={`${s.screens} ${s.full}`} role="img" aria-label={ALL_SAID}>
+        <ChatScreen />
+      </div>
+    </main>
+  );
+}
+
 export default function PhoneScreens() {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -449,36 +506,9 @@ export default function PhoneScreens() {
       ref={rootRef}
       className={s.screens}
       role="img"
-      aria-label="The Healthier app, one chat: Janet uploads her records; Healthier reads them, calls out what stands out, and flags two gene changes in a recent blood test. Deep research runs and returns a research brief on her treatment options. She asks what to tell her clinician: two questions, and the brief to share."
+      aria-label={ALL_SAID}
     >
-      <div className={s.screen} data-on="">
-        <i className={s.island} aria-hidden="true" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.status} src="/case-story/chat/status.png" alt="" />
-        <div className={s.head} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.back} src="/case-story/chat/back.svg" alt="" />
-          <span className={s.avatar}>JM</span>
-        </div>
-        <div className={s.scroller}>
-          <div className={s.content} data-content="">
-            {CHAPTERS.map((chapter, k) => (
-              <div key={k} className={s.chapter} data-chapter={k}>
-                {chapter}
-              </div>
-            ))}
-          </div>
-        </div>
-        {/* The chat bar: where each question is typed before it's sent. */}
-        <div className={s.bar} aria-hidden="true">
-          <span className={s.barAdd} />
-          <span className={s.barField}>
-            <span data-draft="" />
-          </span>
-          <span className={s.barSend} />
-        </div>
-        <i className={s.home} aria-hidden="true" />
-      </div>
+      <ChatScreen />
     </div>
   );
 }

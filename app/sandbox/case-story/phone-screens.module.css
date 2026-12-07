@@ -942,3 +942,58 @@
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
 }
+
+/* ------------------------------------------------------------ the whole chat on one page */
+
+.page {
+  --u: 1.25px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 80px 24px 120px;
+  background: #209ef7;
+}
+
+/* The phone grown to hold all of it: nothing clipped, nothing waiting to come in. */
+.full {
+  position: relative;
+  inset: auto;
+  width: calc(377 * 0.85 * var(--u));
+  border-radius: calc(377 * 0.85 * 56 / 340 * var(--u));
+  overflow: hidden;
+  background: #fff;
+}
+
+.full .screen {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+}
+
+.full .scroller {
+  position: relative;
+  inset: auto;
+  padding: calc(92 * var(--s)) 0 calc(66 * var(--s));
+  overflow: visible;
+  mask: none;
+}
+
+/* Each chapter marked where it begins, with the step it belongs to. */
+.full .chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(19.2 * var(--s));
+  width: 100%;
+}
+
+.full .chapter::before {
+  content: attr(data-label);
+  align-self: stretch;
+  padding-top: calc(8 * var(--s));
+  border-top: 1px dashed rgb(0 144 248 / 0.5);
+  color: #0090f8;
+  font: 500 calc(8 * var(--s)) / 1 "CS Melange", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

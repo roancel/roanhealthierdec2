@@ -243,7 +243,7 @@ function BriefSheet() {
         <span className={s.blue}>Your research brief</span> on ESR1 and PIK3CA.
       </h3>
       <section className={s.reportFound}>
-        <b>What we found</b>
+        <b>What we found:</b>
         {/* As points, ticked as the chat's are, each with its source (Caliper). */}
         <ul className={s.points}>
           {[

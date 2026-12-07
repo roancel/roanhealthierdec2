@@ -1456,6 +1456,8 @@
 
 .sheet[data-open] .sheetPanel {
   transform: none;
+  /* Open, it takes the pointer, so a comment pinned on it lands on it rather than the chat behind. */
+  pointer-events: auto;
 }
 
 /* Its grabber. */

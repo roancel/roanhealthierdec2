@@ -653,8 +653,9 @@
   inset: 0;
   /* Not full white: a more opaque white than the track (Caliper). */
   background: rgb(255 255 255 / 0.32);
-  /* Straight to the tab showing, no slide (Caliper). */
+  /* Sliding across to the tab showing, not blinking there (Caliper): on-screen movement, so ease-in-out. */
   clip-path: inset(calc(4 * var(--u)) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(4 * var(--u)) var(--x, 0px) round 999px);
+  transition: clip-path 380ms var(--ease-in-out);
 }
 
 .tab {
@@ -672,7 +673,8 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  /* No flash of colour when it's clicked or tapped (Caliper). */
+  /* Its colour changing with the pill as it slides under it, rather than at once; no flash of colour when it's clicked or tapped (Caliper). */
+  transition: color 380ms var(--ease-in-out);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }

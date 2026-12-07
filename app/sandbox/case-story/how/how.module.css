@@ -52,7 +52,9 @@
   position: absolute;
   left: calc(32 * var(--u));
   top: calc(98 * var(--u));
-  width: calc(807.819 * var(--u));
+  /* Its lines broken as set, never by the box: up to the blue, less the margin, so our three-line headlines (widest about 851) fit. */
+  width: calc(853 * var(--u));
+  white-space: nowrap;
   margin: 0;
   font: 900 calc(133 * var(--u)) / 0.8 "HIW Head", sans-serif;
   letter-spacing: -0.07em;
@@ -61,8 +63,34 @@
   word-break: break-word;
 }
 
+/* "How it works:", held still over the steps; their headlines one line (106.4) under it. */
 .label {
+  position: fixed;
+  z-index: 2;
   color: #8f8e83;
+  pointer-events: none;
+}
+
+.title {
+  top: calc((98 + 133 * 0.8) * var(--u));
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The selector, small (85%), 24 under the phone, centred. */
+.tabs {
+  --u: calc(min(100vw / 1512, 100svh / 982) * 0.85);
+  position: absolute;
+  left: 50%;
+  top: calc(50% + (335 + 24) * min(100vw / 1512, 100svh / 982));
+  translate: -50%;
 }
 
 /* The two cards, side by side, 24 apart, at 651 from the top: as tall as the taller one. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import PhoneScreens from "../phone-screens";
+import PhoneScreens, { PhoneTabs } from "../phone-screens";
 import { Kerned, kern, type Run } from "../kerning";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
@@ -16,9 +16,9 @@ const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -
  */
 const TITLES: Run[][] = [
   [["T", -12], ["e", -7], ["l", -9], ["l ", -7], ["u", -7], ["s ", -7], ["a", -8], ["b", -5], ["o", -7], ["u", -6], ["t\ny", -7], ["o", -7], ["u", -9], ["r ", -7], ["c", -5], ["as", -7], ["e", -8], [".", -7]],
-  // Two lines each, as the first: at 133 only two fit over the cards, so their words cut down to what fits the headline's 807.8.
-  [["Your report,\nin 24 hours.", -7]],
-  [["We guide you\nevery step.", -7]],
+  // Our own headlines for these two, as on the case story (Caliper).
+  [["You’ll get an\nin depth report\nwithin 24 hours", -7]],
+  [["We’ll guide you\nat any point\nin your case.", -7]],
 ];
 
 /** The two cards under each headline: their heading and what's said under it. Icons as drawn for the first step, kept for all three. */
@@ -77,14 +77,15 @@ export default function HowItWorks() {
       </header>
 
       <main className={s.grid} aria-label="How it works">
+        {/* "How it works:" held in place as the steps go by under it (Caliper); each step's headline on the lines after it. */}
+        <p className={`${s.head} ${s.label}`} aria-hidden="true">
+          <Kerned runs={LABEL} />
+        </p>
         <div className={s.steps}>
           {TITLES.map((title, i) => (
             <section key={i} className={s.step} data-how-step="">
-              <h2 className={s.head}>
-                <span className={s.label}>
-                  <Kerned runs={LABEL} />
-                </span>
-                <br />
+              <h2 className={`${s.head} ${s.title}`}>
+                <span className={s.hidden}>How it works: </span>
                 <Kerned runs={title} />
               </h2>
               <div className={s.cards}>
@@ -109,6 +110,10 @@ export default function HowItWorks() {
             <img src="/case-story/how/bg.png" alt="" className={s.bg} />
             <div className={s.phone}>
               <PhoneScreens />
+            </div>
+            {/* The steps' selector, small, under the phone (Caliper). */}
+            <div className={s.tabs}>
+              <PhoneTabs />
             </div>
           </div>
         </div>

@@ -42,7 +42,7 @@
 .partners {
   position: absolute;
   left: calc(32 * var(--u));
-  top: calc(98 * var(--u));
+  top: calc(32 * var(--u));
   color: #fff;
 }
 
@@ -153,11 +153,11 @@
 }
 
 /* The headline: 133 ExtraBlack, leading 0.8, trimmed to its capitals and baseline as in Figma; "How it works:" in grey, the rest in black.
-   At 32 from the left as there; its capitals 32 under the menu's mark (32 + 34 + 32), where Figma had them at 39. */
+   In the corner, its capitals 32 from the top as from the left (the menu gone for now). */
 .head {
   position: absolute;
   left: calc(32 * var(--u));
-  top: calc(98 * var(--u));
+  top: calc(32 * var(--u));
   /* Its lines broken as set, never by the box: up to the blue, less the margin, so our three-line headlines (widest about 851) fit. */
   width: calc(853 * var(--u));
   white-space: nowrap;
@@ -556,7 +556,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(98 * var(--u)) calc(32 * var(--u)) calc(48 * var(--u));
+  padding: calc(32 * var(--u)) calc(32 * var(--u)) calc(48 * var(--u));
   /* The blue the report's gradient ends on, so the two run on as one (Caliper). */
   background: #3474f6;
   color: #fff;

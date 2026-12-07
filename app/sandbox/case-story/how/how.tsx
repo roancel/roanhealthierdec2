@@ -178,7 +178,8 @@ export default function HowItWorks() {
   // The menu: white over the blue, as on the case story (Caliper). What's under its line says which: the statements and the steps are light, the globes and the case study blue,
   // the report light at its pale top and blue once its gradient has deepened. Its right end, white over the blue half behind the phone, only beside the steps.
   useEffect(() => {
-    const nav = navRef.current!;
+    const nav = navRef.current;
+    if (!nav) return;
     const root = rootRef.current!;
     let frame = 0;
     const tick = () => {
@@ -230,6 +231,7 @@ export default function HowItWorks() {
 
   return (
     <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
+      {/* The menu, gone for now (Caliper): everything that sat under it up in the corner, 32 from the top as from the left.
       <header ref={navRef} className={cs.csNav} data-tone="light" data-links="true" data-end="">
         <div className={cs.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>
         <Link href="/" aria-label="Healthier home" className={cs.csMark} />
@@ -243,6 +245,7 @@ export default function HowItWorks() {
           <a href="/landing#case" className={cs.csStart}>Get started</a>
         </div>
       </header>
+      */}
 
       {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
       {HERO.map((runs, i) => (

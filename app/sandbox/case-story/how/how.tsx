@@ -4,9 +4,31 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import PhoneScreens, { PhoneTabs, FOUND, OPTIONS } from "../phone-screens";
 import { Kerned, kern, typeTo, type Run } from "../kerning";
-import { STATEMENTS } from "../case-story";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
+
+/** px at 133 as in Figma, in percent of the size. */
+const at133 = (px: number) => (px / 133) * 100;
+const T8 = at133(-10.64);
+const T6 = at133(-7.98);
+const T5 = at133(-6.65);
+const T7 = at133(-9.31);
+const T9 = at133(-11.97);
+const T4 = at133(-5.32);
+
+/**
+ * The hero's two headlines, ExtraBlack 133 at 0.8, the lead in the grey and the rest in black.
+ * The second exactly as kerned in Figma (2110:9956), its lines as set there; the first in its type and the headline's usual -7%, its lines balanced to the same width.
+ */
+const HERO: Run[][] = [
+  [["The world of medical research", -7, true], [" is advancing faster now than ever before.", -7]],
+  [
+    ["H", T8, true], ["e", T6, true], ["a", T8, true], ["l", T5, true], ["t", T7, true], ["h", T9, true], ["ier ", T7, true],
+    ["p", T7], ["u", T5], ["t", T6], ["s t", T7], ["h", T6], ["e wo", T7], ["r", T6], ["ld\n", T7],
+    ["o", T6], ["f ", T7], ["f", T6], ["r", T5], ["o", T7], ["n", T6], ["tier m", T7], ["e", T5], ["d", T9], ["ic", T7], ["i", T9], ["ne to\n", T7],
+    ["wo", T7], ["r", T6], ["k on ", T7], ["y", T8], ["o", T7], ["u", T9], ["r ", T7], ["c", T4], ["a", T7], ["s", T6], ["e.", T7],
+  ],
+];
 
 /** "How it works:", in grey, its letter spacing as set in Figma (2084:8300): px at 133, given here in percent of the size. */
 const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -6], [":", -6]];
@@ -210,9 +232,9 @@ export default function HowItWorks() {
       </header>
 
       {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
-      {STATEMENTS.map(({ width, runs }, i) => (
+      {HERO.map((runs, i) => (
         <section key={i} className={s.statement} data-statement="" data-under="light">
-          <h2 className={cs.csStatement} data-type="" style={{ width: `calc(${width} * var(--u))` }}>
+          <h2 className={`${s.hero} ${i === 0 ? s.heroBalanced : ""}`} data-type="">
             <Kerned runs={runs} />
           </h2>
         </section>

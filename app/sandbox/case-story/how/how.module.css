@@ -37,6 +37,31 @@
   scroll-snap-align: start;
 }
 
+/* The hero's headlines, as in Figma (2110:9956): Circular XX ExtraBlack 133, leading 0.8, trimmed to its capitals and baseline, 1445 wide;
+   the lead in the grey, the rest black. At the page's margin, in the middle of the screen. Each letter's spacing as set there (kern() puts the font's pairs back on top). */
+.hero {
+  position: absolute;
+  left: calc(32 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(1445 * var(--u));
+  margin: 0;
+  font: 900 calc(133 * var(--u)) / 0.8 "HIW Head", sans-serif;
+  color: #000;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.hero [data-blue] {
+  color: var(--tone);
+}
+
+/* The first, with no lines set: broken where they balance, within the same width. */
+.heroBalanced {
+  white-space: normal;
+  text-wrap: balance;
+}
+
 /* The band of globes, a screen, as a still for now: the glass globes on grey (a test render). */
 .orbs {
   position: relative;

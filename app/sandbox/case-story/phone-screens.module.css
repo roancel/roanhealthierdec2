@@ -1633,3 +1633,32 @@
     transform: translateY(-50%);
   }
 }
+
+/* The brief's close, top left of its card: an X in a soft grey circle, the card a little taller for it. */
+.briefClose {
+  position: relative;
+  flex: none;
+  width: calc(25.6 * var(--s));
+  height: calc(25.6 * var(--s));
+  margin: calc(-6.4 * var(--s)) 0 calc(-3.2 * var(--s)) calc(-4.8 * var(--s));
+  border-radius: 50%;
+  background: #f2f2f2;
+}
+
+.briefClose::before,
+.briefClose::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(10.4 * var(--s));
+  height: calc(1.6 * var(--s));
+  border-radius: 999px;
+  background: #1e1e1e;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.briefClose::after {
+  rotate: -45deg;
+}

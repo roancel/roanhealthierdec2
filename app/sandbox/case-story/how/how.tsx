@@ -24,7 +24,7 @@ const HERO: Run[][] = [
   // As kerned in Figma (2099:1531), its lines as set there: -8% throughout, some letters at their own (Figma's export gives those in px at 16, so -0.48 is -3%: measured, it sets the lines 1154, 1177 and 1255 wide, as Figma's own render).
   [
     ["T", -3, true], ["h", -7, true], ["e wo", -8, true], ["r", -6, true], ["ld ", -8, true], ["o", -7, true], ["f ", -8, true],
-    ["m", -7, true], ["e", -6, true], ["d", -8, true], ["i", -7, true], ["c", -6, true], ["al\n", -8, true],
+    ["m", -7, true], ["e", -6, true], ["d", -9, true], ["i", -7, true], ["c", -6, true], ["al\n", -8, true],
     ["r", -6, true], ["ese", -7, true], ["a", -8, true], ["r", -6, true], ["c", -8, true], ["h", -8, true], [" ", -8], ["i", -7], ["s ", -8],
     ["ad", -7], ["va", -8], ["n", -7], ["c", -8], ["i", -9], ["n", -7], ["g\n", -8],
     ["f", -6], ["a", -8], ["s", -6], ["t", -7], ["er ", -8], ["t", -8], ["han e", -8], ["ve", -8], ["r ", -8], ["be", -7], ["f", -6], ["o", -8], ["r", -6], ["e.", -8],
@@ -275,7 +275,7 @@ export default function HowItWorks() {
           <p>Built in collaboration with top institutions:</p>
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/case-story/openai.png" alt="OpenAI" className={s.openai} />
+            <img src="/case-story/how/openai-tight.png" alt="OpenAI" className={s.openai} />
             <span className={s.stanford} role="img" aria-label="Stanford Medicine">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/case-story/stanford-a.svg" alt="" style={{ left: "28.72%", top: "68.19%", width: "71.28%", height: "29.49%" }} />

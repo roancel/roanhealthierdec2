@@ -79,24 +79,24 @@
   gap: calc(40 * var(--u));
 }
 
+/* All three the same height, their ink edge to edge (Caliper): OpenAI cropped to its wordmark, Mayo already tight, Stanford's lockup as drawn. */
 .openai,
 .mayo,
 .stanford {
   display: block;
-  width: calc(120 * var(--u));
+  height: calc(28 * var(--u));
+  width: auto;
   filter: url(#how-white);
   mix-blend-mode: plus-lighter;
 }
 
 .openai {
-  height: calc(34 * var(--u));
-  object-fit: cover;
   opacity: 0.5;
 }
 
 .stanford {
   position: relative;
-  height: calc(32.955 * var(--u));
+  width: calc(28 * 120 / 32.955 * var(--u));
 }
 
 .stanford img {
@@ -105,8 +105,6 @@
 }
 
 .mayo {
-  height: calc(25.299 * var(--u));
-  object-fit: cover;
   opacity: 0.5;
 }
 
@@ -218,14 +216,20 @@
   position: relative;
 }
 
-/* Along the card's foot, no margin: a stroke that fills, left to right, as the phone plays the card's part. */
+/* Along the card's top, no margin: a stroke that fills, left to right, as the phone plays the card's part; there only while it does, gone once it's full (Caliper). */
 .progress {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
   height: calc(3 * var(--u));
   background: rgb(0 0 0 / 0.06);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.progress[data-on] {
+  opacity: 1;
 }
 
 .progress i {
@@ -271,6 +275,8 @@
   opacity: 0.6;
   text-box: trim-both cap alphabetic;
   word-break: break-word;
+  /* Its lines balanced, no ragged last word (Caliper). */
+  text-wrap: balance;
 }
 
 /* The blue half: #1f84ff under the photograph, blurred as there, held while the steps scroll by. */

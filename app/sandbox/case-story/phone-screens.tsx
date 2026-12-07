@@ -246,6 +246,8 @@ function Brief() {
 function BriefSheet() {
   return (
     <div className={s.report}>
+      {/* Its way out, top left (Caliper): an X in a soft circle. */}
+      <span className={s.briefClose} aria-hidden="true" />
       <small className={s.kicker}>Research brief • Safety checked</small>
       <h3 className={s.headline}>
         <span className={s.blue}>Your research brief</span> on ESR1 and PIK3CA.
@@ -503,20 +505,26 @@ export default function PhoneScreens() {
     };
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     /**
-     * The bars on the step's two cards beside the phone ([data-progress="step-card"]), each full as its part of the chapter is done: at once, or filling over ms after delay.
+     * The bars on the step's two cards beside the phone ([data-progress="step-card"]): each shown as its part of the chapter starts, filling over ms after delay, and gone once full.
+     * Set at once (a chapter simply put there, or set back), they're simply not there.
      */
-    const bar = (k: number, c: number, full: number, ms = 0, delay = 0) => {
+    const bar = (k: number, c: number, ms = 0, delay = 0) => {
       const el = document.querySelector<HTMLElement>(`[data-progress="${k}-${c}"]`);
       if (!el) return;
+      const track = el.parentElement!;
       el.style.transition = "none";
-      if (ms) {
-        el.style.transform = "scaleX(0)";
-        void el.offsetWidth;
-        el.style.transition = `transform ${ms}ms linear ${delay}ms`;
-      }
-      el.style.transform = `scaleX(${full})`;
+      el.style.transform = "scaleX(0)";
+      track.removeAttribute("data-on");
+      if (!ms) return;
+      void el.offsetWidth;
+      at(delay, () => {
+        track.setAttribute("data-on", "");
+        el.style.transition = `transform ${ms}ms linear`;
+        el.style.transform = "scaleX(1)";
+      });
+      at(delay + ms + 250, () => track.removeAttribute("data-on"));
     };
-    const bars = (k: number, full: number) => [0, 1].forEach((c) => bar(k, c, full));
+    const bars = (k: number) => [0, 1].forEach((c) => bar(k, c));
     const beatsOf = (k: number) => [...chapters[k].querySelectorAll<HTMLElement>("[data-beat]")];
     /** The buttons a chapter presses: the last chapter's, if it opens with a tap. */
     const tappedBy = (k: number) =>
@@ -747,8 +755,8 @@ export default function PhoneScreens() {
         }
         if (!split && (kind === "connect" || kind === "research")) split = t;
       });
-      bar(k, 0, 1, split, 0);
-      bar(k, 1, 1, t - split, split);
+      bar(k, 0, split, 0);
+      bar(k, 1, t - split, split);
     };
 
     /** To a step: on from where the chat was, or back to the end of that step's chapter. */
@@ -757,7 +765,7 @@ export default function PhoneScreens() {
       if (k < 0) {
         chapters.forEach((_, c) => {
           hide(c);
-          bars(c, 0);
+          bars(c);
         });
         lift(0, true);
         shown = -1;
@@ -767,20 +775,20 @@ export default function PhoneScreens() {
         // Anything before it all said (finishing a chapter cut short), then this one played, or simply there for those who would rather nothing moved.
         for (let c = 0; c < k; c++) {
           showNow(c);
-          bars(c, 1);
+          bars(c);
         }
-        for (let c = k + 1; c < chapters.length; c++) bars(c, 0);
+        for (let c = k + 1; c < chapters.length; c++) bars(c);
         lift(k > 0 ? endOf(k - 1) : 0);
         // Reduced motion plays it too, gentler: its styles take out every rise, slide and glide, and leave the fades.
         play(k);
       } else {
         for (let c = chapters.length - 1; c > k; c--) {
           hide(c);
-          bars(c, 0);
+          bars(c);
         }
         for (let c = 0; c <= k; c++) {
           showNow(c);
-          bars(c, 1);
+          bars(c);
         }
         lift(endOf(k));
       }

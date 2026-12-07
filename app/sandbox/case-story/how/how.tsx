@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import PhoneScreens, { PhoneTabs, FOUND, OPTIONS } from "../phone-screens";
 import { Kerned, kern, type Run } from "../kerning";
+import { STATEMENTS } from "../case-story";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
 
@@ -153,6 +154,19 @@ export default function HowItWorks() {
           <a href="/landing#case" className={cs.csStart}>Get started</a>
         </div>
       </header>
+
+      {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
+      {STATEMENTS.map(({ width, runs }, i) => (
+        <section key={i} className={s.statement}>
+          <h2 className={cs.csStatement} style={{ width: `calc(${width} * var(--u))` }}>
+            <Kerned runs={runs} />
+          </h2>
+        </section>
+      ))}
+      <section className={s.orbs} aria-label="Healthier researches your case">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/case-story/how/orbs.jpg" alt="" />
+      </section>
 
       <main className={s.grid} aria-label="How it works">
         <div className={s.steps}>

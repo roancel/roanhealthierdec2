@@ -10,7 +10,7 @@ import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
 /** The two things said first, one screen each, three lines each in a balanced rag (short, long, middling): the words that matter in black, the rest in blue. -4% throughout for now, to be kerned more closely. */
-const STATEMENTS: { width: number; runs: Run[] }[] = [
+export const STATEMENTS: { width: number; runs: Run[] }[] = [
   {
     width: 1404,
     runs: [["The world of medical\nresearch is", -4], [" advancing faster\nnow than ever before.", -4, true]],

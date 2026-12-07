@@ -30,6 +30,29 @@
   min-height: 100svh;
 }
 
+/* Each statement a screen, snapping, set as on the case story. */
+.statement {
+  position: relative;
+  height: 100svh;
+  scroll-snap-align: start;
+}
+
+/* The band of globes, a screen, as a still for now: the case story's band captured once its globes have gathered. */
+.orbs {
+  position: relative;
+  height: 100svh;
+  scroll-snap-align: start;
+  overflow: clip;
+  background: #0a5fc8;
+}
+
+.orbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* The steps on the left; the blue half, 595 wide, on the right. */
 .grid {
   display: grid;

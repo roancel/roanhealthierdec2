@@ -473,6 +473,31 @@ export const INSTANCES: Instance[] = [
       backdrop: { ...(pyrex.set.backdrop ?? {}), gradientDispersion: 0.022 /* a touch of the colors splitting in the gradient too, not only the words (0.012 on the others) */,
         // The white between the strips 7% taller, the strip as it was: the repeat longer (300 to 310.6), the strip's shares of it smaller to match.
         gradientScale: 310.6, stripCore: 0.0805, stripReach: 0.2463, stripSliverWidth: 0.0062 } } });
+    // Pyrex white, calmer: every effect turned down rather than any taken away (it read as comically dramatic). The look before kept, archived, as Pyrex white bold.
+    {
+      const bold = INSTANCES[at + 2];
+      INSTANCES.push({ name: "Pyrex white bold", archived: true, set: bold.set });
+      bold.set = {
+        ...bold.set,
+        backdrop: {
+          ...(bold.set.backdrop ?? {}),
+          gradientRefract: 0.6 /* the gradient less of what the glass shows (0.92): the page and the research through it more */,
+          depth: 1.2 /* the gradient as if nearer behind the glass (2): bent less steeply, the strip less squeezed into the rim */,
+          gradientDispersion: 0.015 /* (0.022) */,
+        },
+        day: { ...(bold.set.day ?? {}), page: "#f1f4f9" /* the glass's own inside near the white of the page (Pyrex's near black greyed it all, once the gradient was less of it) */ },
+        glass: {
+          ...(bold.set.glass ?? {}),
+          refraction: 1.12 /* the glass bending less (1.2) */,
+          saturation: 1 /* (1.3) */,
+          inkOver: 0.6 /* (0.85) */,
+          gloss: 0.35 /* (0.5) */,
+          wallLine: 0.7, wallDark: 0.3, wallHaze: 0.12 /* the layered edge quieter (1.1, 0.55, 0.22) */,
+          rimShade: 0.6 /* (1) */,
+          softbox: 0.2, texture: 0.2 /* (0.35, 0.35) */,
+        },
+      };
+    }
     // Pyrex white inverse: Pyrex white with its gradient turned back over, Glass strip's own (a white strip, black about it), right through the glass.
     const white = INSTANCES[at + 2];
     INSTANCES.splice(at + 3, 0, { name: "Pyrex white inverse", set: { ...white.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientRim: 0, gradientInner: 0 } } });

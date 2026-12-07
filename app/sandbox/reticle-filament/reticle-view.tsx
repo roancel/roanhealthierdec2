@@ -349,7 +349,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
             <span>Tell us about your case.</span>
             <i aria-hidden="true" data-bend-box="">
               <svg viewBox="0 0 16 16" width="16" height="16">
-                <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M3 8h9.5M8.4 3.8 12.6 8l-4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </i>
           </a>

@@ -483,7 +483,7 @@ export const INSTANCES: Instance[] = [
 }
 
 // In the bar: One orb, Glass strip, its inverse, Pyrex, Pyrex white and its inverse. The rest (Petri dish too) archived.
-const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse", "Pyrex cast"];
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {

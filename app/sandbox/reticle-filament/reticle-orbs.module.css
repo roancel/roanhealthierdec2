@@ -1711,15 +1711,16 @@
   top: 50%;
   z-index: 25;
   display: grid;
-  justify-items: center;
-  gap: 32px;
+  /* The headline and the button flush left. */
+  justify-items: start;
+  gap: 28px;
   width: min(640px, 100vw - 48px);
   transform: translate(-50%, -50%);
 }
 
 .caseIntro h1 {
   margin: 0;
-  text-align: center;
+  text-align: left;
   color: #fff;
   /* A soft shade behind the words, so they read over a white orb too. */
   text-shadow: 0 0 18px rgb(0 50 75 / 55%), 0 1px 3px rgb(0 40 60 / 35%);
@@ -1729,23 +1730,19 @@
   text-wrap: balance;
 }
 
-/* Tell us about your case: the glassy pill of Figma 1965:2227, widened into a chat prompt with a send button at its end. */
+/* Tell us about your case: a button, as wide as its words, solid (white on the dark pages, ink on the light), its arrow at the end. */
 .caseButton {
-  width: min(560px, 100%);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 12px 12px 28px;
-  min-height: 64px;
+  gap: 14px;
+  padding: 8px 8px 8px 24px;
+  min-height: 52px;
   box-sizing: border-box;
   border-radius: 56px;
-  /* Figma's white at 20%, added (plus-lighter) to the page where it sits (#00678F, halfway down), worked out as solid colors:
-     the same on the page, and still there over an orb, where adding white to white would lose it. */
-  background: var(--case-bg, #339ac2);
+  background: #fff;
   box-shadow: 0 6px 24px rgb(0 36 50 / 18%);
-  color: var(--case-ink, #8fecff);
-  font: 600 19.204px/1.25 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: #0b0c10;
+  font: 600 17px/1.25 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
   letter-spacing: -0.192px;
   white-space: nowrap;
   text-decoration: none;
@@ -1759,11 +1756,11 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #fff;
-  color: #00678f;
+  background: #0b0c10;
+  color: #fff;
 }
 
 /* Built in collaboration with: a small frosted card, centred at the top, the logos in white. */
@@ -1847,12 +1844,12 @@
 }
 .stage[data-light] .caseButton {
   box-shadow: none;
-  background: rgb(0 0 0 / 6%);
-  color: rgb(0 0 0 / 45%);
-}
-.stage[data-light] .caseButton i {
   background: #0b0c10;
   color: #fff;
+}
+.stage[data-light] .caseButton i {
+  background: #fff;
+  color: #0b0c10;
 }
 .stage[data-light] .partners {
   box-shadow: none;

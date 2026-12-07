@@ -277,6 +277,10 @@ export default function CaseStory() {
           <a href="/landing">What you get</a>
           <a href="/landing">FAQ</a>
         </nav>
+        <div className={styles.csNavEnd}>
+          <a href="/landing">Log in</a>
+          <a href="/landing#case" className={styles.csStart}>Get started</a>
+        </div>
       </header>
 
       {/* The three statements on one held screen, three snaps long. Each snap pushes what was said up and greys it, all in one move, and the next types in where it was.

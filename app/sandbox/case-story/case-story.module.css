@@ -108,6 +108,65 @@
   opacity: 0.6;
 }
 
+/* Top right: Log in, and the Get started pill, 32 from the top and the right as the mark is from the top and the left, and as tall as it. In with the links. */
+.csNavEnd {
+  position: absolute;
+  right: calc(32 * var(--u));
+  top: calc(32 * var(--u));
+  height: calc(34 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  font-size: max(12px, calc(15 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition: opacity 400ms ease, transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 400ms;
+}
+
+.csNav[data-links="true"] .csNavEnd {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity 400ms ease, transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
+}
+
+.csNavEnd a {
+  color: #999;
+  text-decoration: none;
+}
+
+.csNavEnd a:hover {
+  opacity: 0.6;
+}
+
+.csNavEnd .csStart {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(16 * var(--u));
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+}
+
+.csNavEnd .csStart:hover {
+  opacity: 0.8;
+}
+
+/* Over the blue band: white, the pill white with blue words. */
+.csNav[data-tone="blue"] .csNavEnd a {
+  color: #fff;
+}
+
+.csNav[data-tone="blue"] .csNavEnd .csStart {
+  background: #fff;
+  color: var(--blue);
+}
+
 /* A held screen: it stays while the page scrolls the length of its track, which snaps at each stop. */
 .csTrack {
   position: relative;

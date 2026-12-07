@@ -511,6 +511,13 @@ export const INSTANCES: Instance[] = [
 const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
+/** The instance the page opens on (else the first in the bar). */
+export const LANDING = "Pyrex white";
+export const landingIndex = () => {
+  const at = INSTANCES.findIndex((i) => i.name === LANDING && !i.archived);
+  return at >= 0 ? at : Math.max(0, INSTANCES.findIndex((i) => !i.archived));
+};
+
 export function applyInstance(dials: Dials, instance: Instance) {
   for (const panel of PANELS) {
     const kit = dials[panel];

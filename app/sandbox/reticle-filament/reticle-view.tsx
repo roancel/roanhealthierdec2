@@ -6,7 +6,7 @@ import { createDialRoot } from "dialkit/vanilla";
 import "dialkit/vanilla/styles.css";
 import { mountReticleControls } from "./controls";
 import { DIAL_LABELS } from "./dial-motion";
-import { applyInstance, captureInstance, INSTANCES, loadSavedInstances, storeSavedInstances, type Instance } from "./instances";
+import { applyInstance, landingIndex, captureInstance, INSTANCES, loadSavedInstances, storeSavedInstances, type Instance } from "./instances";
 import { entranceFrames } from "./entrance";
 import { createOrbs } from "./orbs";
 import PhoneScreen from "./phone-screen";
@@ -69,7 +69,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const dialsRef = useRef<ReturnType<typeof mountReticleControls>>(null);
   const [saved, setSaved] = useState<Instance[]>([]);
   // Opens on the first instance in the bar (not one in the archive).
-  const [current, setCurrent] = useState(Math.max(0, INSTANCES.findIndex((i) => !i.archived)));
+  const [current, setCurrent] = useState(landingIndex);
   const [archiveOpen, setArchiveOpen] = useState(false);
   // What the phone shows.
   const [app, setApp] = useState("Research");
@@ -223,8 +223,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     const shades = () => (isDay() ? day.values : page.values);
     const dials = mountReticleControls(() => play());
     dialsRef.current = dials;
-    // Starts on the first instance.
-    applyInstance(dials, INSTANCES.find((i) => !i.archived) ?? INSTANCES[0]);
+    // Opens on the landing instance (Pyrex white).
+    applyInstance(dials, INSTANCES[landingIndex()]);
     const { appearance, entrance, page, day } = dials;
     const readMode = () => {
       themeRef.current = appearance.values.lightMode ? "light" : "dark";

@@ -165,7 +165,8 @@
 .said {
   position: relative;
   width: calc(222.277 * var(--s));
-  font: 400 calc(12.766 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  /* 1.2, tighter than Figma's 1.3 (Caliper). */
+  font: 400 calc(12.766 * var(--s)) / 1.2 "CS Diatype", sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
 }

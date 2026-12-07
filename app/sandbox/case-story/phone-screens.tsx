@@ -90,19 +90,24 @@ function Ask({ children, files }: { children: string; files?: [string, string][]
  */
 function Pill({ children, tone, tap }: { children: string; tone?: "light" | "blue"; tap?: { busy: string; done: string } }) {
   const className = `${s.pill} ${tone === "light" ? s.pillLight : tone === "blue" ? s.pillBlue : ""}`;
-  if (!tap) return <span className={className}>{children}</span>;
+  if (!tap)
+    return (
+      <span className={className}>
+        <span className={s.pillText}>{children}</span>
+      </span>
+    );
   return (
     <span className={`${className} ${s.pillTap}`} data-tap="">
       <span className={s.pillLabel} data-label="idle">
-        {children}
+        <span className={s.pillText}>{children}</span>
       </span>
       <span className={s.pillLabel} data-label="busy">
         <i className={s.pillSpin} aria-hidden="true" />
-        {tap.busy}
+        <span className={s.pillText}>{tap.busy}</span>
       </span>
       <span className={s.pillLabel} data-label="done">
         <i className={s.pillCheck} aria-hidden="true" />
-        {tap.done}
+        <span className={s.pillText}>{tap.done}</span>
       </span>
       <i className={s.touch} aria-hidden="true" />
     </span>
@@ -213,13 +218,15 @@ const CHAPTERS: ReactNode[] = [
       <b {...row(1)}>Your treatment options</b>
       <ol>
         {[
-          // The trials simply named, what else there is to say beneath (Caliper).
-          ["ETX‑636 Trial in Seattle", "Targets ESR1 mutations like yours"],
-          ["RGT‑490 Trial in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
-          ["New treatment for ESR1 mutation", "Imlunestrant + abemaciclib • FDA approved 14 days ago"],
-        ].map(([finding, source], k) => (
+          // Each in two tones, as the headlines: what kind of thing in blue, which one in black; what else there is to say beneath (Caliper).
+          ["New trial:", "ETX‑636 in Seattle", "Targets ESR1 mutations like yours"],
+          ["New trial:", "RGT‑490 in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
+          ["New treatment:", "Imlunestrant + abemaciclib", "For ESR1 mutations • FDA approved 14 days ago"],
+        ].map(([kind, which, source], k) => (
           <li key={k} {...row(k + 2)}>
-            <p>{finding}</p>
+            <p>
+              <span className={s.blue}>{kind}</span> {which}
+            </p>
             <small>{source}</small>
           </li>
         ))}

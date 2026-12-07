@@ -158,7 +158,8 @@
   margin: 0;
   width: calc(264.8 * var(--s));
   font: 700 calc(25.6 * var(--s)) / 1.05 "Circular XX", sans-serif;
-  letter-spacing: -0.03em;
+  /* -1% tighter than it was (Caliper). */
+  letter-spacing: -0.04em;
   text-box: trim-both cap alphabetic;
 }
 
@@ -312,6 +313,12 @@
   letter-spacing: -0.01em;
 }
 
+/* A button's words trimmed to their capitals and baseline, so they sit in its middle with as much above as below. */
+.pillText {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
 .pillLight {
   background: #fff;
   color: #1e1e1e;
@@ -328,8 +335,9 @@
 .bubble {
   position: relative;
   margin: 0 0 calc(-7.2 * var(--s));
-  /* Even all round, to the letters: Melange sits low in its line, so less above than below, and the sides less their side-bearing. */
-  padding: calc(6.4 * var(--s)) calc(8 * var(--s)) calc(8 * var(--s));
+  /* The same on every side, measured to the letters: the text trimmed to its capitals and baseline, so the padding is all there is above and below. */
+  padding: calc(10.4 * var(--s));
+  text-box: trim-both cap alphabetic;
   border-radius: calc(16 * var(--s));
   background: #0090f8;
   color: #fff;
@@ -1063,8 +1071,11 @@
   margin-top: calc((6.4 - 19.2) * var(--s));
 }
 
+/* The size of the brief's title, Your treatment options (Caliper). */
 .share .quote {
   width: 100%;
+  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .share > small {

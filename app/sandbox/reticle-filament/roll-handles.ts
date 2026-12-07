@@ -1,7 +1,7 @@
 /**
  * Two handles on the page for where the orb rolls between (Roll › between): A, where it starts, and B, where it ends.
- * Drag one and the point follows the pointer (Roll › fromX/fromY or toX/toY); let go and it moves to where the orb will in fact rest
- * (with snapBand, the nearest place the strip crosses it). Hidden with the tools, and when the orb is not rolling between two points.
+ * Drag one and the point follows the pointer (Roll › fromX/fromY or toX/toY), and the orb rests exactly there (dragging turns off snapBand).
+ * Hidden with the tools, and when the orb is not rolling between two points.
  */
 type Spot = { x: number; y: number };
 

@@ -221,7 +221,9 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   /** The two points dragged on the page (A, B): where the orb will rest, and the dials set from where one is dropped. */
   const handles = createRollHandles(stage, betweenSpot, (which, at) => {
     const x = Math.min(1, Math.max(0, at.x / size.width)), y = Math.min(1, Math.max(0, at.y / roomHeight()));
-    dials.roll.setValues(which === 0 ? { fromX: x, fromY: y } : { toX: x, toY: y });
+    // Exactly where it is put: no snapping to the strip (it would pull the point back to the nearest strip, often where it was);
+    // so what the glass shows at each end is wherever on the gradient it rests.
+    dials.roll.setValues(which === 0 ? { fromX: x, fromY: y, snapBand: false } : { toX: x, toY: y, snapBand: false });
   });
   /** Back and forth: the way between, straight or bowed (a share of the distance; less than nothing, up the page). */
   const bowed = (from: Spot, to: Spot, bow: number): Spot[] => {

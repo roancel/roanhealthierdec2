@@ -63,9 +63,11 @@ const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   },
   {
     title: [
-      [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l pr", -3], ["o", -4], ["v", -2], ["i", -3], ["d", -4], ["e", -3]],
-      [["a", -4], ["n", -3], ["sw", -4], ["e", -3], ["r", -2], ["s & ", -3], ["u", -5], ["p", -1], ["d", -4], ["a", -2], ["t", -3], ["e", -2], ["s", -3]],
-      [["along the way.", -3]],
+      // "We’ll guide and update you throughout your whole case." In four lines: three would run into the phone at this size.
+      [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l guide and", -3]],
+      [["update you", -3]],
+      [["throughout your", -3]],
+      [["whole case.", -3]],
     ],
     points: [
       ["Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],

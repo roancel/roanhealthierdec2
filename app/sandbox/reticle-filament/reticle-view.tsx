@@ -28,9 +28,9 @@ type Theme = "dark" | "light";
 
 /** Who the blank page says it was built with: each logo and wordmark lockup, in white, at a height that evens out their weight. */
 const PARTNERS = [
-  { name: "OpenAI", src: "/logos/partners/openai.svg", height: 22 },
-  { name: "Stanford Medicine", src: "/logos/partners/stanford-medicine.svg", height: 26 },
-  { name: "Mayo Clinic Platform", src: "/logos/partners/mayo-clinic-platform.svg", height: 30 },
+  { name: "OpenAI", src: "/logos/partners/openai.svg", height: 24 },
+  { name: "Stanford Medicine", src: "/logos/partners/stanford-medicine.svg", height: 24 },
+  { name: "Mayo Clinic Platform", src: "/logos/partners/mayo-clinic-platform.svg", height: 24 },
 ];
 
 /** The phone's three views, in order. */

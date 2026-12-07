@@ -17,7 +17,7 @@ const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -
 const TITLES: Run[][] = [
   [["T", -12], ["e", -7], ["l", -9], ["l ", -7], ["u", -7], ["s ", -7], ["a", -8], ["b", -5], ["o", -7], ["u", -6], ["t\ny", -7], ["o", -7], ["u", -9], ["r ", -7], ["c", -5], ["as", -7], ["e", -8], [".", -7]],
   // Our own headlines for these two, as on the case story (Caliper).
-  [["You’ll get an\nin depth report\nwithin 24 hours", -7]],
+  [["You’ll get an\nin depth report\nwithin a day.", -7]],
   [["We’ll guide you\nat any point\nin your case.", -7]],
 ];
 

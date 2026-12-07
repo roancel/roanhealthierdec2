@@ -125,7 +125,7 @@ function ReportStep() {
  * How it works, a screen per step on the left, snapping, each its headline and two cards; the phone held in the blue on the right, its chat moving on with the step.
  * As in Figma (2084:8208), but for the headline, which sits under the menu rather than at the top.
  */
-export default function HowItWorks({ report = false }: { report?: boolean }) {
+export default function HowItWorks() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -202,7 +202,7 @@ export default function HowItWorks({ report = false }: { report?: boolean }) {
       </main>
 
       {/* Under the phone's last step, the research report, the whole width. */}
-      {report && <ReportStep />}
+      <ReportStep />
     </div>
   );
 }

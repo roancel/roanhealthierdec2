@@ -147,6 +147,25 @@
   border-radius: calc(16 * var(--u));
   background: #f5f5f5;
   overflow: clip;
+  position: relative;
+}
+
+/* Along the card's foot, no margin: a stroke that fills, left to right, as the phone plays the card's part. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(3 * var(--u));
+  background: rgb(0 0 0 / 0.06);
+}
+
+.progress i {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 .cardTop {

@@ -269,6 +269,10 @@ export default function HowItWorks() {
                       <h3>{heading}</h3>
                     </div>
                     <p>{body}</p>
+                    {/* Its part of the phone's chapter, filling as it plays: a stroke along its foot, edge to edge (Caliper). */}
+                    <i className={s.progress} aria-hidden="true">
+                      <i data-progress={`${i}-${c}`} />
+                    </i>
                   </article>
                 ))}
               </div>

@@ -502,6 +502,21 @@ export default function PhoneScreens() {
       draft.textContent = "";
     };
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    /**
+     * The bars on the step's two cards beside the phone ([data-progress="step-card"]), each full as its part of the chapter is done: at once, or filling over ms after delay.
+     */
+    const bar = (k: number, c: number, full: number, ms = 0, delay = 0) => {
+      const el = document.querySelector<HTMLElement>(`[data-progress="${k}-${c}"]`);
+      if (!el) return;
+      el.style.transition = "none";
+      if (ms) {
+        el.style.transform = "scaleX(0)";
+        void el.offsetWidth;
+        el.style.transition = `transform ${ms}ms linear ${delay}ms`;
+      }
+      el.style.transform = `scaleX(${full})`;
+    };
+    const bars = (k: number, full: number) => [0, 1].forEach((c) => bar(k, c, full));
     const beatsOf = (k: number) => [...chapters[k].querySelectorAll<HTMLElement>("[data-beat]")];
     /** The buttons a chapter presses: the last chapter's, if it opens with a tap. */
     const tappedBy = (k: number) =>
@@ -610,7 +625,11 @@ export default function PhoneScreens() {
         follow(beat);
       };
       let t = 350;
-      for (const beat of beatsOf(k)) {
+      // Where the chapter's first card gives way to its second: once the sheet is down or the research done, or else before its last beat.
+      let split = 0;
+      const beats = beatsOf(k);
+      beats.forEach((beat, n) => {
+        if (n === beats.length - 1 && !split) split = t;
         const kind = beat.dataset.beat;
         const said = beat.querySelectorAll("[data-w]").length;
         const rows = beat.querySelectorAll("[data-row]").length;
@@ -726,27 +745,43 @@ export default function PhoneScreens() {
           });
           t += 350;
         }
-      }
+        if (!split && (kind === "connect" || kind === "research")) split = t;
+      });
+      bar(k, 0, 1, split, 0);
+      bar(k, 1, 1, t - split, split);
     };
 
     /** To a step: on from where the chat was, or back to the end of that step's chapter. */
     const go = (k: number) => {
       stop();
       if (k < 0) {
-        chapters.forEach((_, c) => hide(c));
+        chapters.forEach((_, c) => {
+          hide(c);
+          bars(c, 0);
+        });
         lift(0, true);
         shown = -1;
         return;
       }
       if (k > shown) {
         // Anything before it all said (finishing a chapter cut short), then this one played, or simply there for those who would rather nothing moved.
-        for (let c = 0; c < k; c++) showNow(c);
+        for (let c = 0; c < k; c++) {
+          showNow(c);
+          bars(c, 1);
+        }
+        for (let c = k + 1; c < chapters.length; c++) bars(c, 0);
         lift(k > 0 ? endOf(k - 1) : 0);
         // Reduced motion plays it too, gentler: its styles take out every rise, slide and glide, and leave the fades.
         play(k);
       } else {
-        for (let c = chapters.length - 1; c > k; c--) hide(c);
-        for (let c = 0; c <= k; c++) showNow(c);
+        for (let c = chapters.length - 1; c > k; c--) {
+          hide(c);
+          bars(c, 0);
+        }
+        for (let c = 0; c <= k; c++) {
+          showNow(c);
+          bars(c, 1);
+        }
         lift(endOf(k));
       }
       shown = k;

@@ -142,7 +142,7 @@ const CHAPTERS: ReactNode[] = [
       title="Reading your records"
       steps={[{ text: "Reading 3 files", read: [223, "pages read"] }, { text: "Organizing your care timeline" }, { text: "Interpreting your results" }]}
     />
-    <Headline parts={[["Janet, your final infusion is in a week.", "blue"], [" Here’s what stands out:"]]} />
+    <Headline parts={[["Based on your records,", "blue"], [" here’s what stands out:"]]} />
     <Card head="From your records" aside="3 files">
       <ul className={s.checks}>
         {["Your bone metastases are stable", "No new growth or fractures on your Nov 10 scan", "No new chest or soft tissue complications"].map((text, k) => (

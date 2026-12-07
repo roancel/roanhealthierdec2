@@ -1,28 +1,28 @@
 /* The phone's screens, as built in Figma (2077:482) at 301.6 wide: every length here in its px, scaled to the phone (320.45 wide at --u). */
 
 @font-face {
-  font-family: "CS Melange";
+  font-family: "Circular XX";
   src: url("/fonts/KMRMelangeGrotesk-Regular.otf") format("opentype");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "CS Melange";
+  font-family: "Circular XX";
   src: url("/fonts/KMRMelangeGrotesk-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "CS Diatype";
+  font-family: "Circular XX";
   src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "CS Diatype";
+  font-family: "Circular XX";
   src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
@@ -143,7 +143,7 @@
   border-radius: 50%;
   background: rgb(0 144 248 / 0.2);
   color: #0090f8;
-  font: 500 calc(12.8 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(12.8 * var(--s)) / 1 "Circular XX", sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
@@ -206,7 +206,7 @@
   position: relative;
   width: calc(222.277 * var(--s));
   /* 1.2, tighter than Figma's 1.3 (Caliper). */
-  font: 400 calc(12.766 * var(--s)) / 1.2 "CS Diatype", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.2 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
 }
@@ -289,18 +289,18 @@
 
 .cardHead b,
 .quote {
-  font: 500 calc(12.8 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(12.8 * var(--s)) / 1 "Circular XX", sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
 
 /* A card's title the size of the brief's, Your treatment options (Caliper). */
 .cardHead b {
-  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
 }
 
 .cardHead small {
-  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
   opacity: 0.5;
   text-box: trim-both cap alphabetic;
 }
@@ -328,7 +328,7 @@
   display: flex;
   align-items: center;
   gap: calc(7.509 * var(--s));
-  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
   white-space: nowrap;
 }
 
@@ -347,7 +347,7 @@
   border-radius: calc(38.4 * var(--s));
   background: #000;
   color: #fff;
-  font: 500 calc(12.766 * var(--s)) / 1.25 "CS Diatype", sans-serif;
+  font: 500 calc(12.766 * var(--s)) / 1.25 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -390,7 +390,7 @@
   border-radius: calc(16 * var(--s));
   background: #0090f8;
   color: #fff;
-  font: 400 calc(11.2 * var(--s)) / 1.2 "CS Melange", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.2 "Circular XX", sans-serif;
   letter-spacing: 0.02em;
   max-width: calc(220 * var(--s));
   text-wrap: balance;
@@ -428,7 +428,7 @@
   height: calc(36 * var(--s));
   border-radius: calc(10.4 * var(--s));
   background: #fff;
-  font: 500 calc(16 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1 "Circular XX", sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
@@ -441,13 +441,13 @@
 
 .trialCopy b,
 .paper b {
-  font: 500 calc(12.8 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(12.8 * var(--s)) / 1.1 "Circular XX", sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
 
 .trialCopy small {
-  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
   color: rgb(0 0 0 / 0.5);
   text-box: trim-both cap alphabetic;
 }
@@ -469,7 +469,7 @@
 }
 
 .paper small {
-  font: 500 calc(8 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.25 "Circular XX", sans-serif;
   letter-spacing: 0.02em;
   color: #0090f8;
   text-box: trim-both cap alphabetic;
@@ -481,7 +481,7 @@
 
 .paper p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -514,7 +514,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(7.509 * var(--s));
-  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
   white-space: nowrap;
   transition: color 200ms ease;
 }
@@ -788,7 +788,7 @@
   flex: 1 0 0;
   min-width: 0;
   overflow: hidden;
-  font: 400 calc(11.2 * var(--s)) / 1.2 "CS Melange", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.2 "Circular XX", sans-serif;
   letter-spacing: 0.02em;
   color: #000;
   white-space: nowrap;
@@ -858,12 +858,12 @@
 }
 
 .file b {
-  font: 500 calc(9.762 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.1 "Circular XX", sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
 .file small {
-  font: 500 calc(8 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.1 "Circular XX", sans-serif;
   color: rgb(0 0 0 / 0.5);
   text-box: trim-both cap alphabetic;
 }
@@ -877,7 +877,7 @@
   border-radius: calc(4.8 * var(--s));
   background: rgb(0 144 248 / 0.14);
   color: #0090f8;
-  font: 500 calc(6.4 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(6.4 * var(--s)) / 1 "Circular XX", sans-serif;
   font-style: normal;
   letter-spacing: 0.04em;
 }
@@ -1015,7 +1015,7 @@
 .lab > div {
   display: flex;
   justify-content: space-between;
-  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
 }
 
 .lab dt,
@@ -1036,7 +1036,7 @@
   width: 100%;
   margin: calc(4 * var(--s)) 0 calc(6.4 * var(--s));
   padding: 0 calc(19.2 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1059,14 +1059,14 @@
 
 .kicker,
 .brief li small {
-  font: 500 calc(8 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.25 "Circular XX", sans-serif;
   letter-spacing: 0.02em;
   color: #0090f8;
   text-box: trim-both cap alphabetic;
 }
 
 .brief > b {
-  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
@@ -1091,7 +1091,7 @@
 
 .brief li p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -1120,7 +1120,7 @@
 
 .question p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -1135,7 +1135,7 @@
 /* The size of the brief's title, Your treatment options (Caliper). */
 .share .quote {
   width: 100%;
-  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
   letter-spacing: -0.03em;
 }
 
@@ -1143,7 +1143,7 @@
   width: 100%;
   padding: 0 calc(19.2 * var(--s));
   margin-bottom: calc(6.4 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1199,7 +1199,7 @@
   padding-top: calc(8 * var(--s));
   border-top: 1px dashed rgb(0 144 248 / 0.5);
   color: #0090f8;
-  font: 500 calc(8 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1 "Circular XX", sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1217,7 +1217,7 @@
 
 .trace .quote {
   padding: 0;
-  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
 }
@@ -1276,7 +1276,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(8 * var(--s));
-  font: 400 calc(12.766 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
   text-wrap: balance;
@@ -1330,7 +1330,7 @@
 }
 
 .connectTitle {
-  font: 500 calc(19.2 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  font: 500 calc(19.2 * var(--s)) / 1.1 "Circular XX", sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
@@ -1344,7 +1344,7 @@
   border-radius: calc(12.8 * var(--s));
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
   color: rgb(0 0 0 / 0.45);
-  font: 400 calc(11.2 * var(--s)) / 1 "CS Diatype", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -1518,7 +1518,7 @@
 .briefNote {
   margin-top: 0;
   margin-bottom: calc(9.6 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1584,11 +1584,18 @@
   font: 700 calc(19.2 * var(--s)) / 1 "Circular XX", sans-serif;
   letter-spacing: -0.04em;
   text-box: trim-both cap alphabetic;
+  /* In the brief's blue (Caliper). */
+  color: #0090f8;
+}
+
+/* The options at the size of what was found above them (Caliper). */
+.report .brief li p {
+  font-size: calc(12.766 * var(--s));
 }
 
 .reportFound p {
   margin: 0;
-  font: 400 calc(12.766 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.3 "Circular XX", sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
   text-wrap: pretty;
@@ -1597,7 +1604,7 @@
 /* A source cited: its number raised, small, in the blue. */
 .cite {
   margin-left: calc(1.5 * var(--s));
-  font: 500 calc(7.6 * var(--s)) / 1 "CS Melange", sans-serif;
+  font: 500 calc(7.6 * var(--s)) / 1 "Circular XX", sans-serif;
   color: #0090f8;
   vertical-align: super;
 }

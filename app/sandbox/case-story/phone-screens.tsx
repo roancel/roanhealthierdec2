@@ -250,7 +250,7 @@ function BriefSheet() {
       <span className={s.briefClose} aria-hidden="true" />
       <small className={s.kicker}>Research brief • Safety checked</small>
       <h3 className={s.headline}>
-        <span className={s.blue}>Your research brief</span> on ESR1 and PIK3CA.
+        <span className={s.blue}>Janet,</span> your research brief.
       </h3>
       <section className={s.reportFound}>
         <b>What we found:</b>

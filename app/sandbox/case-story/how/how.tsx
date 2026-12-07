@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import PhoneScreens, { PhoneTabs, FOUND, OPTIONS } from "../phone-screens";
+import PhoneScreens, { PhoneTabs } from "../phone-screens";
 import { Kerned, kern, typeTo, type Run } from "../kerning";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
@@ -27,7 +27,7 @@ const HERO: Run[][] = [
     ["m", -7, true], ["e", -6, true], ["d", -9, true], ["i", -7, true], ["c", -6, true], ["al\n", -8, true],
     ["r", -6, true], ["ese", -7, true], ["a", -8, true], ["r", -6, true], ["c", -8, true], ["h", -8, true], [" ", -8], ["i", -7], ["s ", -8],
     ["ad", -7], ["va", -8], ["n", -7], ["c", -8], ["i", -9], ["n", -7], ["g\n", -8],
-    ["f", -6], ["a", -8], ["s", -6], ["t", -7], ["er ", -8], ["t", -8], ["han e", -8], ["ve", -8], ["r ", -8], ["be", -7], ["f", -6], ["o", -8], ["r", -6], ["e.", -8],
+    ["f", -6], ["a", -8], ["s", -6], ["t", -7], ["er ", -8], ["t", -8], ["h", -8], ["a", -9], ["n e", -8], ["ve", -8], ["r ", -8], ["b", -6], ["e", -7], ["f", -6], ["o", -8], ["r", -6], ["e.", -8],
   ],
   [
     ["H", T8, true], ["e", T6, true], ["a", T8, true], ["l", T5, true], ["t", T7, true], ["h", T9, true], ["ier ", T7, true],
@@ -147,84 +147,6 @@ const CARD_AT = [
   { icon: "/case-story/how/user-follow.svg", width: 31.6145, gap: 126 },
   { icon: "/case-story/how/document-multiple.svg", width: 32, gap: 124 },
 ];
-
-/** The report section's headline, in the gradient: three lines, so each fits the width at 133. */
-const REPORT_TITLE: Run[] = [["We run the most\ncomprehensive research\non your case.", -7]];
-
-/** What sits beside the report, on its right: who she can bring in, then why she can trust it. */
-const SHARE = ["Share with your oncologist", "Invite a family member"];
-
-/**
- * The report section, under the last of the phone's steps: the whole width in a gradient, its headline at the top of it, then a screen with the research report in its middle and callouts on its right.
- * The left is kept for orbs, nothing there yet but the gradient.
- */
-function ReportStep() {
-  return (
-    <section className={s.reportStep} aria-label="Your research report" data-under="gradient">
-      <h2 className={`${s.head} ${s.reportHead}`}>
-        <Kerned runs={REPORT_TITLE} />
-      </h2>
-      <div className={s.stage}>
-        <article className={s.report} aria-label="Your research report">
-          {/* The brief's headline in its two tones, in the head's face (Caliper). */}
-          <header className={s.reportTop}>
-            <h3>
-              <span>Your research brief</span>
-              <br />
-              on ESR1 and PIK3CA.
-            </h3>
-            <i className={s.reportMark} aria-hidden="true" />
-          </header>
-          <section>
-            <h4>What we found:</h4>
-            <ul className={s.found}>
-              {FOUND.map((text) => (
-                <li key={text}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/case-story/chat/check.svg" alt="" />
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h4>New treatment options:</h4>
-            <ol className={s.options}>
-              {OPTIONS.map(([kind, which, more]) => (
-                <li key={which}>
-                  <p>
-                    <span>{kind}</span> {which}
-                  </p>
-                  <small>{more}</small>
-                </li>
-              ))}
-            </ol>
-          </section>
-          {/* At its foot, the way into the whole report (Caliper). */}
-          <a href="/landing#case" className={s.reportRead}>
-            Read your full research report
-          </a>
-        </article>
-
-        <aside className={s.callouts}>
-          {SHARE.map((label) => (
-            <a key={label} href="/landing#case" className={s.callPill}>
-              <i className={s.callIcon} aria-hidden="true" />
-              <span>{label}</span>
-              <i className={s.callArrow} aria-hidden="true" />
-            </a>
-          ))}
-          <div className={s.callCard}>
-            <small>HIPAA certified</small>
-            <i className={s.callIcon} aria-hidden="true" />
-            <b>Backed by a lot of great research.</b>
-            <p>Every report is vetted and checked against your records before it reaches you.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-  );
-}
 
 /**
  * How it works, a screen per step on the left, snapping, each its headline and two cards; the phone held in the blue on the right, its chat moving on with the step.
@@ -407,8 +329,6 @@ export default function HowItWorks() {
         </div>
       </main>
 
-      {/* Under the phone's last step, the research report, the whole width. */}
-      <ReportStep />
 
       {/* Alice's case, as in Figma (2110:10327, then 10364, 10376, 10389): a screen held while it's scrolled through, her photo on the right. */}
       <AliceCase />

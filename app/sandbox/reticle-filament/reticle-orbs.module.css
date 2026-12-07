@@ -1707,15 +1707,16 @@
 /* The blank page's words: the headline, and under it the prompt to tell us about your case; centred in the window, over the orbs. */
 .caseIntro {
   position: absolute;
-  left: 50%;
+  /* Flush left with Built in collaboration with above. */
+  left: 40px;
   top: 50%;
   z-index: 25;
   display: grid;
   /* The headline and the button flush left. */
   justify-items: start;
   gap: 28px;
-  width: min(640px, 100vw - 48px);
-  transform: translate(-50%, -50%);
+  width: min(640px, 100vw - 80px);
+  transform: translateY(-50%);
 }
 
 .caseIntro h1 {
@@ -1763,21 +1764,15 @@
   color: #fff;
 }
 
-/* Built in collaboration with: a small frosted card, centred at the top, the logos in white. */
+/* Built in collaboration with, and the logos: on the page itself, no card, flush left with the headline below. */
 .partners {
   position: absolute;
-  top: 24px;
-  left: 24px;
+  top: 32px;
+  left: 40px;
   justify-items: start;
   z-index: 25;
   display: grid;
   gap: 14px;
-  padding: 14px 18px 16px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 8%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   color: rgb(255 255 255 / 70%);
   font-family: "ABC Diatype", Helvetica, Arial, sans-serif;
 }
@@ -1852,8 +1847,6 @@
   color: #0b0c10;
 }
 .stage[data-light] .partners {
-  box-shadow: none;
-  background: rgb(0 0 0 / 4%);
   color: rgb(0 0 0 / 55%);
 }
 .stage[data-light] .partners img {

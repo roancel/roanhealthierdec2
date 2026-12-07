@@ -281,7 +281,10 @@ function BriefSheet() {
             </li>
           ))}
         </ol>
-        <p className={s.briefNote}>Only each trial’s study team can confirm whether you can join.</p>
+        {/* A button to read the brief in full, where the note on joining was (Caliper). */}
+        <span className={s.briefFull}>
+          <Pill>Read full brief</Pill>
+        </span>
       </div>
     </div>
   );

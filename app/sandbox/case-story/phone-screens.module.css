@@ -1634,6 +1634,12 @@
   font-size: calc(10.4 * var(--s));
 }
 
+/* Under the options, a button to read the brief in full. */
+.briefFull {
+  display: flex;
+  margin-top: calc(6.4 * var(--s));
+}
+
 /* In the brief, the points under their heading at its own gap. */
 .reportFound .points {
   margin-top: 0;

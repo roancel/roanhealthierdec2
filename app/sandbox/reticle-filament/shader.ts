@@ -27,6 +27,7 @@ export const fragment = /* glsl */ `
   uniform float uMagnify, uIor, uDispersion, uInkAmount;
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
+  uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
   // The page as a gradient, top to bottom (dusk), in place of the flat paper.
   uniform float uPaperGradient, uPaperMidAt, uPaperAngle, uPaperFadeAt;
   // How far the gradient under each orb is slid, so that at rest its band crosses the orb where wanted.
@@ -1134,6 +1135,23 @@ export const fragment = /* glsl */ `
     if (uPrismRim > 0.0) color = mix(color, vec3(1.0), uPrismRim * smoothstep(0.72, 0.99, r));
     else if (uEnvKind > 0.5) color += uEnvLight * stripes(at.xy + m.xy / max(0.2, m.z) * uEnvDepth * o.z) * fres * uEnvReflect;
 
+    // Gloss: a studio light in the polished outside, set against the ball (not the lamp), so it sits in the same place on it wherever it rolls.
+    if (uGloss > 0.0) {
+      float ga = radians(uGlossAngle);
+      // The spot sits where the normal points halfway between the reader and the light, so the light is turned twice as far out.
+      float tilt = 2.0 * asin(clamp(uGlossOut, 0.0, 0.95));
+      vec3 key = vec3(cos(ga) * sin(tilt), sin(ga) * sin(tilt), cos(tilt));
+      float toKey = max(0.0, dot(m, key));
+      float spot = 1.0 - uGlossSize * 0.06;
+      float hot = smoothstep(spot, spot + (1.0 - spot) * 0.55, toKey);
+      float bloom = pow(toKey, mix(60.0, 8.0, uGlossSize));
+      // A faint catch-light low on the other side, as from a fill card.
+      vec3 fill = vec3(-key.x, -key.y, key.z);
+      float catch_ = smoothstep(0.975, 0.995, max(0.0, dot(m, fill)));
+      color += vec3(1.0) * uGloss * (1.4 * hot + 0.35 * bloom + 0.3 * catch_);
+      color += vec3(1.0) * fres * uGloss * uGlossRim;
+    }
+
     // The Dec 1 reticle, over the glass and its shine, as it was drawn there.
     if (glassRings && tubeCover > 0.0) {
       // The glass rings: what is behind comes through bent (above), cooler and a little dimmer the more glass it crosses; the backdrop in their curved face, more toward their edges; the lamp in a hard little line; and darker where they turn away, which shows them round.
@@ -1214,11 +1232,16 @@ export const fragment = /* glsl */ `
     if (uPreview.z > 0.0) {
       vec2 local = (at - uPreview.xy) / uPreview.zw;
       if (local.x >= 0.0 && local.x <= 1.0 && local.y >= 0.0 && local.y <= 1.0) {
+        // The whole page, small: the backdrop as it lies (slid as the leader sees it), and each orb's outline where it is.
         vec2 world = uPreviewCentre + (local - 0.5) * vec2(uPreviewSpan, uPreviewSpan * uPreview.w / uPreview.z);
+        if (uCount > 0) gBand = uBandShift[0];
         vec3 c = backdropFlat(world);
-        // The orb's place on it, and the panel's edge.
-        float ring = abs(length((local - 0.5) * uPreview.zw) - uPreviewOrb * uPreview.z / uPreviewSpan);
-        c = mix(c, vec3(0.1), (1.0 - smoothstep(0.0, 1.2 * px, ring)) * 0.55);
+        gBand = vec2(0.0);
+        float perPx = uPreviewSpan / uPreview.z; // page pixels to one of the preview's
+        for (int i = 0; i < uCount; i++) {
+          float ring = abs(length(world - uOrbs[i].xy) - uOrbs[i].z) / perPx;
+          c = mix(c, vec3(1.0), (1.0 - smoothstep(0.0, 1.2 * px, ring)) * 0.85);
+        }
         vec2 edge = min(local, 1.0 - local) * uPreview.zw;
         c = mix(c, vec3(0.1), (1.0 - smoothstep(0.0, 1.2 * px, min(edge.x, edge.y))) * 0.35);
         outColor = vec4(c, 1.0);

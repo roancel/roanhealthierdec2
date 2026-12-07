@@ -353,6 +353,13 @@ export function mountReticleControls(onReplay: () => void) {
     /** How bright it is where the lamp does not reach. */
     ambient: [0.27, 0, 1, 0.01] as Dial,
     reflection: [1, 0, 3, 0.01] as Dial,
+    /** Gloss: a studio light in the polished glass, wherever the orb is: a hard hot spot with a soft bloom, a faint catch-light opposite, and a brighter rim. How strong, how large the spot, where round the ball it sits (degrees, 0 to the right, -90 up), and how far out from the middle (0, dead centre; 1, the rim). */
+    gloss: [0, 0, 2, 0.01] as Dial,
+    glossSize: [0.35, 0.05, 1, 0.01] as Dial,
+    glossAngle: [-130, -180, 180, 1] as Dial,
+    glossOut: [0.55, 0, 0.95, 0.01] as Dial,
+    /** Gloss: how much brighter its rim (the glass catching the room all round). */
+    glossRim: [0.6, 0, 2, 0.01] as Dial,
     magnify: [1.5, 0.6, 4, 0.05] as Dial,
     refraction: [1.32, 1.05, 1.8, 0.01] as Dial,
     dispersion: [0.003, 0, 0.1, 0.001] as Dial,

@@ -7,6 +7,7 @@ import { printField } from "./print-field";
 import { getEditing, getPoses } from "./orb-poses";
 import { createPetri } from "./petri-dish";
 import { createWords } from "./words-layer";
+import { createRollHandles } from "./roll-handles";
 import { nextSpot, rollOn, setOff, wayClear, type Roller, type Spot, type Trip } from "./roll";
 import { SHEET } from "./sheet-size";
 import { SHIFT } from "./fade";
@@ -217,6 +218,11 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     }
     return s;
   };
+  /** The two points dragged on the page (A, B): where the orb will rest, and the dials set from where one is dropped. */
+  const handles = createRollHandles(stage, betweenSpot, (which, at) => {
+    const x = Math.min(1, Math.max(0, at.x / size.width)), y = Math.min(1, Math.max(0, at.y / roomHeight()));
+    dials.roll.setValues(which === 0 ? { fromX: x, fromY: y } : { toX: x, toY: y });
+  });
   /** Back and forth: the way between, straight or bowed (a share of the distance; less than nothing, up the page). */
   const bowed = (from: Spot, to: Spot, bow: number): Spot[] => {
     if (!bow) return [];
@@ -960,6 +966,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const bendWords = !!dials.glass.values.bendWords && heroInView && !petriOn && !onTop;
     if (bendWords && words.refresh(performance.now())) scene.setWords(words.canvas);
     words.hole(bendWords && words.ready ? drawList : [], bendWords);
+    handles.update(!!o.between && heroInView && document.documentElement.dataset.capture !== "1");
     if (heroInView && !petriOn) {
       scene.draw(onTop ? [] : drawList, drawPhone, width, height, fadeSpan, numbers, colors);
       topScene?.draw(onTop ? drawList.map((orb) => ({ ...orb, z: Math.abs(orb.z) + orb.radius })) : [], drawPhone, width, height, fadeSpan, numbers, colors);
@@ -1059,6 +1066,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       petri?.destroy();
       topScene?.destroy();
       words.destroy();
+      handles.destroy();
     },
   };
 }

@@ -469,7 +469,8 @@ export const INSTANCES: Instance[] = [
       // Nothing about the orb on the white: no shadow under it, no glow round it (the words lose theirs too, as on any light page).
       day: { ...(pyrex.set.day ?? {}), shadow: 0 },
       roll: { ...(pyrex.set.roll ?? {}), size: 242 /* 5% smaller than the others' 255 */ },
-      glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 } } });
+      glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 },
+      backdrop: { ...(pyrex.set.backdrop ?? {}), gradientDispersion: 0.022 /* a touch of the colors splitting in the gradient too, not only the words (0.012 on the others) */ } } });
     // Pyrex white inverse: Pyrex white with its gradient turned back over, Glass strip's own (a white strip, black about it), right through the glass.
     const white = INSTANCES[at + 2];
     INSTANCES.splice(at + 3, 0, { name: "Pyrex white inverse", set: { ...white.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientRim: 0, gradientInner: 0 } } });

@@ -215,7 +215,7 @@ function ConnectSheet() {
 export const OPTIONS: [kind: string, which: string, more: string][] = [
   ["New trial:", "ETX‑636 in Seattle", "Targets ESR1 mutations like yours"],
   ["New trial:", "RGT‑490 in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
-  ["New treatment:", "Imlunestrant + abemaciclib", "For ESR1 mutations • FDA approved 14 days ago"],
+  ["New treatment:", "Imlunestrant combo", "For ESR1 mutations • FDA approved 14 days ago"],
 ];
 
 /** What the brief found in her records, each with its source. */

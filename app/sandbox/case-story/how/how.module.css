@@ -671,8 +671,9 @@
   object-fit: cover;
 }
 
-/* Then her story, its own screen (Figma 2110:10549): Bold 48, leading 1, -4%, 768 wide, centred on the screen, its parts 72 apart; the first dimmed. */
-.aliceStory > div {
+/* Then her story, its own screen held through four (Figma 2110:10549 for its layout): Bold 48, leading 1, -4%, 768 wide, centred, its parts 72 apart.
+   A part comes in with each screen's scroll, rising into its place; the newest, at the foot, in white, those before it fainter (Caliper). */
+.aliceParts {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -683,13 +684,28 @@
   gap: calc(72 * var(--u));
 }
 
-.aliceStory p {
+.aliceParts p {
   margin: 0;
   font: 700 calc(48 * var(--u)) / 1 "Circular XX", sans-serif;
   letter-spacing: -0.04em;
   text-box: trim-both cap alphabetic;
+  opacity: 0;
+  translate: 0 calc(24 * var(--u));
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.aliceStory p[data-dim] {
-  color: var(--dim);
+/* In so far: faint; the newest, white. */
+.aliceStory[data-step="0"] [data-part="0"],
+.aliceStory[data-step="1"] :is([data-part="0"], [data-part="1"]),
+.aliceStory[data-step="2"] :is([data-part="0"], [data-part="1"], [data-part="2"]),
+.aliceStory[data-step="3"] [data-part] {
+  opacity: 0.3;
+  translate: 0 0;
+}
+
+.aliceStory[data-step="0"] [data-part="0"],
+.aliceStory[data-step="1"] [data-part="1"],
+.aliceStory[data-step="2"] [data-part="2"],
+.aliceStory[data-step="3"] [data-part="3"] {
+  opacity: 1;
 }

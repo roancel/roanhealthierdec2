@@ -45,29 +45,37 @@ const ALICE_HEAD: Run[] = [
   ["a c", -7, "dim"], ["lin", -8, "dim"], ["i", -7, "dim"], ["c", -5, "dim"], ["al t", -7, "dim"], ["r", -5, "dim"], ["ial.", -7, "dim"],
 ];
 
-/** Her story, its own screen after hers (Figma 2110:10549): the first part dimmed, the rest in white. */
-const ALICE_STORY: [string, boolean][] = [
-  ["Alice was only a few days from her first chemotherapy infusion.", true],
-  ["Then she used Healthier, which surfaced a new trial with an urgent message to explore the option.", false],
-  ["Had Healthier not notified her, the coming chemotherapy infusion would have disqualified her.", false],
-  ["Alice was screened and accepted.", false],
+/** Her story, its own screen after hers, laid out as in Figma (2110:10549). */
+const ALICE_STORY = [
+  "Alice was only a few days from her first chemotherapy infusion.",
+  "Then she used Healthier, which surfaced a new trial with an urgent message to explore the option.",
+  "Had Healthier not notified her, the coming chemotherapy infusion would have disqualified her.",
+  "Alice was screened and accepted.",
 ];
 
 /** Alice's case, a screen each, snapping one at a time: her headline and photo (Figma 2110:10327, 2110:10443), then her story (2110:10549). */
-function AliceCase() {
+/** A screen held through so many screens' scroll, snapping to each: which of them it's at, as data-step on the section. */
+function useHeldStep(count: number) {
   const ref = useRef<HTMLElement>(null);
-  // Held through two screens' scroll, snapping to each: its headline lit a part at a time, Healthier helped Alice, then qualify for a clinical trial. (Caliper).
   useEffect(() => {
     const section = ref.current!;
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      const step = -section.getBoundingClientRect().top > innerHeight / 2 ? "1" : "0";
+      const step = String(Math.min(count - 1, Math.max(0, Math.round(-section.getBoundingClientRect().top / innerHeight))));
       if (section.dataset.step !== step) section.dataset.step = step;
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [count]);
+  return ref;
+}
+
+function AliceCase() {
+  // Her headline held through two screens' scroll, lit a part at a time: Healthier helped Alice, then qualify for a clinical trial. (Caliper).
+  const ref = useHeldStep(2);
+  // Her story held through four, a part coming in with each: the newest, at the foot, in white, those before it fainter (Caliper).
+  const storyRef = useHeldStep(ALICE_STORY.length);
   return (
     <>
       <section ref={ref} className={`${s.alice} ${s.aliceHeld}`} aria-label="A case study" data-under="blue" data-step="0">
@@ -83,13 +91,18 @@ function AliceCase() {
           </div>
         </div>
       </section>
-      <section className={`${s.alice} ${s.aliceStory}`} aria-label="Alice's story" data-under="blue">
-        <div>
-          {ALICE_STORY.map(([text, dim], k) => (
-            <p key={k} data-dim={dim || undefined}>
-              {text}
-            </p>
-          ))}
+      <section ref={storyRef} className={`${s.alice} ${s.aliceHeld} ${s.aliceStory}`} style={{ height: `${ALICE_STORY.length * 100}svh` }} aria-label="Alice's story" data-under="blue" data-step="0">
+        {ALICE_STORY.map((_, k) => (
+          <i key={k} className={s.aliceStop} style={{ top: `${k * 100}svh` }} aria-hidden="true" />
+        ))}
+        <div className={s.aliceStage}>
+          <div className={s.aliceParts}>
+            {ALICE_STORY.map((text, k) => (
+              <p key={k} data-part={k}>
+                {text}
+              </p>
+            ))}
+          </div>
         </div>
       </section>
     </>

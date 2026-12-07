@@ -462,7 +462,8 @@
   flex-direction: column;
   justify-content: space-between;
   padding: calc(98 * var(--u)) calc(32 * var(--u)) calc(48 * var(--u));
-  background: #1f84ff;
+  /* The blue the report's gradient ends on, so the two run on as one (Caliper). */
+  background: #3474f6;
   color: #fff;
   font-family: "Circular XX", sans-serif;
 }

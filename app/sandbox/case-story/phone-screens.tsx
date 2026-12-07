@@ -222,7 +222,7 @@ export const OPTIONS: [kind: string, which: string, more: string][] = [
 // Condensed, each a line or so (Caliper).
 export const FOUND = [
   "Your breast cancer is hormone receptor positive.",
-  "Your bone metastases are stable.",
+  "It’s metastasized to your bones, but stable.",
   "Your blood test found ESR1 and PIK3CA changes.",
 ];
 

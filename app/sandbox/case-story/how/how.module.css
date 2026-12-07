@@ -476,14 +476,17 @@
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.045em;
+  /* Its lines as even as they'll go (Caliper). */
+  text-wrap: balance;
   text-box: trim-both cap alphabetic;
 }
 
 .caseBody {
   display: flex;
   flex-direction: column;
-  gap: calc(1.25 * 36 * var(--u));
-  font-size: calc(36 * var(--u));
+  /* Smaller (was 36) (Caliper). */
+  gap: calc(1.25 * 28 * var(--u));
+  font-size: calc(28 * var(--u));
   font-weight: 400;
   line-height: 1.25;
   letter-spacing: -0.025em;

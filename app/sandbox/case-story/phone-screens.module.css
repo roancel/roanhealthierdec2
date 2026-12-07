@@ -95,9 +95,10 @@
 .head {
   position: absolute;
   z-index: 2;
+  /* As far in from the right as from the left, however wide the phone is drawn (Caliper). */
   left: calc(17.6 * var(--s));
+  right: calc(17.6 * var(--s));
   top: calc(49.6 * var(--s));
-  width: calc(265.6 * var(--s));
   display: flex;
   align-items: center;
   justify-content: space-between;

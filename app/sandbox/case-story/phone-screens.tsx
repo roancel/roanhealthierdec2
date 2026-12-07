@@ -197,8 +197,9 @@ const CHAPTERS: ReactNode[] = [
       <b {...row(1)}>Your treatment options</b>
       <ol>
         {[
-          ["ETX‑636, a trial in Seattle 26 miles away, is enrolling people with ESR1 mutations like yours.", "Clinical trial • Phase 1b enrolling"],
-          ["RGT‑490, a trial in Los Angeles, targets ESR1 and PIK3CA changes together.", "Clinical trial • Phase 2 enrolling"],
+          // The trials simply named, what else there is to say beneath (Caliper).
+          ["ETX‑636 Trial in Seattle", "26 miles away • Phase 1b enrolling"],
+          ["RGT‑490 Trial in Los Angeles", "1,200 miles away • Phase 2 enrolling"],
           ["Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer, doubling the time before cancer grew.", "U.S. FDA • 14 days ago"],
         ].map(([finding, source], k) => (
           <li key={k} {...row(k + 2)}>

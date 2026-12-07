@@ -61,6 +61,8 @@ export function kern(root: HTMLElement) {
   for (const block of root.querySelectorAll<HTMLElement>("[data-kerned]")) {
     const style = getComputedStyle(block);
     const font = `${style.fontStyle} ${style.fontWeight} 1000px ${style.fontFamily}`;
+    // Any tightening the block's style asks for (--track, in percent of the size), on top of the spacing as set.
+    const extra = (parseFloat(style.getPropertyValue("--track")) || 0) / 100;
     g.font = font;
     g.fontKerning = "normal";
     const width = (text: string) => g.measureText(text).width;
@@ -80,7 +82,7 @@ export function kern(root: HTMLElement) {
     nodes.forEach((node, i) => {
       if (!node.dataset || !("ch" in node.dataset)) return;
       const next = nodes[i + 1];
-      const tracking = Number(node.dataset.t) / 100;
+      const tracking = Number(node.dataset.t) / 100 + extra;
       let pair = 0;
       if (next?.dataset && "ch" in next.dataset) {
         const [a, b] = [node.textContent!, next.textContent!];

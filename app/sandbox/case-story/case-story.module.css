@@ -296,6 +296,8 @@
   font-weight: 800;
   line-height: 0.936;
   letter-spacing: 0;
+  /* Circular sets looser than Prima did: every letter drawn in a further 1.5% (applied by kern()). */
+  --track: -1.5;
   text-box: trim-both cap alphabetic;
 }
 
@@ -549,10 +551,12 @@
 
 .csHowLine {
   margin: 0;
-  /* 90 (Caliper; was 98, Figma has 121), its line height scaled with it (108.994 at 121). */
-  font-size: calc(90 * var(--u));
+  /* Circular sets looser than Prima did: every letter drawn in a further 1.5% (applied by kern()). */
+  --track: -1.5;
+  /* 106 (was 90, by Caliper; Figma has 121), its line height scaled with it (108.994 at 121). */
+  font-size: calc(106 * var(--u));
   font-weight: 900;
-  line-height: calc(108.994 * 90 / 121 * var(--u));
+  line-height: calc(108.994 * 106 / 121 * var(--u));
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }

@@ -1522,11 +1522,16 @@
   text-wrap: balance;
 }
 
-/* The tall sheet: from just under the status bar to the foot, white as the chat; drawn down a little as it's taken by its top. */
+/* The tall sheet: as tall as the brief and no taller, so as much white under it as over it, more of the chat showing above (Caliper); drawn down a little as it's taken by its top. */
 .sheetTall {
-  top: calc(54.4 * var(--s));
   padding-top: calc(30.4 * var(--s));
+  padding-bottom: calc(30.4 * var(--s));
   overflow: hidden;
+}
+
+/* Its last line held to its baseline, so the space under it is the padding alone. */
+.report .brief .briefNote {
+  text-box: trim-both cap alphabetic;
 }
 
 .sheet[data-drag] .sheetPanel {

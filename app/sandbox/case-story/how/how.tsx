@@ -77,15 +77,19 @@ export default function HowItWorks() {
       </header>
 
       <main className={s.grid} aria-label="How it works">
-        {/* "How it works:" held in place as the steps go by under it (Caliper); each step's headline on the lines after it. */}
-        <p className={`${s.head} ${s.label}`} aria-hidden="true">
-          <Kerned runs={LABEL} />
-        </p>
         <div className={s.steps}>
           {TITLES.map((title, i) => (
             <section key={i} className={s.step} data-how-step="">
-              <h2 className={`${s.head} ${s.title}`}>
-                <span className={s.hidden}>How it works: </span>
+              {/* "How it works:" on the first step only, scrolling away with it; the others' headlines start where it was. */}
+              <h2 className={s.head}>
+                {i === 0 && (
+                  <>
+                    <span className={s.label}>
+                      <Kerned runs={LABEL} />
+                    </span>
+                    <br />
+                  </>
+                )}
                 <Kerned runs={title} />
               </h2>
               <div className={s.cards}>

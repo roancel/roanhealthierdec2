@@ -63,25 +63,8 @@
   word-break: break-word;
 }
 
-/* "How it works:", held still over the steps; their headlines one line (106.4) under it. */
 .label {
-  position: fixed;
-  z-index: 2;
   color: #8f8e83;
-  pointer-events: none;
-}
-
-.title {
-  top: calc((98 + 133 * 0.8) * var(--u));
-}
-
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* The selector, small (85%), 24 under the phone, centred. */

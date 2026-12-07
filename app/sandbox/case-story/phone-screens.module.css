@@ -35,6 +35,12 @@
   font-synthesis: none;
 }
 
+.screen *,
+.screen *::before,
+.screen *::after {
+  box-sizing: border-box;
+}
+
 .screen {
   position: absolute;
   inset: 0;
@@ -428,8 +434,12 @@
   margin: 0;
   padding: 0 calc(19.2 * var(--s));
   line-height: 1.2;
-  text-indent: -0.45em;
   text-wrap: balance;
+}
+
+/* A quoted question: its opening mark hung out in the margin. */
+.hang {
+  text-indent: -0.45em;
 }
 
 .steps li {
@@ -709,4 +719,226 @@
   margin-left: calc(1 * var(--s));
   vertical-align: -0.2em;
   background: #0090f8;
+}
+
+/* ------------------------------------------------------------ the one chat */
+
+/* A chapter: only a grouping, its beats laid out in the chat as if it weren't there. */
+.chapter {
+  display: contents;
+}
+
+/* The moment a button is pressed: no room of its own. */
+.tapBeat {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Files sent with a message: each a small card above the bubble. */
+.files {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(4.8 * var(--s));
+  margin-bottom: calc(6.4 * var(--s));
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--s));
+  padding: calc(6.4 * var(--s)) calc(11.2 * var(--s)) calc(6.4 * var(--s)) calc(6.4 * var(--s));
+  border-radius: calc(12.8 * var(--s));
+  background: #f5f5f5;
+  white-space: nowrap;
+}
+
+.file > span {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--s));
+}
+
+.file b {
+  font: 500 calc(9.762 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  text-box: trim-both cap alphabetic;
+}
+
+.file small {
+  font: 500 calc(8 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  color: rgb(0 0 0 / 0.5);
+  text-box: trim-both cap alphabetic;
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(22.4 * var(--s));
+  height: calc(27.2 * var(--s));
+  border-radius: calc(4.8 * var(--s));
+  background: rgb(0 144 248 / 0.14);
+  color: #0090f8;
+  font: 500 calc(6.4 * var(--s)) / 1 "CS Melange", sans-serif;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+/* The blue button, and the press on it. */
+.pillBlue {
+  background: #0090f8;
+}
+
+.pill {
+  transition: transform 180ms ease, opacity 300ms ease;
+}
+
+.pill[data-pressed="down"] {
+  transform: scale(0.95);
+}
+
+/* Once pressed, it has done its work: quieter. */
+.pill[data-pressed=""] {
+  opacity: 0.45;
+}
+
+/* A test's results: each a name, and what was found, flagged in blue. */
+.lab {
+  width: 100%;
+  margin: 0;
+  padding: 0 calc(19.2 * var(--s));
+  display: flex;
+  flex-direction: column;
+  gap: calc(9.011 * var(--s));
+}
+
+.lab > div {
+  display: flex;
+  justify-content: space-between;
+  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+}
+
+.lab dt,
+.lab dd {
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+.lab dd {
+  color: rgb(0 0 0 / 0.5);
+}
+
+.lab dd.flag {
+  color: #0090f8;
+}
+
+.labNote {
+  width: 100%;
+  margin: calc(4 * var(--s)) 0 calc(6.4 * var(--s));
+  padding: 0 calc(19.2 * var(--s));
+  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: rgb(30 30 30 / 0.6);
+  text-wrap: balance;
+}
+
+/* The research brief: what it is, its title, each finding with where it's from, and the way in. */
+.brief {
+  align-items: stretch;
+  gap: calc(8 * var(--s));
+  padding: calc(19.2 * var(--s)) calc(6.4 * var(--s)) calc(6.4 * var(--s));
+}
+
+.brief > small,
+.brief > b,
+.brief ol {
+  margin-left: calc(12.8 * var(--s));
+  margin-right: calc(12.8 * var(--s));
+}
+
+.kicker,
+.brief li small {
+  font: 500 calc(8 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  letter-spacing: 0.02em;
+  color: #0090f8;
+  text-box: trim-both cap alphabetic;
+}
+
+.brief > b {
+  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.brief ol {
+  margin-top: calc(6.4 * var(--s));
+  margin-bottom: calc(9.6 * var(--s));
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(11.2 * var(--s));
+}
+
+.brief li {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5.6 * var(--s));
+  padding-top: calc(11.2 * var(--s));
+  border-top: 1px solid rgb(0 0 0 / 0.07);
+}
+
+.brief li p {
+  margin: 0;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.brief li small {
+  color: rgb(0 0 0 / 0.45);
+}
+
+/* Questions to ask: numbered, each its own small card. */
+.questions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6.4 * var(--s));
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--s));
+  padding: calc(12.8 * var(--s));
+  border-radius: calc(19.2 * var(--s));
+  background: #f5f5f5;
+}
+
+.question p {
+  margin: 0;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Sharing the brief. */
+.share {
+  gap: calc(9.6 * var(--s));
+}
+
+.share .quote {
+  width: 100%;
+}
+
+.share > small {
+  width: 100%;
+  padding: 0 calc(19.2 * var(--s));
+  margin-bottom: calc(6.4 * var(--s));
+  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: rgb(30 30 30 / 0.6);
+  text-wrap: balance;
 }

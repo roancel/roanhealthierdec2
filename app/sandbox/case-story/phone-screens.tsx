@@ -4,15 +4,18 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import s from "./phone-screens.module.css";
 
 /**
- * The phone in how it works: a screen for each step, as built in Figma (1735:45, 2077:482, 1739:158), all three in the second's style.
- * Each time its step comes in, its screen plays as a chat would: the headline streams in a word at a time, then the cards, the question asked,
- * a moment's typing, the reply; the screen scrolls up under the menu as it fills, keeping the newest in view.
+ * The phone in how it works: one chat, in the style built in Figma (2077:482), that grows a chapter with each step.
+ *   Your case: Janet uploads her records; Healthier reads, organises and interprets them, calls out what stands out, and sums up a recent blood test, offering deep research.
+ *   Your research: the deep research runs, and a research brief comes back.
+ *   Your guidance: she asks what to tell her clinician; two questions, and the brief to share.
+ * Coming to a step plays its chapter on from the last, as a chat would: the question typed into the bar and sent, a moment's typing, the reply streaming in a word at a time,
+ * cards rising, steps working then done; the chat scrolls up as it fills. Going back a step takes the chat back to the end of that chapter.
  */
 
 /** A run of words: its text, and its colour (blue, or dimmed grey), if not the line's own. */
 type Part = [string, ("blue" | "dim")?];
 
-/** Words, each its own span, numbered on from `from` so they stream in one after another. */
+/** Words, each its own span, numbered on so they stream in one after another. */
 function words(parts: Part[], counter: { n: number }) {
   return parts.flatMap(([text, tone], p) =>
     text.split(/(\s+)/).map((word, k) =>
@@ -26,6 +29,8 @@ function words(parts: Part[], counter: { n: number }) {
     ),
   );
 }
+
+const row = (i: number) => ({ "data-row": "", style: { "--i": i } as CSSProperties });
 
 function Headline({ parts }: { parts: Part[] }) {
   return (
@@ -54,170 +59,182 @@ function Said({ paras, reply }: { paras: Part[][]; reply?: boolean }) {
   );
 }
 
-function Ask({ children }: { children: string }) {
+/** What Janet sends: typed into the bar, then up as a blue bubble; any files attached go up with it. */
+function Ask({ children, files }: { children: string; files?: [string, string][] }) {
   return (
     <div className={s.ask} data-beat="bubble">
-      <p className={s.bubble}>{children}</p>
+      {files && (
+        <div className={s.files}>
+          {files.map(([name, meta]) => (
+            <span key={name} className={s.file}>
+              <i className={s.fileIcon}>PDF</i>
+              <span>
+                <b>{name}</b>
+                <small>{meta}</small>
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+      <p className={s.bubble} data-say="">
+        {children}
+      </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={s.tail} src="/case-story/chat/tail.svg" alt="" />
     </div>
   );
 }
 
-function Pill({ children, light }: { children: string; light?: boolean }) {
-  return <span className={`${s.pill} ${light ? s.pillLight : ""}`}>{children}</span>;
+function Pill({ children, tone, tap }: { children: string; tone?: "light" | "blue"; tap?: boolean }) {
+  return (
+    <span className={`${s.pill} ${tone === "light" ? s.pillLight : tone === "blue" ? s.pillBlue : ""}`} data-tap={tap ? "" : undefined}>
+      {children}
+    </span>
+  );
 }
 
-/** Research under way: each step waiting, then working, then done, in turn, up to where it is left working. */
-function Research({ quote, steps, buttons }: { quote: string; steps: { text: string; read?: number }[]; buttons: [string, boolean?][] }) {
+/** Work under way: a title, then each step waiting, working, then done, in turn. A step can count up what it has read. */
+function Working({ title, steps }: { title: string; steps: { text: string; read?: [number, string] }[] }) {
   return (
     <div className={`${s.card} ${s.research}`} data-beat="research">
       <div className={s.researchTop}>
-        <p className={s.quote} data-row="" style={{ "--i": 0 } as CSSProperties}>
-          {quote}
+        <p className={`${s.quote} ${title.startsWith("“") ? s.hang : ""}`} {...row(0)}>
+          {title}
         </p>
-        {steps.length > 0 && (
-          <ul className={s.steps}>
-            {steps.map(({ text, read }, k) => (
-              <li key={k} data-step="waiting" data-read={read} data-row="" style={{ "--i": k + 1 } as CSSProperties}>
-                <i className={s.stepIcon} aria-hidden="true" />
-                <span>
-                  {text}
-                  {read !== undefined && <small data-count="">0 sources read</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className={s.buttons} data-row="" style={{ "--i": steps.length + 1 } as CSSProperties}>
-        {buttons.map(([label, light]) => (
-          <Pill key={label} light={light}>
-            {label}
-          </Pill>
-        ))}
+        <ul className={s.steps}>
+          {steps.map(({ text, read }, k) => (
+            <li key={k} data-step="waiting" data-read={read?.[0]} data-unit={read?.[1]} {...row(k + 1)}>
+              <i className={s.stepIcon} aria-hidden="true" />
+              <span>
+                {text}
+                {read && <small data-count="">0 {read[1]}</small>}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 }
 
-function Chrome({ children }: { children: ReactNode }) {
+/** A grey card: a heading and a date or count, then its rows. */
+function Card({ head, aside, children }: { head: string; aside: string; children: ReactNode }) {
   return (
-    <>
-      <i className={s.island} aria-hidden="true" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.status} src="/case-story/chat/status.png" alt="" />
-      <div className={s.head} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.back} src="/case-story/chat/back.svg" alt="" />
-        <span className={s.avatar}>JM</span>
+    <div className={s.card} data-beat="card">
+      <div className={s.cardHead} {...row(0)}>
+        <b>{head}</b>
+        <small>{aside}</small>
       </div>
-      <div className={s.scroller}>
-        <div className={s.content} data-content="">
-          {children}
-        </div>
-      </div>
-      {/* The chat bar: where each question is typed before it's sent. */}
-      <div className={s.bar} aria-hidden="true">
-        <span className={s.barAdd} />
-        <span className={s.barField}>
-          <span data-draft="" />
-        </span>
-        <span className={s.barSend} />
-      </div>
-      <i className={s.home} aria-hidden="true" />
-    </>
+      <div className={s.cardBody}>{children}</div>
+    </div>
   );
 }
 
-const SCREENS: { label: string; body: ReactNode }[] = [
-  {
-    label: "Janet's blood test results: changes in two genes, ESR1 and PIK3CA, and two trials that target them; Healthier preparing a full research brief.",
-    body: (
-      <>
-        <Headline parts={[["Your blood test results came in today.", "blue"], [" It found changes in two genes, ESR1 and PIK3CA."]]} />
-        <Said paras={[[["You should ask your clinician to be screened for", "dim"], [" these trials that target these mutations:"]]]} />
-        <div className={s.trials} data-beat="card">
-          {[
-            ["1", "ETX-636 Trial in Seattle", "26 miles away", "Phase 1b enrolling"],
-            ["2", "RGT-490 in Los Angeles", "1200 miles away", "Phase 2 enrolling"],
-          ].map(([n, title, away, phase], k) => (
-            <div key={n} className={s.trial} data-row="" style={{ "--i": k } as CSSProperties}>
-              <span className={s.count}>{n}</span>
-              <span className={s.trialCopy}>
-                <b>{title}</b>
-                <small>
-                  {away} • <em>{phase}</em>
-                </small>
-              </span>
-            </div>
-          ))}
-        </div>
-        <Ask>Would these trials be more effective than my current treatment?</Ask>
-        <Said reply paras={[[["These two trials target patients with the same ESR1 changes as you.", "dim"]], [["I’m preparing a full research brief for you now:"]]]} />
-        <Research
-          quote="“Are these trials more effective than my current treatment?”"
-          steps={[{ text: "Getting your records ready" }, { text: "Reading studies, guidelines and trial registries", read: 123 }, { text: "Checking what we found against your records" }, { text: "Writing your report" }]}
-          buttons={[["Read your research brief"], ["See how it was read", true]]}
-        />
-      </>
-    ),
-  },
-  {
-    label: "Janet's final infusion is in a week, with the key takeaways from her last CT scan; she asks when her next scan is.",
-    body: (
-      <>
-        <Headline parts={[["Janet, your final infusion is in a week.", "blue"], [" Here are the key takeaways from your last CT scan:"]]} />
-        <div className={s.card} data-beat="card">
-          <div className={s.cardHead} data-row="" style={{ "--i": 0 } as CSSProperties}>
-            <b>PET/CT Scan:</b>
-            <small>Nov 10</small>
+/** A moment for Janet's thumb on a button: it presses, and the chat goes on. */
+const Tap = () => <i className={s.tapBeat} data-beat="tap" aria-hidden="true" />;
+
+const CHAPTERS: ReactNode[] = [
+  // Your case: her records uploaded, read, and made sense of.
+  <>
+    <Ask files={[["MyChart records.pdf", "214 pages"], ["PET-CT report, Nov 10.pdf", "6 pages"], ["Blood test, Dec 2.pdf", "3 pages"]]}>Here are my records.</Ask>
+    <Working
+      title="Reading your records"
+      steps={[{ text: "Reading 3 files", read: [223, "pages read"] }, { text: "Organizing your care timeline" }, { text: "Interpreting your results" }]}
+    />
+    <Headline parts={[["Janet, your final infusion is in a week.", "blue"], [" Here’s what stands out:"]]} />
+    <Card head="From your records" aside="3 files">
+      <ul className={s.checks}>
+        {["Your bone metastases are stable", "No new growth or fractures on your Nov 10 scan", "No new chest or soft tissue complications"].map((text, k) => (
+          <li key={k} {...row(k + 1)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/case-story/chat/check.svg" alt="" />
+            {text}
+          </li>
+        ))}
+      </ul>
+    </Card>
+    <Card head="Blood test" aside="Dec 2">
+      <dl className={s.lab}>
+        {[
+          ["ESR1 mutation", "Detected", true],
+          ["PIK3CA mutation", "Detected", true],
+          ["CA 15-3", "Stable", false],
+        ].map(([name, result, flag], k) => (
+          <div key={name as string} {...row(k + 1)}>
+            <dt>{name}</dt>
+            <dd className={flag ? s.flag : undefined}>{result}</dd>
           </div>
-          <div className={s.cardBody}>
-            <ul className={s.checks}>
-              {["Your bone metastases are stable", "no new growth or fractures.", "no new chest or soft tissue complications"].map((text, k) => (
-                <li key={k} data-row="" style={{ "--i": k + 1 } as CSSProperties}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/case-story/chat/check.svg" alt="" />
-                  {text}
-                </li>
-              ))}
-            </ul>
-            <span data-row="" style={{ "--i": 4 } as CSSProperties}>
-              <Pill>See your full scan report</Pill>
-            </span>
-          </div>
+        ))}
+      </dl>
+      <p className={s.labNote} {...row(4)}>
+        Two gene changes showed up in your blood. They can change which treatments work best for you.
+      </p>
+      <span {...row(5)}>
+        <Pill tone="blue" tap>
+          Run deep research
+        </Pill>
+      </span>
+    </Card>
+  </>,
+
+  // Your research: the deep research runs, and a brief comes back.
+  <>
+    <Tap />
+    <Working
+      title="“What do my ESR1 and PIK3CA changes mean for my treatment?”"
+      steps={[
+        { text: "Getting your records ready" },
+        { text: "Reading studies, guidelines and trial registries", read: [123, "sources read"] },
+        { text: "Checking what we found against your records" },
+        { text: "Writing your research brief" },
+      ]}
+    />
+    <Headline parts={[["Your research brief is ready.", "blue"], [" Here’s what we found:"]]} />
+    <div className={`${s.card} ${s.brief}`} data-beat="card">
+      <small className={s.kicker} {...row(0)}>
+        Research brief • ESR1 &amp; PIK3CA
+      </small>
+      <b {...row(1)}>Your treatment options</b>
+      <ol>
+        {[
+          ["Switching to camizestrant when ESR1 appears kept cancer from growing about 7 months longer.", "NEJM • SERENA-6"],
+          ["Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer.", "U.S. FDA • 14 days ago"],
+          ["Two trials near you target ESR1: ETX‑636 in Seattle and RGT‑490 in Los Angeles.", "Trial registries"],
+        ].map(([finding, source], k) => (
+          <li key={k} {...row(k + 2)}>
+            <p>{finding}</p>
+            <small>{source}</small>
+          </li>
+        ))}
+      </ol>
+      <span {...row(5)}>
+        <Pill>Read your research brief</Pill>
+      </span>
+    </div>
+  </>,
+
+  // Your guidance: what to tell her clinician.
+  <>
+    <Ask>What should I tell my clinician?</Ask>
+    <Said reply paras={[[["Bring these two questions", "dim"], [" to your next visit:"]]]} />
+    <div className={s.questions} data-beat="card">
+      {["Should I switch to camizestrant now that ESR1 has shown up in my blood?", "Am I eligible for the ETX‑636 or RGT‑490 trials?"].map((question, k) => (
+        <div key={k} className={s.question} {...row(k)}>
+          <span className={s.count}>{k + 1}</span>
+          <p>{question}</p>
         </div>
-        <Ask>When is my next CT scan?</Ask>
-        <Said reply paras={[[["You’re due for your scan next in 2 weeks.", "dim"]], [["Here is a quick look at your care plan:"]]]} />
-      </>
-    ),
-  },
-  {
-    label: "New research relevant to Janet's ESR1 mutation: a paper in the New England Journal of Medicine and an FDA approval, with what to ask her clinician.",
-    body: (
-      <>
-        <Headline parts={[["New research relevant to your ESR1 mutation came out.", "blue"]]} />
-        <Said paras={[[["You should ask your clinician about", "dim"], [" these new updates:"]]]} />
-        <div className={s.papers} data-beat="card">
-          {[
-            ["Paper • last week", "New England Journal of Medicine", "Camizestrant SERENA-6 Trial →", "Switching to camizestrant when ESR1 appeared in a blood test kept cancer from growing about 7 months longer."],
-            ["Approval • 14 days ago", "U.S. FDA", "Imlunestrant Abemaciclib →", "Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer, doubling the time before cancer grew."],
-          ].map(([kicker, source, link, finding], k) => (
-            <div key={k} className={s.paper} data-row="" style={{ "--i": k } as CSSProperties}>
-              <small>{kicker}</small>
-              <b>{source}</b>
-              <small className={s.link}>{link}</small>
-              <p>{finding}</p>
-            </div>
-          ))}
-        </div>
-        <Ask>What should I tell my clinician?</Ask>
-        <Said reply paras={[[["Here are some questions you should ask your clinician:", "dim"]]]} />
-        <Research quote="“Are these trials more effective than my current treatment?”" steps={[]} buttons={[["Share your research update"]]} />
-      </>
-    ),
-  },
+      ))}
+    </div>
+    <div className={`${s.card} ${s.share}`} data-beat="card">
+      <p className={s.quote} {...row(0)}>
+        Share your research brief with your clinician
+      </p>
+      <small {...row(1)}>They’ll get the brief, its sources, and your two questions.</small>
+      <span {...row(2)}>
+        <Pill tone="blue">Share with your clinician</Pill>
+      </span>
+    </div>
+  </>,
 ];
 
 /** How long each beat takes before the next begins, in ms. */
@@ -230,78 +247,95 @@ export default function PhoneScreens() {
 
   useEffect(() => {
     const root = rootRef.current!;
-    const screens = [...root.querySelectorAll<HTMLElement>("[data-screen]")];
+    const scroller = root.querySelector<HTMLElement>(`.${s.scroller}`)!;
+    const content = root.querySelector<HTMLElement>("[data-content]")!;
+    const draft = root.querySelector<HTMLElement>("[data-draft]")!;
+    const chapters = [...root.querySelectorAll<HTMLElement>("[data-chapter]")];
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timers: number[] = [];
-    let ticker = 0;
-    let active = -1;
+    let tickers: number[] = [];
+    let active = -2;
+    let shown = -1;
+    let lifted = 0;
     let frame = 0;
 
     const stop = () => {
       for (const t of timers) clearTimeout(t);
-      clearInterval(ticker);
+      for (const t of tickers) clearInterval(t);
       timers = [];
+      tickers = [];
+      draft.textContent = "";
     };
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const beatsOf = (k: number) => [...chapters[k].querySelectorAll<HTMLElement>("[data-beat]")];
 
-    /** Back to before anything was said. */
-    const reset = (screen: HTMLElement) => {
-      const content = screen.querySelector<HTMLElement>("[data-content]")!;
-      content.style.transition = "none";
-      content.style.transform = "";
-      void content.offsetHeight;
-      content.style.transition = "";
-      for (const beat of screen.querySelectorAll<HTMLElement>("[data-beat]")) {
-        beat.removeAttribute("data-in");
-        beat.removeAttribute("data-typing");
+    // The chat lifted so the newest is in view above the bar.
+    const lift = (px: number, instant = false) => {
+      lifted = Math.max(0, px);
+      if (instant) content.style.transition = "none";
+      content.style.transform = lifted ? `translateY(${-lifted}px)` : "";
+      if (instant) {
+        void content.offsetHeight;
+        content.style.transition = "";
       }
-      for (const step of screen.querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
-      for (const count of screen.querySelectorAll<HTMLElement>("[data-count]")) count.textContent = "0 sources read";
-      screen.querySelector<HTMLElement>("[data-draft]")!.textContent = "";
+    };
+    const need = (beat: HTMLElement) => beat.offsetTop + beat.offsetHeight + parseFloat(getComputedStyle(content).paddingBottom) - scroller.clientHeight;
+    const follow = (beat: HTMLElement) => {
+      if (need(beat) > lifted) lift(need(beat));
+    };
+    const endOf = (k: number) => {
+      const last = beatsOf(k).filter((beat) => beat.dataset.beat !== "tap").at(-1);
+      return last ? need(last) : 0;
     };
 
-    /** All of it there at once, the screen at its top: for those who would rather nothing moved. */
-    const settle = (screen: HTMLElement) => {
-      for (const beat of screen.querySelectorAll<HTMLElement>("[data-beat]")) beat.setAttribute("data-in", "");
-      const steps = [...screen.querySelectorAll<HTMLElement>("[data-step]")];
-      steps.forEach((step, k) => (step.dataset.step = k < 2 ? "done" : k === 2 ? "working" : "waiting"));
-      for (const count of screen.querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `${count.closest<HTMLElement>("[data-read]")!.dataset.read} sources read`;
+    /** A chapter not yet said. */
+    const hide = (k: number) => {
+      for (const beat of beatsOf(k)) beat.removeAttribute("data-in"), beat.removeAttribute("data-typing");
+      for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
+      for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `0 ${count.closest<HTMLElement>("[data-unit]")!.dataset.unit}`;
+      // Its button not yet pressed, if the chapter after presses it.
+      if (k > 0 && chapters[k].querySelector("[data-beat='tap']")) for (const pill of chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")) pill.removeAttribute("data-pressed");
     };
 
-    const play = (screen: HTMLElement) => {
-      const scroller = screen.querySelector<HTMLElement>(`.${s.scroller}`)!;
-      const content = screen.querySelector<HTMLElement>("[data-content]")!;
-      const room = parseFloat(getComputedStyle(content).paddingBottom);
-      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-      // Up as far as needed to bring this beat in whole, never back down.
-      let lifted = 0;
-      const follow = (beat: HTMLElement) => {
-        const need = beat.offsetTop + beat.offsetHeight + room - scroller.clientHeight;
-        if (need > lifted) {
-          lifted = need;
-          content.style.transform = `translateY(${-lifted}px)`;
-        }
-      };
+    /** A chapter all said, at once. */
+    const showNow = (k: number) => {
+      for (const beat of beatsOf(k)) beat.setAttribute("data-in", ""), beat.removeAttribute("data-typing");
+      for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
+      for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) {
+        const step = count.closest<HTMLElement>("[data-unit]")!;
+        count.textContent = `${step.dataset.read} ${step.dataset.unit}`;
+      }
+    };
+
+    /** A chapter said as a chat says it, beat after beat. */
+    const play = (k: number) => {
       const show = (beat: HTMLElement) => {
         beat.setAttribute("data-in", "");
         follow(beat);
       };
-      let t = 250;
-      for (const beat of screen.querySelectorAll<HTMLElement>("[data-beat]")) {
+      let t = 350;
+      for (const beat of beatsOf(k)) {
         const kind = beat.dataset.beat;
         const said = beat.querySelectorAll("[data-w]").length;
         const rows = beat.querySelectorAll("[data-row]").length;
-        if (kind === "words") {
+        if (kind === "tap") {
+          // The button the last chapter ended on, pressed.
+          const pill = chapters[k - 1]?.querySelector<HTMLElement>("[data-tap]");
+          if (pill) {
+            at(t, () => pill.setAttribute("data-pressed", "down"));
+            at(t + 220, () => pill.setAttribute("data-pressed", ""));
+            t += 600;
+          }
+        } else if (kind === "words") {
           at(t, () => show(beat));
           t += said * WORD + 250;
         } else if (kind === "card") {
           at(t, () => show(beat));
           t += 450 + rows * 110;
         } else if (kind === "bubble") {
-          // Typed into the chat bar first, a letter at a time, then sent up into the chat.
-          const draft = screen.querySelector<HTMLElement>("[data-draft]")!;
-          const text = beat.textContent ?? "";
-          const per = Math.min(34, 1300 / text.length);
-          t += 250;
+          // Typed into the chat bar first, a letter at a time, then sent up into the chat with anything attached.
+          const text = beat.querySelector("[data-say]")?.textContent ?? "";
+          const per = Math.min(34, 1300 / Math.max(1, text.length));
           for (let n = 1; n <= text.length; n++)
             at(t + n * per, () => {
               draft.textContent = text.slice(0, n);
@@ -312,7 +346,7 @@ export default function PhoneScreens() {
             draft.textContent = "";
             show(beat);
           });
-          t += 650;
+          t += 750;
         } else if (kind === "reply") {
           at(t, () => {
             beat.setAttribute("data-typing", "");
@@ -327,30 +361,54 @@ export default function PhoneScreens() {
         } else if (kind === "research") {
           at(t, () => show(beat));
           t += 450 + rows * 110;
-          // Each step working, then done, in turn; left working on the third, the fourth still to come.
-          const steps = [...beat.querySelectorAll<HTMLElement>("[data-step]")];
-          steps.slice(0, 3).forEach((step, k) => {
-            at(t, () => (step.dataset.step = "working"));
+          // Each step working, then done, in turn; a step that reads counts up as it goes.
+          for (const step of beat.querySelectorAll<HTMLElement>("[data-step]")) {
             const count = step.querySelector<HTMLElement>("[data-count]");
             const long = count ? STEP * 2.4 : STEP;
-            if (count) {
+            at(t, () => {
+              step.dataset.step = "working";
+              if (!count) return;
               const total = Number(step.dataset.read);
-              const begin = t;
-              at(t, () => {
-                const from = performance.now();
-                ticker = window.setInterval(() => {
-                  const k = Math.min(1, (performance.now() - from) / (long - 100));
-                  count.textContent = `${Math.round(total * (1 - (1 - k) ** 2))} sources read`;
-                  if (k >= 1) clearInterval(ticker);
-                }, 40);
-              });
-              void begin;
-            }
+              const from = performance.now();
+              const ticker = window.setInterval(() => {
+                const p = Math.min(1, (performance.now() - from) / (long - 100));
+                count.textContent = `${Math.round(total * (1 - (1 - p) ** 2))} ${step.dataset.unit}`;
+                if (p >= 1) clearInterval(ticker);
+              }, 40);
+              tickers.push(ticker);
+            });
             t += long;
-            if (k < 2) at(t, () => (step.dataset.step = "done"));
-          });
+            at(t, () => (step.dataset.step = "done"));
+          }
+          t += 300;
         }
       }
+    };
+
+    /** To a step: on from where the chat was, or back to the end of that step's chapter. */
+    const go = (k: number) => {
+      stop();
+      if (k < 0) {
+        chapters.forEach((_, c) => hide(c));
+        lift(0, true);
+        shown = -1;
+        return;
+      }
+      if (k > shown) {
+        // Anything before it all said (finishing a chapter cut short), then this one played, or simply there for those who would rather nothing moved.
+        for (let c = 0; c < k; c++) showNow(c);
+        if (k > 0 && chapters[k].querySelector("[data-beat='tap']")) for (const pill of chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")) pill.setAttribute("data-pressed", "");
+        lift(k > 0 ? endOf(k - 1) : 0);
+        if (calm) {
+          showNow(k);
+          lift(endOf(k));
+        } else play(k);
+      } else {
+        for (let c = chapters.length - 1; c > k; c--) hide(c);
+        for (let c = 0; c <= k; c++) showNow(c);
+        lift(endOf(k));
+      }
+      shown = k;
     };
 
     const tick = () => {
@@ -358,7 +416,7 @@ export default function PhoneScreens() {
       const h = innerHeight;
       const steps = [...document.querySelectorAll<HTMLElement>("[data-how-step]")];
       if (!steps.length) return;
-      // The step across the middle of the screen; nothing plays until how it works is most of the way in.
+      // The step across the middle of the screen; nothing plays until how it works is halfway in.
       const mid = h / 2;
       let now = steps.findIndex((step) => {
         const r = step.getBoundingClientRect();
@@ -377,16 +435,7 @@ export default function PhoneScreens() {
       if (now === active) return;
       active = now;
       tabs.forEach((tab, k) => tab.setAttribute("aria-pressed", String(k === Math.max(0, now))));
-      stop();
-      screens.forEach((screen, k) => {
-        const on = k === Math.max(0, now);
-        screen.toggleAttribute("data-on", on);
-        if (!on) return;
-        reset(screen);
-        if (now < 0) return;
-        if (calm) settle(screen);
-        else play(screen);
-      });
+      go(now);
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -396,19 +445,47 @@ export default function PhoneScreens() {
   }, []);
 
   return (
-    <div ref={rootRef} className={s.screens}>
-      {SCREENS.map(({ label, body }, k) => (
-        <div key={k} className={s.screen} data-screen="" role="img" aria-label={`The Healthier app: ${label}`}>
-          <Chrome>{body}</Chrome>
+    <div
+      ref={rootRef}
+      className={s.screens}
+      role="img"
+      aria-label="The Healthier app, one chat: Janet uploads her records; Healthier reads them, calls out what stands out, and flags two gene changes in a recent blood test. Deep research runs and returns a research brief on her treatment options. She asks what to tell her clinician: two questions, and the brief to share."
+    >
+      <div className={s.screen} data-on="">
+        <i className={s.island} aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={s.status} src="/case-story/chat/status.png" alt="" />
+        <div className={s.head} aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={s.back} src="/case-story/chat/back.svg" alt="" />
+          <span className={s.avatar}>JM</span>
         </div>
-      ))}
+        <div className={s.scroller}>
+          <div className={s.content} data-content="">
+            {CHAPTERS.map((chapter, k) => (
+              <div key={k} className={s.chapter} data-chapter={k}>
+                {chapter}
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* The chat bar: where each question is typed before it's sent. */}
+        <div className={s.bar} aria-hidden="true">
+          <span className={s.barAdd} />
+          <span className={s.barField}>
+            <span data-draft="" />
+          </span>
+          <span className={s.barSend} />
+        </div>
+        <i className={s.home} aria-hidden="true" />
+      </div>
     </div>
   );
 }
 
 const TABS = ["Your case", "Your research", "Your guidance"];
 
-/** Under the phone: a screen to each step, the one showing marked; choosing one scrolls to its step. */
+/** Under the phone: a chapter to each step, the one showing marked; choosing one scrolls to its step. */
 export function PhoneTabs() {
   const go = (k: number) => {
     const step = document.querySelectorAll<HTMLElement>("[data-how-step]")[k];

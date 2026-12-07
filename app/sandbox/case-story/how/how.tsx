@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import PhoneScreens, { PhoneTabs } from "../phone-screens";
+import PhoneScreens, { PhoneTabs, FOUND, OPTIONS } from "../phone-screens";
 import { Kerned, kern, type Run } from "../kerning";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
@@ -43,11 +43,81 @@ const CARD_AT = [
   { icon: "/case-story/how/document-multiple.svg", width: 32, gap: 124 },
 ];
 
+/** The report instance's second headline, as in the sketch: two lines. */
+const REPORT_TITLE: Run[] = [["You’ll get an in-depth\nreport in 24hrs.", -7]];
+
+/** What sits beside the report, on its right: who she can bring in, then why she can trust it. */
+const SHARE = ["Share with your oncologist", "Invite a family member"];
+
+/**
+ * The report instance's second step: the headline, then the whole width in a gradient, the research report in its middle, callouts on its right.
+ * The left is kept for orbs, nothing there yet but the gradient.
+ */
+function ReportStep() {
+  return (
+    <section className={`${s.step} ${s.reportStep}`} data-how-step="">
+      <h2 className={`${s.head} ${s.reportHead}`}>
+        <Kerned runs={REPORT_TITLE} />
+      </h2>
+      <div className={s.stage}>
+        <article className={s.report} aria-label="Your research report">
+          <header className={s.reportTop}>
+            <h3>Janet,</h3>
+            <i className={s.reportMark} aria-hidden="true" />
+          </header>
+          <p className={s.reportLede}>Here’s your research brief on ESR1 and PIK3CA.</p>
+          <section>
+            <h4>What we found:</h4>
+            <ul className={s.found}>
+              {FOUND.map((text) => (
+                <li key={text}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/case-story/chat/check.svg" alt="" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h4>Your treatment options:</h4>
+            <ol className={s.options}>
+              {OPTIONS.map(([kind, which, more]) => (
+                <li key={which}>
+                  <p>
+                    <span>{kind}</span> {which}
+                  </p>
+                  <small>{more}</small>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </article>
+
+        <aside className={s.callouts}>
+          {SHARE.map((label) => (
+            <a key={label} href="/landing#case" className={s.callPill}>
+              <i className={s.callIcon} aria-hidden="true" />
+              <span>{label}</span>
+              <i className={s.callArrow} aria-hidden="true" />
+            </a>
+          ))}
+          <div className={s.callCard}>
+            <small>HIPAA certified</small>
+            <i className={s.callIcon} aria-hidden="true" />
+            <b>Backed by a lot of great research.</b>
+            <p>Every report is vetted and checked against your records before it reaches you.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 /**
  * How it works, a screen per step on the left, snapping, each its headline and two cards; the phone held in the blue on the right, its chat moving on with the step.
  * As in Figma (2084:8208), but for the headline, which sits under the menu rather than at the top.
  */
-export default function HowItWorks() {
+export default function HowItWorks({ report = false }: { report?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,7 +148,10 @@ export default function HowItWorks() {
 
       <main className={s.grid} aria-label="How it works">
         <div className={s.steps}>
-          {TITLES.map((title, i) => (
+          {TITLES.map((title, i) =>
+            report && i === 1 ? (
+              <ReportStep key={i} />
+            ) : (
             <section key={i} className={s.step} data-how-step="">
               {/* "How it works:" on the first step only, scrolling away with it; the others' headlines start where it was. */}
               <h2 className={s.head}>
@@ -105,7 +178,8 @@ export default function HowItWorks() {
                 ))}
               </div>
             </section>
-          ))}
+            ),
+          )}
         </div>
 
         <div className={s.panelCol}>

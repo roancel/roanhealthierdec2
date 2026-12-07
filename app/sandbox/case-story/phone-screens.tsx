@@ -212,10 +212,17 @@ function ConnectSheet() {
 }
 
 /** Her three treatment options, each in two tones as the headlines: what kind of thing in blue, which one in black; what else there is to say beneath (Caliper). */
-const OPTIONS: [kind: string, which: string, more: string][] = [
+export const OPTIONS: [kind: string, which: string, more: string][] = [
   ["New trial:", "ETX‑636 in Seattle", "Targets ESR1 mutations like yours"],
   ["New trial:", "RGT‑490 in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
   ["New treatment:", "Imlunestrant + abemaciclib", "For ESR1 mutations • FDA approved 14 days ago"],
+];
+
+/** What the brief found in her records, each with its source. */
+export const FOUND = [
+  "Your breast cancer is hormone receptor positive, and had spread to your bones when it was found",
+  "Your Nov 10 scan shows those bone metastases are stable",
+  "Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA",
 ];
 
 /** A source cited, by number. */
@@ -246,11 +253,7 @@ function BriefSheet() {
         <b>What we found:</b>
         {/* As points, ticked as the chat's are, each with its source (Caliper). */}
         <ul className={s.points}>
-          {[
-            "Your breast cancer is hormone receptor positive, and had spread to your bones when it was found",
-            "Your Nov 10 scan shows those bone metastases are stable",
-            "Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA",
-          ].map((text, k) => (
+          {FOUND.map((text, k) => (
             <li key={k}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/case-story/chat/check.svg" alt="" />

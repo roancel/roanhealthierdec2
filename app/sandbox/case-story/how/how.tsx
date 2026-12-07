@@ -37,65 +37,45 @@ const HERO: Run[][] = [
   ],
 ];
 
-/** Alice's headline, as kerned in Figma: whole, its second half in the dim brown (2110:10443), then cut to its first words, dimmed, once her story starts (2110:10364). */
+/** Alice's headline, as kerned in Figma, its second half in the dim brown (2110:10443). */
 const ALICE_HEAD: Run[] = [
   ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
   ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e\n", -8],
   ["q", -8, "dim"], ["u", -7, "dim"], ["al", -8, "dim"], ["i", -6, "dim"], ["f", -1, "dim"], ["y ", -7, "dim"], ["f", -6, "dim"], ["or\n", -7, "dim"],
   ["a c", -7, "dim"], ["lin", -8, "dim"], ["i", -7, "dim"], ["c", -5, "dim"], ["al t", -7, "dim"], ["r", -5, "dim"], ["ial.", -7, "dim"],
 ];
-const ALICE_SHORT: Run[] = [
-  ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
-  ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e.", -8],
+
+/** Her story, its own screen after hers (Figma 2110:10549): the first part dimmed, the rest in white. */
+const ALICE_STORY: [string, boolean][] = [
+  ["Alice was only a few days from her first chemotherapy infusion.", true],
+  ["Then she used Healthier, which surfaced a new trial with an urgent message to explore the option.", false],
+  ["Had Healthier not notified her, the coming chemotherapy infusion would have disqualified her.", false],
+  ["Alice was screened and accepted.", false],
 ];
 
-/** Her story, a part to each screen after the first. */
-const ALICE_STORY = [
-  "Alice was only a few days from her first chemotherapy infusion.",
-  "Then she used Healthier, which surfaced a new trial with an urgent message to explore the option.",
-  "Alice was screened and accepted. Had Healthier not notified her, the coming chemotherapy infusion would have disqualified her.",
-];
-
-/**
- * Alice's case: a screen held through four, snapping to each. First the headline whole; then, cut to "Healthier helped Alice." and dimmed, her story a part at a time,
- * each new part coming up in white where the last was as that one moves up and dims, the one before it fading away (Figma 2110:10327, 10364, 10376, 10389).
- */
+/** Alice's case, a screen each, snapping one at a time: her headline and photo (Figma 2110:10327, 2110:10443), then her story (2110:10549). */
 function AliceCase() {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = ref.current!;
-    let frame = 0;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      const step = String(Math.min(3, Math.max(0, Math.round(-section.getBoundingClientRect().top / innerHeight))));
-      if (section.dataset.step !== step) section.dataset.step = step;
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
   return (
-    <section ref={ref} className={s.alice} aria-label="A case study" data-under="blue" data-step="0">
-      {[0, 1, 2, 3].map((k) => (
-        <i key={k} className={s.aliceStop} style={{ top: `${k * 100}svh` }} aria-hidden="true" />
-      ))}
-      <div className={s.aliceStage}>
+    <>
+      <section className={s.alice} aria-label="A case study" data-under="blue">
         <h2 className={s.aliceHead}>
           <Kerned runs={ALICE_HEAD} />
         </h2>
-        <p className={`${s.aliceHead} ${s.aliceShort}`} aria-hidden="true">
-          <Kerned runs={ALICE_SHORT} />
-        </p>
-        {ALICE_STORY.map((text, k) => (
-          <p key={k} className={s.aliceLine} data-line={k}>
-            {text}
-          </p>
-        ))}
         <div className={s.alicePhoto}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/case-story/how/alice.jpg" alt="Alice" />
         </div>
-      </div>
-    </section>
+      </section>
+      <section className={`${s.alice} ${s.aliceStory}`} aria-label="Alice's story" data-under="blue">
+        <div>
+          {ALICE_STORY.map(([text, dim], k) => (
+            <p key={k} data-dim={dim || undefined}>
+              {text}
+            </p>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 

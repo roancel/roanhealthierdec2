@@ -587,32 +587,18 @@
   text-box: trim-both cap alphabetic;
 }
 
-/* ── Alice's case (Figma 2110:10327 → 10389): four screens' worth of scroll, one screen held through them, snapping to each; dark brown, white type, her photo on the right. ── */
+/* ── Alice's case: a screen each, snapping, dark brown with white type. First her headline and photo (Figma 2110:10327, 2110:10443). ── */
 .alice {
   position: relative;
-  height: 400svh;
-  background: #231608;
-  color: #fff;
-}
-
-.aliceStop {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 100svh;
-  scroll-snap-align: start;
-}
-
-.aliceStage {
-  position: sticky;
-  top: 0;
   height: 100svh;
   overflow: clip;
+  scroll-snap-align: start;
+  background: #231608;
+  color: #fff;
   --dim: #574e46;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The headline: ExtraBlack 133 at 0.8, 32 in from the top and left, 861 wide; whole and white at first, then cut short and dimmed. */
+/* The headline: ExtraBlack 133 at 0.8, 32 in from the top and left, 861 wide; its second half in the dim brown. */
 .aliceHead {
   position: absolute;
   left: calc(32 * var(--u));
@@ -622,72 +608,10 @@
   font: 900 calc(133 * var(--u)) / 0.8 "HIW Head", sans-serif;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
-  transition: opacity 500ms var(--ease);
 }
 
-.aliceShort {
-  color: var(--dim);
-  opacity: 0;
-}
-
-/* Its second half, qualify for a clinical trial., in the dim brown (Figma 2110:10443). */
 .aliceHead [data-dim] {
   color: var(--dim);
-}
-
-.alice:not([data-step="0"]) .aliceHead:not(.aliceShort) {
-  opacity: 0;
-}
-
-.alice:not([data-step="0"]) .aliceShort {
-  opacity: 1;
-}
-
-/* Her story: Bold 48, leading 1, -4%, 768 wide. A part comes up in white at 476; the next pushes it up to 356, dimmed; the one after takes the middle,
-   the first gone and the second up at 234, faint. Below, waiting, each is out of sight. */
-.aliceLine {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(556 * var(--u));
-  width: calc(768 * var(--u));
-  margin: 0;
-  font: 700 calc(48 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.04em;
-  text-box: trim-both cap alphabetic;
-  opacity: 0;
-  transition: top 700ms var(--ease), opacity 500ms var(--ease), color 500ms var(--ease);
-}
-
-.aliceLine[data-line="2"] {
-  top: calc(50% - 9 * var(--u));
-}
-
-.alice[data-step="1"] [data-line="0"],
-.alice[data-step="2"] [data-line="1"] {
-  top: calc(476 * var(--u));
-  opacity: 1;
-}
-
-.alice[data-step="2"] [data-line="0"] {
-  top: calc(356 * var(--u));
-  color: var(--dim);
-  opacity: 1;
-}
-
-.alice[data-step="3"] [data-line="0"] {
-  top: calc(236 * var(--u));
-  color: var(--dim);
-}
-
-.alice[data-step="3"] [data-line="1"] {
-  top: calc(234 * var(--u));
-  color: var(--dim);
-  opacity: 0.2;
-}
-
-.alice[data-step="3"] [data-line="2"] {
-  top: calc(50% - 89 * var(--u));
-  opacity: 1;
 }
 
 /* Her photo: 588 by 596, against the right edge, in the middle of the screen; the picture 836 by 642 within it, centred, from its top. */
@@ -711,4 +635,27 @@
   height: calc(642 * var(--u));
   max-width: none;
   object-fit: cover;
+}
+
+/* Then her story, its own screen (Figma 2110:10549): Bold 48, leading 1, -4%, 768 wide, centred on the screen, its parts 72 apart; the first dimmed. */
+.aliceStory > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(768 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(72 * var(--u));
+}
+
+.aliceStory p {
+  margin: 0;
+  font: 700 calc(48 * var(--u)) / 1 "Circular XX", sans-serif;
+  letter-spacing: -0.04em;
+  text-box: trim-both cap alphabetic;
+}
+
+.aliceStory p[data-dim] {
+  color: var(--dim);
 }

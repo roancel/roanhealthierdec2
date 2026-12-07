@@ -579,7 +579,8 @@
 }
 
 .content [data-beat="card"]:not([data-in]),
-.content [data-beat="research"]:not([data-in]) {
+.content [data-beat="research"]:not([data-in]),
+.content [data-beat="connect"]:not([data-in]) {
   opacity: 0;
   transform: translateY(calc(10 * var(--rise) * var(--s)));
 }
@@ -1273,21 +1274,160 @@
   opacity: 1;
 }
 
-/* Traces folding away once their results are in (height and the gap after it set by the script). */
-.screens:not(.full) .trace {
+/* Traces folding away once their results are in, and the connecting once it's done (height and the gap after it set by the script). */
+.screens:not(.full) .trace,
+.screens:not(.full) .connect {
   /* Folding is the one height animation (an accordion's, which transform can't do): on the chat's own curve and time, so what's below holds still. */
   transition: height 450ms var(--ease-in-out), margin 450ms var(--ease-in-out), opacity 200ms var(--ease-out), transform 400ms var(--ease-out);
 }
 
 /* Clipped only as it folds, so the question's hung opening mark and its first line aren't cut while it's read. */
-.screens:not(.full) .trace[data-gone] {
+.screens:not(.full) .trace[data-gone],
+.screens:not(.full) .connect[data-gone] {
   overflow: hidden;
   opacity: 0;
 }
 
 /* Reduced motion, for the traces: they fade away rather than fold (after the fold above, so it holds). */
 @media (prefers-reduced-motion: reduce) {
-  .screens:not(.full) .trace {
+  .screens:not(.full) .trace,
+  .screens:not(.full) .connect {
     transition: opacity 200ms var(--ease-out);
   }
+}
+
+/* Connecting her records, as a picker would: a title, search, the hospitals and systems in two columns, Continue. */
+.connect {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12.8 * var(--s));
+}
+
+.connectTitle {
+  font: 500 calc(19.2 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: calc(7.2 * var(--s));
+  height: calc(35.2 * var(--s));
+  padding: 0 calc(12.8 * var(--s));
+  border-radius: calc(12.8 * var(--s));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  color: rgb(0 0 0 / 0.45);
+  font: 400 calc(11.2 * var(--s)) / 1 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.search i {
+  width: calc(11.2 * var(--s));
+  height: calc(11.2 * var(--s));
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(6.4 * var(--s));
+}
+
+/* A tile: its mark, its name, and what it runs on. Pressed, it gives a little; picked, it's outlined in black and ticked. */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--s));
+  min-width: 0;
+  height: calc(54.4 * var(--s));
+  padding: 0 calc(9.6 * var(--s));
+  border-radius: calc(12.8 * var(--s));
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+.content [data-in] .tile {
+  transition: opacity 300ms var(--ease-out) calc(120ms + var(--i) * 60ms), transform 200ms var(--ease-out), box-shadow 150ms ease;
+}
+
+.tile[data-press] {
+  transform: scale(0.96);
+  transition-duration: 300ms, 120ms, 150ms;
+  transition-delay: 0ms;
+}
+
+.tile[data-picked] {
+  box-shadow: inset 0 0 0 calc(1.6 * var(--s)) #000;
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  top: calc(6.4 * var(--s));
+  right: calc(6.4 * var(--s));
+  width: calc(12.8 * var(--s));
+  height: calc(12.8 * var(--s));
+  border-radius: 50%;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.2 6 9.6l4.5-5'/%3E%3C/svg%3E") center / 80% no-repeat;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 150ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.tile[data-picked]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.tileMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(22.4 * var(--s));
+  height: calc(22.4 * var(--s));
+  border-radius: calc(6.4 * var(--s));
+  background: rgb(0 144 248 / 0.12);
+  color: #0090f8;
+  font: 500 calc(8.8 * var(--s)) / 1 "CS Melange", sans-serif;
+  font-style: normal;
+  letter-spacing: -0.01em;
+}
+
+.tile > span {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--s));
+  min-width: 0;
+}
+
+.tile b {
+  font: 500 calc(10.4 * var(--s)) / 1.15 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+
+.tile small {
+  font: 500 calc(7.6 * var(--s)) / 1.2 "CS Melange", sans-serif;
+  letter-spacing: 0.01em;
+  color: rgb(0 0 0 / 0.45);
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+}
+
+/* Continue: across the sheet, quiet until something's picked. */
+.connect .pillRow {
+  padding: 0;
+}
+
+.connect .pillTap {
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+.connect:not([data-ready]) .pillTap {
+  opacity: 0.35;
 }

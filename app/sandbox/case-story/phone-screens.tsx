@@ -152,16 +152,63 @@ function Card({ head, aside, children }: { head: string; aside?: string; childre
   );
 }
 
+/**
+ * Where she connects her records, before anything is said: hospitals by the record system each runs on, the systems themselves, or files.
+ * The ones she picks (pick) are tapped in turn; then Continue, and it folds away as Healthier starts reading.
+ */
+const SOURCES: { name: string; via: string; mark: string; pick?: true }[] = [
+  { name: "Fred Hutch", via: "Epic MyChart", mark: "FH", pick: true },
+  { name: "UW Medicine", via: "Epic MyChart", mark: "UW", pick: true },
+  { name: "Providence Swedish", via: "Epic MyChart", mark: "PS" },
+  { name: "Kaiser Permanente", via: "kp.org", mark: "KP" },
+  { name: "Epic MyChart", via: "Any hospital on Epic", mark: "E" },
+  { name: "Oracle Health", via: "Formerly Cerner", mark: "O" },
+  { name: "athenahealth", via: "Clinics and practices", mark: "a" },
+  { name: "Upload files", via: "PDFs or photos", mark: "+" },
+];
+
+function Connect() {
+  return (
+    <div className={s.connect} data-beat="connect">
+      <b className={s.connectTitle} {...row(0)}>
+        Connect your records
+      </b>
+      <span className={s.search} {...row(1)}>
+        <i aria-hidden="true" />
+        Search hospitals, clinics or EHRs
+      </span>
+      <div className={s.tiles}>
+        {SOURCES.map(({ name, via, mark, pick }, k) => (
+          <span key={name} className={s.tile} data-pick={pick ? "" : undefined} {...row(2 + Math.floor(k / 2))}>
+            <i className={s.tileMark} aria-hidden="true">
+              {mark}
+            </i>
+            <span>
+              <b>{name}</b>
+              <small>{via}</small>
+            </span>
+          </span>
+        ))}
+      </div>
+      <span className={s.pillRow} {...row(6)}>
+        <Pill tone="blue" tap={{ busy: "Connecting…", done: "Connected" }}>
+          Continue
+        </Pill>
+      </span>
+    </div>
+  );
+}
+
 /** A moment for Janet's thumb on a button: it presses, and the chat goes on. */
 const Tap = () => <i className={s.tapBeat} data-beat="tap" aria-hidden="true" />;
 
 const CHAPTERS: ReactNode[] = [
   // Your case: her records uploaded, read, and made sense of.
   <>
-    <Ask files={[["MyChart records.pdf", "214 pages"], ["PET-CT report, Nov 10.pdf", "6 pages"], ["Blood test, Dec 2.pdf", "3 pages"]]}>Here are my records.</Ask>
+    <Connect />
     <Working
       title="Reading your records"
-      steps={[{ text: "Reading 3 files", read: [223, "pages read"] }, { text: "Organizing your care timeline" }, { text: "Interpreting your results" }]}
+      steps={[{ text: "Reading Fred Hutch and UW Medicine", read: [223, "pages read"] }, { text: "Organizing your care timeline" }, { text: "Interpreting your results" }]}
     />
     <Headline parts={[["Based on your records,", "blue"], [" here’s what stands out:"]]} />
     {/* Not a card: three points under the headline, as its own (Caliper). */}
@@ -300,7 +347,7 @@ function ChatScreen() {
   );
 }
 
-const ALL_SAID = "The Healthier app, one chat: Janet uploads her records; Healthier reads them, calls out what stands out, and flags two gene changes in a recent blood test. Deep research runs and returns a research brief on her treatment options. She asks what to tell her clinician: two questions, and the brief to share.";
+const ALL_SAID = "The Healthier app, one chat: Janet connects her records from Fred Hutch and UW Medicine; Healthier reads them, calls out what stands out, and flags two gene changes in a recent blood test. Deep research runs and returns a research brief on her treatment options. She asks what to tell her clinician: two questions, and the brief to share.";
 
 /** The whole chat on one page, every chapter said and every step done: to read and adjust it all at once. What's changed here is changed in the phone. */
 export function PhoneChatPage() {
@@ -309,6 +356,8 @@ export function PhoneChatPage() {
     const root = rootRef.current!;
     for (const beat of root.querySelectorAll<HTMLElement>("[data-beat]")) beat.setAttribute("data-in", "");
     for (const step of root.querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
+    for (const tile of root.querySelectorAll<HTMLElement>("[data-pick]")) tile.setAttribute("data-picked", "");
+    for (const sheet of root.querySelectorAll<HTMLElement>("[data-beat='connect']")) sheet.setAttribute("data-ready", "");
     for (const count of root.querySelectorAll<HTMLElement>("[data-count]")) {
       const step = count.closest<HTMLElement>("[data-unit]")!;
       count.textContent = `${Number(step.dataset.read).toLocaleString("en-US")} ${step.dataset.unit}`;
@@ -349,7 +398,10 @@ export default function PhoneScreens() {
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     const beatsOf = (k: number) => [...chapters[k].querySelectorAll<HTMLElement>("[data-beat]")];
     /** The buttons a chapter presses: the last chapter's, if it opens with a tap. */
-    const tappedBy = (k: number) => (k > 0 && chapters[k].querySelector("[data-beat='tap']") ? [...chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")] : []);
+    const tappedBy = (k: number) =>
+      k > 0 && chapters[k].querySelector("[data-beat='tap']") ? [...chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")].filter((pill) => !pill.closest("[data-beat='connect']")) : [];
+    /** What folds away once it has done its work: the thinking traces, and where she connected her records. */
+    const FOLDS = "[data-beat='research'], [data-beat='connect']";
 
     // The chat lifted so the newest is in view above the bar.
     const lift = (px: number, instant = false) => {
@@ -398,7 +450,13 @@ export default function PhoneScreens() {
     /** A chapter not yet said. */
     const hide = (k: number) => {
       for (const beat of beatsOf(k)) beat.removeAttribute("data-in"), beat.removeAttribute("data-typing");
-      for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) back(trace);
+      for (const trace of chapters[k].querySelectorAll<HTMLElement>(FOLDS)) back(trace);
+      // Nothing picked yet, Continue not yet pressed.
+      for (const sheet of chapters[k].querySelectorAll<HTMLElement>("[data-beat='connect']")) {
+        sheet.removeAttribute("data-ready");
+        for (const tile of sheet.querySelectorAll<HTMLElement>("[data-pick]")) tile.removeAttribute("data-picked"), tile.removeAttribute("data-press");
+        for (const pill of sheet.querySelectorAll<HTMLElement>("[data-tap]")) pill.removeAttribute("data-pressed");
+      }
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `0 ${count.closest<HTMLElement>("[data-unit]")!.dataset.unit}`;
       // Its button not yet pressed, if this chapter is where it's pressed.
@@ -409,7 +467,7 @@ export default function PhoneScreens() {
     const showNow = (k: number) => {
       for (const pill of tappedBy(k)) pill.dataset.pressed = "done";
       for (const beat of beatsOf(k)) beat.setAttribute("data-in", ""), beat.removeAttribute("data-typing");
-      for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) away(trace, true);
+      for (const trace of chapters[k].querySelectorAll<HTMLElement>(FOLDS)) away(trace, true);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) {
         const step = count.closest<HTMLElement>("[data-unit]")!;
@@ -428,7 +486,32 @@ export default function PhoneScreens() {
         const kind = beat.dataset.beat;
         const said = beat.querySelectorAll("[data-w]").length;
         const rows = beat.querySelectorAll("[data-row]").length;
-        if (kind === "tap") {
+        if (kind === "connect") {
+          // Up, then each of hers tapped in turn (a press, then ticked), Continue pressed and at work a moment, then it folds away.
+          const picks = [...beat.querySelectorAll<HTMLElement>("[data-pick]")];
+          const next = beat.querySelector<HTMLElement>("[data-tap]");
+          at(t, () => show(beat));
+          t += 450 + rows * 60 + 600;
+          for (const tile of picks) {
+            at(t, () => tile.setAttribute("data-press", ""));
+            at(t + 140, () => {
+              tile.removeAttribute("data-press");
+              tile.setAttribute("data-picked", "");
+              beat.setAttribute("data-ready", "");
+            });
+            t += 750;
+          }
+          if (next) {
+            t += 150;
+            at(t, () => (next.dataset.pressed = "down"));
+            at(t + 180, () => (next.dataset.pressed = "busy"));
+            t += 1200;
+            at(t, () => (next.dataset.pressed = "done"));
+            t += 600;
+          }
+          at(t, () => away(beat));
+          t += 500;
+        } else if (kind === "tap") {
           // The button the last chapter ended on: touched, held a moment, let go; then it's at work until the research it started is done.
           for (const pill of tappedBy(k)) {
             at(t, () => (pill.dataset.pressed = "down"));

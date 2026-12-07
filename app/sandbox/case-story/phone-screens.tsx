@@ -119,12 +119,12 @@ function Working({ title, steps }: { title: string; steps: { text: string; read?
 }
 
 /** A grey card: a heading and a date or count, then its rows. */
-function Card({ head, aside, children }: { head: string; aside: string; children: ReactNode }) {
+function Card({ head, aside, children }: { head: string; aside?: string; children: ReactNode }) {
   return (
     <div className={s.card} data-beat="card">
       <div className={s.cardHead} {...row(0)}>
         <b>{head}</b>
-        <small>{aside}</small>
+        {aside && <small>{aside}</small>}
       </div>
       <div className={s.cardBody}>{children}</div>
     </div>
@@ -153,7 +153,7 @@ const CHAPTERS: ReactNode[] = [
         </li>
       ))}
     </ul>
-    <Card head="Blood test" aside="Dec 2">
+    <Card head="Dec. 2 blood test">
       <dl className={s.lab}>
         {[
           ["ESR1 mutation", "Detected", true],

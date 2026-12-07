@@ -61,11 +61,9 @@ function ReportStep() {
       </h2>
       <div className={s.stage}>
         <article className={s.report} aria-label="Your research report">
-          {/* Her name, then the brief's headline in its two tones: one headline, all in the head's face (Caliper). */}
+          {/* The brief's headline in its two tones, in the head's face (Caliper). */}
           <header className={s.reportTop}>
             <h3>
-              Janet,
-              <br />
               <span>Your research brief</span>
               <br />
               on ESR1 and PIK3CA.

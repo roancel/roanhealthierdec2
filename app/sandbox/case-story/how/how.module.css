@@ -243,9 +243,11 @@
   color: #0090f8;
 }
 
+/* Smaller (was 56) (Caliper). */
 .reportMark {
-  width: calc(56 * var(--u));
-  height: calc(56 * 34 / 58.8691 * var(--u));
+  flex: none;
+  width: calc(36 * var(--u));
+  height: calc(36 * 34 / 58.8691 * var(--u));
   background: #1f84ff;
   -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
   mask: url(/case-story/mark.svg) center / contain no-repeat;

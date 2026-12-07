@@ -185,7 +185,7 @@ const CHAPTERS: ReactNode[] = [
       steps={[
         { text: "Getting your records ready" },
         { text: "Reading studies, guidelines and trial registries", read: [2847, "sources read"] },
-        { text: "Checking what we found against your records" },
+        { text: "Cross referencing your records" },
         { text: "Writing your research brief" },
       ]}
     />

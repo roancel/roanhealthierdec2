@@ -18,7 +18,7 @@ const TITLES: Run[][] = [
   [["T", -12], ["e", -7], ["l", -9], ["l ", -7], ["u", -7], ["s ", -7], ["a", -8], ["b", -5], ["o", -7], ["u", -6], ["t\ny", -7], ["o", -7], ["u", -9], ["r ", -7], ["c", -5], ["as", -7], ["e", -8], [".", -7]],
   // Our own headlines for these two, as on the case story (Caliper).
   [["You’ll get an\nin depth report\nwithin a day.", -7]],
-  [["We’ll guide you\nat any point\nin your case.", -7]],
+  [["We’ll guide you\nat any point\nin your care.", -7]],
 ];
 
 /** The two cards under each headline: their heading and what's said under it. Icons as drawn for the first step, kept for all three. */

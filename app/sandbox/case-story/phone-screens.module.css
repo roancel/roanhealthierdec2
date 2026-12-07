@@ -1263,7 +1263,8 @@
 /* Points under a headline, close up to it: each ticked, in the body type. */
 .points {
   width: 100%;
-  margin: calc(-6.4 * var(--s)) 0 0;
+  /* As much seen above as below, from the headline's foot to the first cap, and the last line's foot to the card (Caliper): 19.8 each. */
+  margin: calc(-2.8 * var(--s)) 0 calc(-3.7 * var(--s));
   padding: 0;
   list-style: none;
   display: flex;
@@ -1584,4 +1585,5 @@
 /* In the brief, the points under their heading at its own gap. */
 .reportFound .points {
   margin-top: 0;
+  margin-bottom: 0;
 }

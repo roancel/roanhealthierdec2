@@ -470,12 +470,15 @@ export const INSTANCES: Instance[] = [
       day: { ...(pyrex.set.day ?? {}), shadow: 0 },
       roll: { ...(pyrex.set.roll ?? {}), size: 242 /* 5% smaller than the others' 255 */ },
       glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 } } });
-    INSTANCES.splice(at + 3, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
+    // Pyrex white inverse: Pyrex white with its gradient turned back over, Glass strip's own (a white strip, black about it), right through the glass.
+    const white = INSTANCES[at + 2];
+    INSTANCES.splice(at + 3, 0, { name: "Pyrex white inverse", set: { ...white.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientRim: 0, gradientInner: 0 } } });
+    INSTANCES.splice(at + 4, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
   }
 }
 
-// In the bar: One orb, Glass strip, its inverse, and Petri dish. The rest archived.
-const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Petri dish"];
+// In the bar: One orb, Glass strip, its inverse, Pyrex, Pyrex white and its inverse. The rest (Petri dish too) archived.
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {

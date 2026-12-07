@@ -465,21 +465,16 @@ export const INSTANCES: Instance[] = [
     const pyrex = INSTANCES[at + 1];
     INSTANCES.splice(at + 2, 0, { name: "Pyrex white", set: { ...pyrex.set, dusk: { ...(pyrex.set.dusk ?? {}), top: "#ffffff", middle: "#ffffff", bottom: "#ffffff" }, field: { ...(pyrex.set.field ?? {}), pageInkColor: "#0b0c10" },
       // The ring's dots a quarter smaller (0.018 to 0.0135), more of them (48 to 52) so the space between stays as it was (~0.077 of the ball).
-      filament: { ...(pyrex.set.filament ?? {}), ringDot: 0.0135, ringDots: 52 } } });
-    // Pyrex clear: Pyrex white as clear glass on white, its edge all but gone into the page: the research crisp and magnified in it, ink on white,
-    // splitting into color toward the edge; no dark rim, no dark wall line; the gradient only a trace at the very edge; a soft white glow.
-    const white = INSTANCES[at + 2];
-    INSTANCES.splice(at + 3, 0, { name: "Pyrex clear", set: { ...white.set,
-      day: { ...(white.set.day ?? {}), page: "#ffffff" /* the glass clear: the white page through it */ },
-      backdrop: { ...(white.set.backdrop ?? {}), gradientRefract: 0.22, gradientInner: 0.72 /* the gradient only a trace, at the very edge */, gradientReflect: 0.25 },
-      glass: { ...(white.set.glass ?? {}), chartInk: "#16140d" /* the research in dark ink */, inkOver: 0, rimShade: 0, wallDark: 0, wallLine: 0.35, wallHaze: 0, softbox: 0.15, texture: 0.2, dispersion: 0.06 /* the colors split strongly on the bent research toward the edge */, edgeGlow: 0.4, edgeGlowWidth: 0.3 /* a wide soft white glow: the edge dissolves into the page */ },
-    } });
-    INSTANCES.splice(at + 4, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
+      filament: { ...(pyrex.set.filament ?? {}), ringDot: 0.0135, ringDots: 52 },
+      // Nothing about the orb on the white: no shadow under it, no glow round it (the words lose theirs too, as on any light page).
+      day: { ...(pyrex.set.day ?? {}), shadow: 0 },
+      glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 } } });
+    INSTANCES.splice(at + 3, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
   }
 }
 
 // In the bar: One orb, Glass strip, its inverse, and Petri dish. The rest archived.
-const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex clear", "Petri dish"];
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Petri dish"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {

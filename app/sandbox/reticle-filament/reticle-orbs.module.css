@@ -1844,8 +1844,10 @@
 }
 .stage[data-light] .caseIntro h1 {
   color: #0b0c10;
+  text-shadow: none;
 }
 .stage[data-light] .caseButton {
+  box-shadow: none;
   background: rgb(0 0 0 / 6%);
   color: rgb(0 0 0 / 45%);
 }
@@ -1854,9 +1856,13 @@
   color: #fff;
 }
 .stage[data-light] .partners {
+  box-shadow: none;
   background: rgb(0 0 0 / 4%);
   color: rgb(0 0 0 / 55%);
 }
 .stage[data-light] .partners img {
   filter: brightness(0);
+}
+.stage[data-light] .partners p {
+  text-shadow: none;
 }

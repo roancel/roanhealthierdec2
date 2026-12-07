@@ -225,6 +225,31 @@
   color: #000;
 }
 
+/* The button at the card's foot, as the phone's: black, the full width, round-ended. */
+.reportRead {
+  display: grid;
+  place-items: center;
+  height: calc(56 * var(--u));
+  margin-top: auto;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  font: 500 calc(18 * var(--u)) / 1 "Circular XX", sans-serif;
+  letter-spacing: -0.02em;
+  transition: transform 160ms var(--ease-out, ease-out), background-color 200ms var(--ease-out, ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reportRead:hover {
+    background: #1e1e1e;
+  }
+}
+
+.reportRead:active {
+  transform: scale(0.98);
+}
+
 .reportTop {
   display: flex;
   justify-content: space-between;

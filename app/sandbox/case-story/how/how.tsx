@@ -95,6 +95,10 @@ function ReportStep() {
               ))}
             </ol>
           </section>
+          {/* At its foot, the way into the whole report (Caliper). */}
+          <a href="/landing#case" className={s.reportRead}>
+            Read your full research report
+          </a>
         </article>
 
         <aside className={s.callouts}>

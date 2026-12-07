@@ -195,6 +195,8 @@ export function mountReticleControls(onReplay: () => void) {
     gradientTop: "#ffffff",
     /** Pixels from one blue to the next, for a phone 768 tall. */
     gradientScale: [900, 100, 3000, 10] as Dial,
+    /** The whole gradient slid across itself, a share of one repeat: with Roll › snapBand, moves where the orb can come to rest. */
+    gradientPhase: [0, 0, 1, 0.01] as Dial,
     /** Waves: blue and white alike. Bands: mostly white, a bright line with blue just past it, about an orb apart. */
     gradientProfile: { type: "select" as const, options: ["Waves", "Bands", "Horizon", "Strip"], default: "Waves" },
     /** Strip (the lit glass on black): a white strip, soft blue either side of it falling to navy and then black, and a thin blue sliver along each edge of the white. One strip a stripe (gradientScale apart). */

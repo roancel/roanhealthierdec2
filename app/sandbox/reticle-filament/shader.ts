@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform float uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
   uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
@@ -520,6 +520,8 @@ export const fragment = /* glsl */ `
     at += vec2(uWorldX, uWorldY) + gBand;
     float u = uUnit, a = radians(uEnvAngle), L = max(40.0, uGradScale * u);
     vec2 p = vec2(cos(a) * at.x - sin(a) * at.y, sin(a) * at.x + cos(a) * at.y);
+    // The whole gradient slid across itself, a share of one repeat (Orb gradient › gradientPhase).
+    p.y += uGradPhase * L;
     float k = p.y / L + 0.3 * sin(p.x / (1.9 * L)) + uTime * uEnvDrift;
     if (uGradProfile > 2.5) {
       // Strip, after the lit glass on black: a white strip across a black ground, the white turning soft blue at its edges, the blue

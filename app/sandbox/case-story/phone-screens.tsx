@@ -184,7 +184,7 @@ const CHAPTERS: ReactNode[] = [
       title="“What do my ESR1 and PIK3CA changes mean for my treatment?”"
       steps={[
         { text: "Getting your records ready" },
-        { text: "Reading studies, guidelines and trial registries", read: [123, "sources read"] },
+        { text: "Reading studies, guidelines and trial registries", read: [2847, "sources read"] },
         { text: "Checking what we found against your records" },
         { text: "Writing your research brief" },
       ]}
@@ -287,7 +287,7 @@ export function PhoneChatPage() {
     for (const step of root.querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
     for (const count of root.querySelectorAll<HTMLElement>("[data-count]")) {
       const step = count.closest<HTMLElement>("[data-unit]")!;
-      count.textContent = `${step.dataset.read} ${step.dataset.unit}`;
+      count.textContent = `${Number(step.dataset.read).toLocaleString("en-US")} ${step.dataset.unit}`;
     }
   }, []);
   return (
@@ -360,7 +360,7 @@ export default function PhoneScreens() {
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) {
         const step = count.closest<HTMLElement>("[data-unit]")!;
-        count.textContent = `${step.dataset.read} ${step.dataset.unit}`;
+        count.textContent = `${Number(step.dataset.read).toLocaleString("en-US")} ${step.dataset.unit}`;
       }
     };
 
@@ -429,7 +429,7 @@ export default function PhoneScreens() {
               const from = performance.now();
               const ticker = window.setInterval(() => {
                 const p = Math.min(1, (performance.now() - from) / (long - 100));
-                count.textContent = `${Math.round(total * (1 - (1 - p) ** 2))} ${step.dataset.unit}`;
+                count.textContent = `${Math.round(total * (1 - (1 - p) ** 2)).toLocaleString("en-US")} ${step.dataset.unit}`;
                 if (p >= 1) clearInterval(ticker);
               }, 40);
               tickers.push(ticker);

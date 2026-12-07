@@ -283,7 +283,8 @@
   gap: calc(10 * var(--u));
   font: 400 calc(16 * var(--u)) / 1.25 "Circular XX", sans-serif;
   letter-spacing: -0.02em;
-  text-wrap: pretty;
+  /* Each point's lines as even as they'll go (Caliper). */
+  text-wrap: balance;
 }
 
 .found img {

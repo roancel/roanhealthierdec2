@@ -381,10 +381,10 @@
 
 .csHowLine {
   margin: 0;
-  /* 112, a little under Figma's 121 (Caliper), its line height scaled with it (108.994 at 121). */
-  font-size: calc(112 * var(--u));
+  /* 98, under Figma's 121 (Caliper), its line height scaled with it (108.994 at 121). */
+  font-size: calc(98 * var(--u));
   font-weight: 900;
-  line-height: calc(100.886 * var(--u));
+  line-height: calc(108.994 * 98 / 121 * var(--u));
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }

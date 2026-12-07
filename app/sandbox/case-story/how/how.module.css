@@ -166,26 +166,20 @@
   grid-area: 1 / 2;
 }
 
+/* Behind the phone, the radial gradient from Figma: dark at the top middle, through browns and tans to cream at the foot. Its centre just above the top (2.5%), reaching
+   121% of the height down and 160% of the width across. The stops as variables, for when the colours change. */
 .panel {
+  --g0: #000000;
+  --g1: #885720;
+  --g2: #d4964e;
+  --g3: #e2b680;
+  --g4: #f1dbc0;
+  --g5: #ffffff;
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: clip;
-  background: #1f84ff;
-}
-
-/* The photograph, 884.29 by 1184.32, centred 41.65 left of the middle and 0.32 above it, blurred 15.697. */
-.bg {
-  position: absolute;
-  left: calc(50% - 41.65 * var(--u));
-  top: calc(50% - 0.32 * var(--u));
-  width: calc(884.291 * var(--u));
-  height: calc(1184.318 * var(--u));
-  max-width: none;
-  object-fit: cover;
-  transform: translate(-50%, -50%);
-  filter: blur(calc(15.697 * var(--u)));
-  pointer-events: none;
+  background: radial-gradient(160% 121% at 50% -2.5%, var(--g0) 0%, var(--g1) 30%, var(--g2) 58%, var(--g3) 80%, var(--g4) 90%, var(--g5) 100%);
 }
 
 /* The phone, 311 by 670, centred in the blue; rounded in Beside's proportion as on the case story (56 on 340, 16.47% of its width: 51.22 here, not Figma's 48.662) (Caliper). The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */

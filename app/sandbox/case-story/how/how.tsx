@@ -256,8 +256,6 @@ export default function HowItWorks() {
 
         <div className={s.panelCol}>
           <div className={s.panel}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/case-story/how/bg.png" alt="" className={s.bg} />
             <div className={s.phone}>
               <PhoneScreens />
             </div>

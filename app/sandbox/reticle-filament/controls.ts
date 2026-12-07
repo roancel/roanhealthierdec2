@@ -234,6 +234,8 @@ export function mountReticleControls(onReplay: () => void) {
     gradientRefract: [0.45, 0, 1, 0.01] as Dial,
     gradientReflect: [0.6, 0, 2, 0.01] as Dial,
     gradientDispersion: [0.06, 0, 0.15, 0.001] as Dial,
+    /** Kept to the outside: how far out (a share of the radius) the gradient seen through the glass begins, rising to full toward the rim; the middle plain glass. 0, everywhere. */
+    gradientInner: [0, 0, 0.9, 0.01] as Dial,
     /** A thin film's rainbow at the rim, and how white the edge is, as on the prism. */
     gradientIridescence: [0, 0, 1, 0.01] as Dial,
     gradientRim: [0, 0, 1, 0.01] as Dial,
@@ -362,6 +364,17 @@ export function mountReticleControls(onReplay: () => void) {
     glossOut: [0.55, 0, 0.95, 0.01] as Dial,
     /** Gloss: how much brighter its rim (the glass catching the room all round). */
     glossRim: [0.6, 0, 2, 0.01] as Dial,
+    /** Pyrex wall: the edge drawn as a thin glass wall seen edge-on rather than a glow, all inside the outline: a crisp bright line at the very edge, a thin dark line just inside it, and a faint wide white rising toward them; brighter on the lit side (glossAngle). 0, off. Its thickness a share of the radius. */
+    wall: [0, 0, 0.12, 0.001] as Dial,
+    wallLine: [1.1, 0, 3, 0.01] as Dial,
+    wallDark: [0.55, 0, 1, 0.01] as Dial,
+    wallHaze: [0.22, 0, 1, 0.01] as Dial,
+    /** Pyrex wall: a broad soft light (a large softbox) reflected across the lit side, fading in toward its edge; how strong and how wide. */
+    softbox: [0, 0, 1.5, 0.01] as Dial,
+    softboxSize: [0.55, 0.05, 1, 0.01] as Dial,
+    /** Pyrex wall: a faint surface texture on the glass, turning with it as it rolls, seen only where the light is in it; how strong and how fine. */
+    texture: [0, 0, 1, 0.01] as Dial,
+    textureScale: [9, 1, 40, 0.5] as Dial,
     magnify: [1.5, 0.6, 4, 0.05] as Dial,
     refraction: [1.32, 1.05, 1.8, 0.01] as Dial,
     dispersion: [0.003, 0, 0.1, 0.001] as Dial,
@@ -463,22 +476,32 @@ export function mountReticleControls(onReplay: () => void) {
   const petri = createSettingsKit("Petri dish", {
     on: false,
     /** Degrees the camera looks down at the field (35.26 is true isometric), and turned about it. */
-    elevation: [35.26, 10, 90, 0.01] as Dial,
+    elevation: [60, 10, 90, 0.01] as Dial,
     azimuth: [45, -180, 180, 1] as Dial,
     /** The disk: its thickness and the rounding of its edge, as shares of its radius; how strongly it bends. */
-    thickness: [0.09, 0.01, 0.4, 0.005] as Dial,
+    thickness: [0.12, 0.01, 0.4, 0.005] as Dial,
     bevel: [0.035, 0, 0.2, 0.005] as Dial,
     ior: [1.5, 1, 2.3, 0.01] as Dial,
     /** The field: its research faint, bright under the lens, magnified there, and its size on the plane. */
-    faint: [0.035, 0, 0.4, 0.005] as Dial,
+    faint: [0.07, 0, 0.4, 0.005] as Dial,
     reveal: [0.85, 0, 1, 0.01] as Dial,
     magnify: [1.25, 1, 3, 0.01] as Dial,
     fieldScale: [1, 0.3, 3, 0.01] as Dial,
+    /** The grid on the field: how strong, and how far apart its lines (page pixels). */
+    grid: [0.06, 0, 0.5, 0.005] as Dial,
+    gridSize: [48, 8, 200, 1] as Dial,
+    /** How bright the studio is in the glass: its reflections. */
+    gloss: [1.6, 0, 4, 0.01] as Dial,
     /** Its shadow on the field, and the crescent of light it gathers there. */
     shadow: [0.6, 0, 1, 0.01] as Dial,
     caustic: [0.35, 0, 1.5, 0.01] as Dial,
     /** Degrees it leans into its way at full pace. */
     lean: [4, 0, 15, 0.1] as Dial,
+    /** The wall: its width on the top face (a share of the radius), and how much light it carries (edge-lit, bright white, as the end of a glass tube). */
+    rim: [0.1, 0.01, 0.4, 0.005] as Dial,
+    rimGlow: [0.55, 0, 2, 0.01] as Dial,
+    /** How far the colors split as the glass bends them. */
+    aberration: [6, 0, 20, 0.1] as Dial,
     accent: "#3a7fe0",
   }, "reticle-filament-petri");
   return { appearance, roll, filament, backdrop, field, heroOrb, cube, screen, lamp, glass, pool, reticle, page, day, entrance, dusk, petri };

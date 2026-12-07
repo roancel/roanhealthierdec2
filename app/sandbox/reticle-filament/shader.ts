@@ -28,6 +28,8 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
+  uniform float uGradInner;
+  uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
   // The page as a gradient, top to bottom (dusk), in place of the flat paper.
   uniform float uPaperGradient, uPaperMidAt, uPaperAngle, uPaperFadeAt;
   // How far the gradient under each orb is slid, so that at rest its band crosses the orb where wanted.
@@ -479,6 +481,22 @@ export const fragment = /* glsl */ `
     float band = exp(-bx * bx);
     return mix(c, uGradBand, band * uGradBandGlow);
   }
+  /** Value noise in 3D, and a few octaves of it: for the faint texture in the glass. */
+  float hash3(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+  float noise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  }
+  float fbm3(vec3 x) {
+    return 0.5 * noise3(x) + 0.28 * noise3(x * 2.03 + 3.1) + 0.14 * noise3(x * 4.11 + 7.7) + 0.08 * noise3(x * 8.3 + 1.3);
+  }
+
   /** The prism backdrop, lying still under the orbs, at a place in pixels from the middle of the page: so each orb shows what is under it, and changes as it rolls on. Pale blue to white down the page, broad patches of blue glow, and a few fine bright lines far apart, waving gently. */
   vec3 prismPlane(vec2 at) {
     at += vec2(uWorldX, uWorldY);
@@ -1069,7 +1087,9 @@ export const fragment = /* glsl */ `
           float spread = (float(i) - 1.0) + (float(sp) - 2.0) * 0.35;
           seen_ += backdropThrough(n, o.xy + shift, o.z, uIor + spread * uEnvDispersion, i);
         }
-        color[i] = mix(color[i], seen_ / 5.0, uEnvRefract * readable);
+        // Kept to the outside, if wanted: from uGradInner out, rising to full well before the rim; plain glass in the middle.
+        float outer = uGradInner > 0.0 ? smoothstep(uGradInner, mix(uGradInner, 0.9, 0.65), r) : 1.0;
+        color[i] = mix(color[i], seen_ / 5.0, uEnvRefract * readable * outer);
       }
       // Cleared (the leader, at rest): the middle reads as the field itself, ink on white, magnified; the glass and its colors kept to the rim.
       if (uClear[self] > 0.0) {
@@ -1136,6 +1156,34 @@ export const fragment = /* glsl */ `
     else if (uEnvKind > 0.5) color += uEnvLight * stripes(at.xy + m.xy / max(0.2, m.z) * uEnvDepth * o.z) * fres * uEnvReflect;
 
     // Gloss: a studio light in the polished outside, set against the ball (not the lamp), so it sits in the same place on it wherever it rolls.
+    // Pyrex wall: the edge as a thin wall of glass seen edge-on, all inside the outline. From the edge in: a crisp bright line (the light run
+    // along the wall), a thin dark line (the wall's inner face bending the dark in), and a faint wide white rising toward them; the lit side brighter.
+    if (uWall > 0.0) {
+      float ga = radians(uGlossAngle);
+      vec2 toward = vec2(cos(ga), sin(ga));
+      float lit = smoothstep(-0.7, 0.9, dot(normalize(n.xy + 1e-5), toward));
+      float w = uWall;
+      float lineAt = 1.0 - w * 0.32;
+      float line = exp(-pow((r - lineAt) / (w * 0.3), 2.0));
+      float darkAt = 1.0 - w * 1.05;
+      float dark = exp(-pow((r - darkAt) / (w * 0.42), 2.0));
+      float haze = smoothstep(0.45, darkAt - w * 0.4, r) * (1.0 - smoothstep(darkAt - w * 0.4, darkAt, r));
+      color *= 1.0 - uWallDark * dark * mix(0.6, 1.0, lit);
+      color += vec3(1.0) * uWallHaze * haze * haze * mix(0.35, 1.0, lit);
+      color += vec3(1.0) * uWallLine * line * mix(0.3, 1.0, lit);
+    }
+    // A broad soft light across the lit side, fading in toward the edge; and in it, a faint texture on the glass, turning with it.
+    if (uSoftbox > 0.0 || uTexture > 0.0) {
+      float ga = radians(uGlossAngle);
+      float tilt = 2.0 * asin(clamp(uGlossOut, 0.0, 0.95));
+      vec3 key = vec3(cos(ga) * sin(tilt), sin(ga) * sin(tilt), cos(tilt));
+      float soft = smoothstep(1.0 - uSoftboxSize, 1.0, dot(m, key)) * smoothstep(0.15, 0.95, r);
+      vec3 q = transpose(uSpin[self]) * n * uTextureScale;
+      float grain = fbm3(q) - 0.5;
+      float light = uSoftbox * soft;
+      color += vec3(1.0) * light * (1.0 + uTexture * 2.2 * grain);
+      color += vec3(1.0) * uTexture * 0.25 * grain * (soft + 0.15);
+    }
     if (uGloss > 0.0) {
       float ga = radians(uGlossAngle);
       // The spot sits where the normal points halfway between the reader and the light, so the light is turned twice as far out.

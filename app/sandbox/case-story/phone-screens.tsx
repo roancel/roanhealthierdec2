@@ -190,7 +190,7 @@ const CHAPTERS: ReactNode[] = [
       <p className={s.labNote} {...row(4)}>
         Two gene changes showed up in your blood. They can change which treatments work best for you.
       </p>
-      <span {...row(5)}>
+      <span className={s.pillRow} {...row(5)}>
         <Pill tone="blue" tap={{ busy: "Researching…", done: "Research complete" }}>
           Run deep research
         </Pill>
@@ -231,7 +231,7 @@ const CHAPTERS: ReactNode[] = [
           </li>
         ))}
       </ol>
-      <span {...row(5)}>
+      <span className={s.pillRow} {...row(5)}>
         <Pill>Read your research brief</Pill>
       </span>
     </div>
@@ -254,7 +254,7 @@ const CHAPTERS: ReactNode[] = [
         Share your research brief with your clinician
       </p>
       <small {...row(1)}>They’ll get the brief, its sources, and your two questions.</small>
-      <span {...row(2)}>
+      <span className={s.pillRow} {...row(2)}>
         <Pill tone="blue">Share with your clinician</Pill>
       </span>
     </div>

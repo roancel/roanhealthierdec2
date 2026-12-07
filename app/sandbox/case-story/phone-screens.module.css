@@ -309,13 +309,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(253.6 * var(--s));
+  width: 100%;
   height: calc(41.6 * var(--s));
   border-radius: calc(38.4 * var(--s));
   background: #000;
   color: #fff;
   font: 500 calc(12.766 * var(--s)) / 1.25 "CS Diatype", sans-serif;
   letter-spacing: -0.01em;
+}
+
+/* A card's button across it, in from each side as far as from its foot (6.4), however wide the card (Caliper). */
+.pillRow {
+  display: block;
+  align-self: stretch;
+  padding: 0 calc(6.4 * var(--s));
+}
+
+.brief .pillRow {
+  padding: 0;
 }
 
 /* A button's words trimmed to their capitals and baseline, so they sit in its middle with as much above as below. */

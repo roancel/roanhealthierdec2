@@ -217,6 +217,30 @@ export default function HowItWorks() {
 
       {/* Under the phone's last step, the research report, the whole width. */}
       <ReportStep />
+
+      {/* A case, a screen of its own: what happened, its headline at the top and the story at the foot. */}
+      <section className={s.caseStudy} aria-label="A case study">
+        <h2>
+          Healthier surfaced a new test that
+          <br />
+          qualified Alice for a clinical trial.
+        </h2>
+        <div className={s.caseBody}>
+          <p>Alice was only a few days from her first chemotherapy infusion.</p>
+          <p>
+            Then she used Healthier, which surfaced a new
+            <br />
+            trial with an urgent message to explore the option.
+          </p>
+          <p>
+            Alice got screened and accepted into the trial.
+            <br />
+            Had Healthier not notified her, the coming
+            <br />
+            chemotherapy infusion would have disqualified her.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

@@ -249,7 +249,7 @@ function BriefSheet() {
       {/* Its way out, top left (Caliper): an X in a soft circle. */}
       <span className={s.briefClose} aria-hidden="true" />
       <h3 className={s.headline}>
-        <span className={s.blue}>Janet,</span> your research brief.
+        Janet, your research brief.
       </h3>
       <section className={s.reportFound}>
         <b>What we found:</b>

@@ -1588,6 +1588,13 @@
   color: #0090f8;
 }
 
+/* The brief's headline: black only, larger, ExtraBlack (Caliper); Circular XX at its heaviest where the head face isn't loaded. */
+.report .headline {
+  font: 900 calc(32 * var(--s)) / 0.95 "HIW Head", "Circular XX", sans-serif;
+  letter-spacing: -0.05em;
+  color: #000;
+}
+
 /* The options at the size of what was found above them (Caliper). */
 .report .brief li p {
   font-size: calc(12.766 * var(--s));

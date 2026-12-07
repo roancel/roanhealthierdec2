@@ -70,6 +70,8 @@ export function mountReticleControls(onReplay: () => void) {
     centerBand: false,
     /** Where it crosses, in radii from the middle (less than nothing, above). */
     bandAt: [-0.05, -0.8, 0.8, 0.01] as Dial,
+    /** The band kept crossing it rolling too, not only at rest. */
+    bandAlways: false,
     /** Back and forth: the largest rolls from one point to the other and back, resting at each, and goes nowhere else. */
     between: false,
     /** The two points, as shares of the page's width and of the window's height. */
@@ -192,7 +194,23 @@ export function mountReticleControls(onReplay: () => void) {
     /** Pixels from one blue to the next, for a phone 768 tall. */
     gradientScale: [900, 100, 3000, 10] as Dial,
     /** Waves: blue and white alike. Bands: mostly white, a bright line with blue just past it, about an orb apart. */
-    gradientProfile: { type: "select" as const, options: ["Waves", "Bands", "Horizon"], default: "Waves" },
+    gradientProfile: { type: "select" as const, options: ["Waves", "Bands", "Horizon", "Strip"], default: "Waves" },
+    /** Strip (the lit glass on black): a white strip, soft blue either side of it falling to navy and then black, and a thin blue sliver along each edge of the white. One strip a stripe (gradientScale apart). */
+    stripDark: "#0d0e13",
+    stripNavy: "#0b1846",
+    stripBlue: "#3a7fe0",
+    stripSliverColor: "#2f6cf0",
+    /** Half the white's width, as a share of a stripe. */
+    stripCore: [0.07, 0.005, 0.4, 0.001] as Dial,
+    /** How far the blue reaches past the white before it is black, as a share of a stripe; and how much further below than above. */
+    stripReach: [0.2, 0.02, 0.5, 0.005] as Dial,
+    stripLower: [1.35, 0.5, 3, 0.01] as Dial,
+    /** How softly the white turns blue at its edges (a share of the white's half-width). */
+    stripSoft: [0.35, 0.02, 1.5, 0.01] as Dial,
+    /** The sliver: how strong, where (a share of the white's half-width, from its edge; less than nothing, inside it), and how thin (a share of a stripe). */
+    stripSliver: [0.85, 0, 1, 0.01] as Dial,
+    stripSliverAt: [0, -0.6, 0.6, 0.01] as Dial,
+    stripSliverWidth: [0.004, 0.001, 0.03, 0.0005] as Dial,
     /** Horizon: the sky away from the horizon, the ground away from it (by the horizon they are the top and bottom colors above), and how much of each stripe is ground (the rest is sky). */
     horizonSkyFar: "#9fb7e8",
     horizonGroundFar: "#5d93f2",

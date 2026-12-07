@@ -443,6 +443,16 @@ export const INSTANCES: Instance[] = [
   if (three) INSTANCES.push({ name: "Three orbs · Pulse", set: { ...three.set, roll: { ...(three.set.roll ?? {}), landPulse: 0.06, landPulseTime: 0.55, landPulseStagger: 0.16, landPulseLead: 0.35 }, filament: { ...(three.set.filament ?? {}), style: "Circle ring" /* six filled circles in the glass near its edge, turning with it, in place of the rings of dots */ } } });
 }
 
+// Glass strip: One orb, seeing the lit-glass strip (after the martini glass on black): a white strip with a thin blue sliver along
+// each edge, soft blue either side falling to navy and black. One strip about each orb's width and a half apart, so one crosses it.
+{
+  const one = INSTANCES.find((instance) => instance.name === "One orb");
+  if (one) INSTANCES.splice(INSTANCES.indexOf(one) + 1, 0, { name: "Glass strip", set: { ...one.set, backdrop: { ...(one.set.backdrop ?? {}), gradientProfile: "Strip", gradientScale: 765 /* three of the orb's 255: one strip across it */, gradientTop: "#ffffff", gradientDispersion: 0.012 /* white on black splits hard: a faint fringe only (0.08 on Three orbs went peach and cyan across the whole glass) */, gradientRefract: 0.92 /* the strip and its black nearly all of what is seen through it (0.75) */, gradientBottom: "#0b1846", band: "#dfeaff" /* its shine too: white above, navy below, a cool line between (Dusk's were purple and pink, warming the rim) */, gradientIridescence: 0, stripCore: 0.022, stripReach: 0.1, stripSliverWidth: 0.0025 /* the glass magnifies it a great deal: thin here, a band across the orb */ }, roll: { ...(one.set.roll ?? {}), bandAt: -0.1 /* the strip just below its middle, as on the glass */, bandAlways: true /* rolling level, it would otherwise see the same slice, well off the strip, the whole way */ } } });
+}
+
+// In the bar: One orb and Glass strip. The rest archived.
+for (const instance of INSTANCES) if (instance.name !== "One orb" && instance.name !== "Glass strip") instance.archived = true;
+
 export function applyInstance(dials: Dials, instance: Instance) {
   for (const panel of PANELS) {
     const kit = dials[panel];

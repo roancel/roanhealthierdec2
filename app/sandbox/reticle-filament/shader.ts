@@ -101,6 +101,8 @@ export const fragment = /* glsl */ `
   uniform float uPrismStreaks, uPrismSpacing, uPrismSharp, uIridescence;
   uniform float uGradScale, uGradProfile, uGradShoulder, uGradBlue, uHorizonSplit, uHorizonHold;
   uniform vec3 uHorizonSkyFar, uHorizonGroundFar;
+  uniform float uStripCore, uStripReach, uStripLower, uStripSoft, uStripSliver, uStripSliverAt, uStripSliverWidth;
+  uniform vec3 uStripDark, uStripNavy, uStripBlue, uStripSliverColor;
   uniform float uGradSoft, uGradBandAt, uGradBandWidth, uGradBandGlow;
 
   /** Where light going straight in, this far from the middle of a ball of glass, lands on the page under it. */
@@ -498,6 +500,21 @@ export const fragment = /* glsl */ `
     float u = uUnit, a = radians(uEnvAngle), L = max(40.0, uGradScale * u);
     vec2 p = vec2(cos(a) * at.x - sin(a) * at.y, sin(a) * at.x + cos(a) * at.y);
     float k = p.y / L + 0.3 * sin(p.x / (1.9 * L)) + uTime * uEnvDrift;
+    if (uGradProfile > 2.5) {
+      // Strip, after the lit glass on black: a white strip across a black ground, the white turning soft blue at its edges, the blue
+      // falling to navy and then black (reaching further below than above), and a thin blue sliver along each edge of the white.
+      // Its middle where a stripe starts, as the Horizon's horizon is, so the band can be slid to cross an orb at rest.
+      float d = (fract(p.y / L + uTime * uEnvDrift + 0.5) - 0.5) * L; // from the strip's middle, in pixels (> 0, below)
+      float core = max(0.5, uStripCore * L);
+      float reach = max(1.0, uStripReach * L) * (d > 0.0 ? uStripLower : 1.0);
+      float out_ = abs(d) - core; // past the white's edge (> 0)
+      vec3 c = mix(uStripBlue, uStripNavy, smoothstep(0.0, 0.55 * reach, out_));
+      c = mix(c, uStripDark, smoothstep(0.3 * reach, reach, out_));
+      float soft = max(0.5, uStripSoft * core);
+      c = mix(uGradTop, c, smoothstep(-soft, soft, out_));
+      float sx = (out_ - uStripSliverAt * core) / max(0.5, uStripSliverWidth * L);
+      return mix(c, uStripSliverColor, exp(-sx * sx) * uStripSliver);
+    }
     if (uGradProfile > 1.5) {
       // Horizon, smooth throughout: straight, level stripes stacked one above the next. Each is a stretch of ground (a share of the stripe) and the rest sky. From each horizon the ground falls, saturated blue to pale, and the sky rises, white to soft blue-grey; where one stripe's ground meets the next one's sky both have reached the same color, so there is no seam. The horizon is soft: sky blends into ground across it, under a glow with a bright core and a wide halo, its width set against the ground, so a longer sky leaves the ground and the glow as they were.
       float t = fract(p.y / L + uTime * uEnvDrift) * L;

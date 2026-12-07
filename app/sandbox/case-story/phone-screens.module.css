@@ -1032,3 +1032,23 @@
 .trace .steps li[data-step="done"] {
   color: rgb(0 0 0 / 0.55);
 }
+
+/* In the phone, the traces don't stack: one at a time in the one place, each taking over from the last, the last left there once done (Caliper).
+   On the page of the whole chat they stay listed, to be read and adjusted. */
+.screens:not(.full) .trace .steps {
+  display: grid;
+}
+
+.screens:not(.full) .trace .steps li {
+  grid-area: 1 / 1;
+  transition: opacity 350ms ease, transform 450ms cubic-bezier(0.25, 0.9, 0.3, 1), color 300ms ease;
+}
+
+.screens:not(.full) .trace .steps li[data-step="waiting"] {
+  transform: translateY(calc(6 * var(--s)));
+}
+
+.screens:not(.full) .trace .steps li[data-step="done"]:not(:last-child) {
+  opacity: 0;
+  transform: translateY(calc(-6 * var(--s)));
+}

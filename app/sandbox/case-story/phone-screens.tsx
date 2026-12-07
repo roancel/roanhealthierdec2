@@ -158,12 +158,13 @@ function Card({ head, aside, children }: { head: string; aside?: string; childre
  */
 /** Each a logo only, as a picker shows them (from each one's own site, or Wikimedia Commons). */
 const SOURCES: { name: string; logo: string; pick?: true }[] = [
+  // MyChart first, on its own: Epic's lockup without its "Created by Epic".
+  { name: "MyChart", logo: "mychart-only.svg" },
   { name: "Fred Hutch Cancer Center", logo: "fredhutch.svg", pick: true },
   { name: "UW Medicine", logo: "uwmedicine.png", pick: true },
   { name: "Swedish", logo: "swedish.png" },
   { name: "Providence", logo: "providence.svg" },
   { name: "Kaiser Permanente", logo: "kp.svg" },
-  { name: "MyChart", logo: "mychart.svg" },
   { name: "Epic", logo: "epic.svg" },
   { name: "Oracle Health", logo: "oraclehealth.png" },
 ];

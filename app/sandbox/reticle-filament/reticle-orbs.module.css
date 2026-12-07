@@ -1715,7 +1715,8 @@
   /* The headline and the button flush left. */
   justify-items: start;
   gap: 28px;
-  width: min(640px, 100vw - 80px);
+  /* Wide enough for the headline in two lines at its size. */
+  width: min(960px, 100vw - 80px);
   transform: translateY(-50%);
 }
 
@@ -1726,7 +1727,7 @@
   /* A soft shade behind the words, so they read over a white orb too. */
   text-shadow: 0 0 18px rgb(0 50 75 / 55%), 0 1px 3px rgb(0 40 60 / 35%);
   /* Tight leading, in two lines. */
-  font: 600 40px/1 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
+  font: 600 60px/1 "Roobert", "ABC Diatype", Helvetica, Arial, sans-serif;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }

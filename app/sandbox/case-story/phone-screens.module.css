@@ -927,6 +927,8 @@
 /* Sharing the brief. */
 .share {
   gap: calc(9.6 * var(--s));
+  /* As close to the questions as they are to each other (6.4), not the chat's usual 19.2 (Caliper). */
+  margin-top: calc((6.4 - 19.2) * var(--s));
 }
 
 .share .quote {

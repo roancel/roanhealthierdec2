@@ -238,6 +238,11 @@ export default function HowItWorks() {
 
   return (
     <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
+      {/* The menu now, as in Figma (2110:9925): the mark alone, top right, in a pale square, 32 from the top and the right, held there over every section. */}
+      <Link href="/" aria-label="Healthier home" className={s.navMark}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/case-story/how/nav-mark.svg" alt="" width={59.7822} height={50} />
+      </Link>
       {/* The menu, gone for now (Caliper): everything that sat under it up in the corner, 32 from the top as from the left.
       <header ref={navRef} className={cs.csNav} data-tone="light" data-links="true" data-end="">
         <div className={cs.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>

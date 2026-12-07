@@ -37,6 +37,21 @@
   scroll-snap-align: start;
 }
 
+/* The menu: the mark in its square (white at 30%, as exported), fixed top right, 32 in. */
+.navMark {
+  position: fixed;
+  top: calc(32 * var(--u));
+  right: calc(32 * var(--u));
+  z-index: 10;
+  display: block;
+}
+
+.navMark img {
+  display: block;
+  width: calc(59.7822 * var(--u));
+  height: calc(50 * var(--u));
+}
+
 /* Over the globes, top left at the page's margin, level with the steps' headlines: the line, then the three logos 120 wide, 40 apart (Figma 2110:10055).
    White, added onto the still. */
 .partners {

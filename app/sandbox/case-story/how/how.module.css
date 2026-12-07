@@ -287,7 +287,7 @@
   flex: none;
   width: calc(36 * var(--u));
   height: calc(36 * 34 / 58.8691 * var(--u));
-  background: #1f84ff;
+  background: var(--accent);
   -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
   mask: url(/case-story/mark.svg) center / contain no-repeat;
 }

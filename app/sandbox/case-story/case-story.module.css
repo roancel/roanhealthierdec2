@@ -65,6 +65,8 @@
   --page: #eaeaea;
   /* Two-tone type: this grey against black (Caliper). */
   --tone: #a4a3a3;
+  /* The logo and the way in (Get started): orange (Caliper). */
+  --accent: #e4953a;
   position: relative;
   background: var(--page);
   color: #000;
@@ -100,7 +102,7 @@
   top: calc(35.4 * var(--u));
   width: calc(58.87 * 0.8 * var(--u));
   height: calc(34 * 0.8 * var(--u));
-  background: var(--blue);
+  background: var(--accent);
   -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
   mask: url(/case-story/mark.svg) center / contain no-repeat;
   transition: background-color 150ms ease;
@@ -243,7 +245,7 @@
   height: calc(42 * var(--u));
   padding: 0 calc(22 * var(--u));
   border-radius: 999px;
-  background: var(--blue);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -259,12 +261,12 @@
 
 .csNav[data-tone="blue"] .csNavEnd .csStart {
   background: #fff;
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .csNav[data-end="blue"] .csNavEnd .csStart {
   background: #fff;
-  color: var(--sky);
+  color: var(--accent);
 }
 
 /* A held screen: it stays while the page scrolls the length of its track, which snaps at each stop. */

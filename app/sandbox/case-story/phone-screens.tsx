@@ -211,6 +211,67 @@ function ConnectSheet() {
   );
 }
 
+/** Her three treatment options, each in two tones as the headlines: what kind of thing in blue, which one in black; what else there is to say beneath (Caliper). */
+const OPTIONS: [kind: string, which: string, more: string][] = [
+  ["New trial:", "ETX‑636 in Seattle", "Targets ESR1 mutations like yours"],
+  ["New trial:", "RGT‑490 in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
+  ["New treatment:", "Imlunestrant + abemaciclib", "For ESR1 mutations • FDA approved 14 days ago"],
+];
+
+/** A source cited, by number. */
+const Cite = ({ n }: { n: number }) => <span className={s.cite}>{n}</span>;
+
+/**
+ * The research brief, opened over the chat once it's ready, filling the phone but for a strip at its top: what was found in her records, then her treatment options.
+ * Laid out in full, it stands in the chapter where it comes; in the phone, the chapter holds only a marker of when it opens.
+ */
+function Brief() {
+  return useContext(Full) ? (
+    <div className={`${s.sheetStill} ${s.briefStill}`}>
+      <BriefSheet />
+    </div>
+  ) : (
+    <i className={s.mark} data-beat="brief" aria-hidden="true" />
+  );
+}
+
+function BriefSheet() {
+  return (
+    <div className={s.report}>
+      <div className={s.reportHead}>
+        <i className={s.reportMark} aria-hidden="true" />
+        <b>Your research brief</b>
+        <span>Safety checked</span>
+      </div>
+      <section>
+        <h4>What we found</h4>
+        <p>
+          Your breast cancer is hormone receptor positive, and had spread to your bones when it was found <Cite n={1} />. Your Nov 10 scan shows those bone metastases are stable <Cite n={2} />. Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA <Cite n={3} />.
+        </p>
+      </section>
+      <section>
+        <h4>Your treatment options</h4>
+        <ol>
+          {OPTIONS.map(([kind, which, more], k) => (
+            <li key={k}>
+              <p>
+                <span className={s.blue}>{kind}</span> {which}
+              </p>
+              <small>
+                {more} <Cite n={4 + k} />
+              </small>
+            </li>
+          ))}
+        </ol>
+        <p className={s.reportNote}>Only each trial’s study team can confirm whether you can join.</p>
+      </section>
+    </div>
+  );
+}
+
+/** Where the brief is swiped back down, before she asks what to tell her clinician. */
+const Dismiss = () => <i className={s.mark} data-beat="dismiss" aria-hidden="true" />;
+
 /** A moment for Janet's thumb on a button: it presses, and the chat goes on. */
 const Tap = () => <i className={s.tapBeat} data-beat="tap" aria-hidden="true" />;
 
@@ -269,35 +330,26 @@ const CHAPTERS: ReactNode[] = [
         { text: "Writing your research brief" },
       ]}
     />
-    <Headline parts={[["Your research brief is ready.", "blue"], [" Here’s what we found:"]]} />
+    <Headline parts={[["Your research brief is ready.", "blue"], [" Here’s what we found."]]} />
     <div className={`${s.card} ${s.brief}`} data-beat="card">
       <small className={s.kicker} {...row(0)}>
         Research brief • ESR1 &amp; PIK3CA
       </small>
       <b {...row(1)}>Your treatment options</b>
-      <ol>
-        {[
-          // Each in two tones, as the headlines: what kind of thing in blue, which one in black; what else there is to say beneath (Caliper).
-          ["New trial:", "ETX‑636 in Seattle", "Targets ESR1 mutations like yours"],
-          ["New trial:", "RGT‑490 in Los Angeles", "Targets ESR1 and PIK3CA changes together"],
-          ["New treatment:", "Imlunestrant + abemaciclib", "For ESR1 mutations • FDA approved 14 days ago"],
-        ].map(([kind, which, source], k) => (
-          <li key={k} {...row(k + 2)}>
-            <p>
-              <span className={s.blue}>{kind}</span> {which}
-            </p>
-            <small>{source}</small>
-          </li>
-        ))}
-      </ol>
-      <span className={s.pillRow} {...row(5)}>
+      {/* The options themselves are in the brief, which opens over the chat; here, what it holds. */}
+      <p className={s.briefNote} {...row(2)}>
+        2 trials and 1 new treatment, each checked against your records.
+      </p>
+      <span className={s.pillRow} {...row(3)}>
         <Pill>Read your research brief</Pill>
       </span>
     </div>
+    <Brief />
   </>,
 
-  // Your guidance: what to tell her clinician.
+  // Your guidance: the brief swiped down, and what to tell her clinician.
   <>
+    <Dismiss />
     <Ask>What should I tell my clinician?</Ask>
     <Said reply paras={[[["Bring these two questions", "dim"], [" to your next visit:"]]]} />
     <div className={s.questions} data-beat="card">
@@ -358,10 +410,19 @@ function ChatScreen({ full = false }: { full?: boolean }) {
     </div>
     {/* Connecting her records: a sheet up from the foot, over the chat, the chat dimmed behind it. */}
     {!full && (
-      <div className={s.sheet} data-sheet="" aria-hidden="true">
+      <div className={s.sheet} data-sheet="connect" aria-hidden="true">
         <i className={s.sheetDim} />
         <div className={s.sheetPanel}>
           <ConnectSheet />
+        </div>
+      </div>
+    )}
+    {/* The research brief: a sheet nearly the phone's height, over the chat, swiped down when she's read it. */}
+    {!full && (
+      <div className={s.sheet} data-sheet="brief" aria-hidden="true">
+        <i className={s.sheetDim} />
+        <div className={`${s.sheetPanel} ${s.sheetTall}`}>
+          <BriefSheet />
         </div>
       </div>
     )}
@@ -404,7 +465,8 @@ export default function PhoneScreens() {
     const scroller = root.querySelector<HTMLElement>(`.${s.scroller}`)!;
     const content = root.querySelector<HTMLElement>("[data-content]")!;
     const draft = root.querySelector<HTMLElement>("[data-draft]")!;
-    const sheet = root.querySelector<HTMLElement>("[data-sheet]")!;
+    const sheet = root.querySelector<HTMLElement>("[data-sheet='connect']")!;
+    const brief = root.querySelector<HTMLElement>("[data-sheet='brief']")!;
     const chapters = [...root.querySelectorAll<HTMLElement>("[data-chapter]")];
     let timers: number[] = [];
     let tickers: number[] = [];
@@ -428,14 +490,17 @@ export default function PhoneScreens() {
     /** What folds away once it has done its work: the thinking traces. */
     const FOLDS = "[data-beat='research']";
     /** The sheet down and as it was, nothing picked: at once (no slide) when a chapter is simply set back or put there. */
-    const closeSheet = (instant = false) => {
-      if (instant) sheet.style.transition = "none";
-      sheet.removeAttribute("data-open");
+    const setSheet = (el: HTMLElement, open: boolean, instant = false) => {
+      const parts = [el, ...el.querySelectorAll<HTMLElement>("*")].filter((n) => n.matches(`.${s.sheetDim}, .${s.sheetPanel}`));
+      if (instant) for (const n of parts) n.style.transition = "none";
+      el.toggleAttribute("data-open", open);
+      el.removeAttribute("data-drag");
       if (instant) {
-        void sheet.offsetHeight;
-        sheet.style.transition = "";
+        void el.offsetHeight;
+        for (const n of parts) n.style.transition = "";
       }
     };
+    const closeSheet = (instant = false) => setSheet(sheet, false, instant);
     const resetSheet = () => {
       sheet.querySelector(`.${s.connect}`)!.removeAttribute("data-ready");
       for (const tile of sheet.querySelectorAll<HTMLElement>("[data-pick]")) tile.removeAttribute("data-picked"), tile.removeAttribute("data-press");
@@ -457,7 +522,8 @@ export default function PhoneScreens() {
       if (need(beat) > lifted) lift(need(beat));
     };
     const endOf = (k: number) => {
-      const last = beatsOf(k).filter((beat) => beat.dataset.beat !== "tap").at(-1);
+      // The last that takes room in the chat: not a tap, nor a marker of a sheet.
+      const last = beatsOf(k).filter((beat) => !["tap", "connect", "brief", "dismiss"].includes(beat.dataset.beat!)).at(-1);
       return last ? need(last) : 0;
     };
 
@@ -495,6 +561,8 @@ export default function PhoneScreens() {
         closeSheet(true);
         resetSheet();
       }
+      // The brief not yet open, if this chapter opens it; open again, if this chapter is where it was swiped away (whatever came before it put back as it was).
+      if (chapters[k].querySelector("[data-beat='brief']")) setSheet(brief, false, true);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `0 ${count.closest<HTMLElement>("[data-unit]")!.dataset.unit}`;
       // Its button not yet pressed, if this chapter is where it's pressed.
@@ -507,6 +575,8 @@ export default function PhoneScreens() {
       for (const beat of beatsOf(k)) beat.setAttribute("data-in", ""), beat.removeAttribute("data-typing");
       for (const trace of chapters[k].querySelectorAll<HTMLElement>(FOLDS)) away(trace, true);
       if (chapters[k].querySelector("[data-beat='connect']")) closeSheet(true);
+      if (chapters[k].querySelector("[data-beat='brief']")) setSheet(brief, true, true);
+      if (chapters[k].querySelector("[data-beat='dismiss']")) setSheet(brief, false, true);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) {
         const step = count.closest<HTMLElement>("[data-unit]")!;
@@ -525,7 +595,21 @@ export default function PhoneScreens() {
         const kind = beat.dataset.beat;
         const said = beat.querySelectorAll("[data-w]").length;
         const rows = beat.querySelectorAll("[data-row]").length;
-        if (kind === "connect") {
+        if (kind === "brief") {
+          // Up over the chat, a beat after the card that says it's ready.
+          t += 500;
+          at(t, () => {
+            beat.setAttribute("data-in", "");
+            setSheet(brief, true);
+          });
+          t += 600;
+        } else if (kind === "dismiss") {
+          // Taken by its top and drawn down a little, then let go: it goes down the way it came.
+          at(t, () => brief.setAttribute("data-drag", ""));
+          t += 260;
+          at(t, () => setSheet(brief, false));
+          t += 650;
+        } else if (kind === "connect") {
           // The sheet up from the foot, then each of hers tapped in turn (a press, then ticked), Continue pressed and at work a moment, then the sheet down.
           const picks = [...sheet.querySelectorAll<HTMLElement>("[data-pick]")];
           const next = sheet.querySelector<HTMLElement>("[data-tap]");

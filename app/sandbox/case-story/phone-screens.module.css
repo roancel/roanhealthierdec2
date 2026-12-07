@@ -1048,6 +1048,7 @@
 
 .brief > small,
 .brief > b,
+.brief > p,
 .brief ol {
   margin-left: calc(12.8 * var(--s));
   margin-right: calc(12.8 * var(--s));
@@ -1503,4 +1504,136 @@
 
 .connect:not([data-ready]) .pillTap {
   opacity: 0.35;
+}
+
+/* What the brief holds, said on the card in the chat. */
+.briefNote {
+  margin-top: 0;
+  margin-bottom: calc(9.6 * var(--s));
+  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: rgb(30 30 30 / 0.6);
+  text-wrap: balance;
+}
+
+/* The tall sheet: from just under the status bar to the foot, on a warm paper white; drawn down a little as it's taken by its top. */
+.sheetTall {
+  top: calc(54.4 * var(--s));
+  padding-top: calc(30.4 * var(--s));
+  background: #f6f5f1;
+  overflow: hidden;
+}
+
+.sheet[data-drag] .sheetPanel {
+  transform: translateY(6%);
+  transition: transform 260ms var(--ease-out);
+}
+
+/* The brief, as a report reads: its head, then each section a heading and a paragraph in a book face, sources cited by number. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: calc(22.4 * var(--s));
+}
+
+.reportHead {
+  display: flex;
+  align-items: center;
+  gap: calc(7.2 * var(--s));
+  padding-bottom: calc(12.8 * var(--s));
+  border-bottom: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.reportMark {
+  flex: none;
+  width: calc(14.4 * var(--s));
+  height: calc(8.3 * var(--s));
+  background: #0090f8;
+  -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
+  mask: url(/case-story/mark.svg) center / contain no-repeat;
+}
+
+.reportHead b {
+  flex: 1;
+  font: 500 calc(12 * var(--s)) / 1 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+
+.reportHead span {
+  font: 500 calc(10.4 * var(--s)) / 1 "CS Melange", sans-serif;
+  color: #0090f8;
+  text-box: trim-both cap alphabetic;
+}
+
+.report section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9.6 * var(--s));
+}
+
+.report h4 {
+  margin: 0;
+  font: 500 calc(14.4 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  letter-spacing: -0.02em;
+  text-box: trim-both cap alphabetic;
+}
+
+.report section > p {
+  margin: 0;
+  font: 400 calc(11.6 * var(--s)) / 1.55 "Iowan Old Style", "Charter", Georgia, serif;
+  color: rgb(0 0 0 / 0.62);
+  text-wrap: pretty;
+}
+
+.report ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(9.6 * var(--s));
+}
+
+.report li {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5.6 * var(--s));
+  padding-top: calc(9.6 * var(--s));
+  border-top: 1px solid rgb(0 0 0 / 0.07);
+}
+
+.report li p {
+  margin: 0;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.report li small {
+  font: 400 calc(10.4 * var(--s)) / 1.45 "Iowan Old Style", "Charter", Georgia, serif;
+  color: rgb(0 0 0 / 0.55);
+}
+
+.report .reportNote {
+  font-size: calc(10.4 * var(--s));
+  color: rgb(0 0 0 / 0.45);
+}
+
+.cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(12 * var(--s));
+  height: calc(12 * var(--s));
+  padding: 0 calc(3 * var(--s));
+  margin: 0 calc(1 * var(--s));
+  border-radius: calc(4 * var(--s));
+  background: rgb(0 144 248 / 0.1);
+  color: #0a5fa0;
+  font: 500 calc(7.6 * var(--s)) / 1 "CS Melange", sans-serif;
+  vertical-align: calc(1 * var(--s));
+}
+
+/* Laid out in full, the brief on its paper white. */
+.briefStill {
+  background: #f6f5f1;
 }

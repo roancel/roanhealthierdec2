@@ -160,6 +160,8 @@
   font: 700 calc(25.6 * var(--s)) / 1.05 "Circular XX", sans-serif;
   /* -1% tighter than it was (Caliper). */
   letter-spacing: -0.04em;
+  /* Lines in a balanced rag (Caliper). */
+  text-wrap: balance;
   text-box: trim-both cap alphabetic;
 }
 

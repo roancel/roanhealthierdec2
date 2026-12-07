@@ -248,9 +248,12 @@ export default function HowItWorks() {
       {/* A case, a screen of its own: what happened, its headline at the top and the story at the foot. */}
       <section className={s.caseStudy} aria-label="A case study">
         <h2>
-          Healthier surfaced a new test that
+          {/* At 133, in three lines. */}
+          Healthier surfaced a new
           <br />
-          qualified Alice for a clinical trial.
+          test that qualified Alice
+          <br />
+          for a clinical trial.
         </h2>
         <div className={s.caseBody}>
           <p>Alice was only a few days from her first chemotherapy infusion.</p>

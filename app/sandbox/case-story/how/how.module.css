@@ -470,7 +470,8 @@
 
 .caseStudy h2 {
   margin: 0;
-  font-size: calc(88 * var(--u));
+  /* 133, as the page's headlines (Caliper). */
+  font-size: calc(133 * var(--u));
   /* Black (Caliper). */
   font-weight: 900;
   line-height: 1.05;

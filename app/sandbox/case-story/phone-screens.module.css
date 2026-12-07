@@ -276,6 +276,11 @@
   text-box: trim-both cap alphabetic;
 }
 
+/* A card's title the size of the brief's, Your treatment options (Caliper). */
+.cardHead b {
+  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
+}
+
 .cardHead small {
   font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
   opacity: 0.5;

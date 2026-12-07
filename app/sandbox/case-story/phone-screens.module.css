@@ -35,6 +35,14 @@
   font-synthesis: none;
 }
 
+/* Motion: the curves from the animate skill (Emil Kowalski's), and how far things rise as they come in (none, for reduced motion). */
+.screens,
+.tabs {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --rise: 1;
+}
+
 .screen *,
 .screen *::before,
 .screen *::after {
@@ -48,7 +56,7 @@
   background: #fff;
   color: #000;
   opacity: 0;
-  transition: opacity 350ms ease;
+  transition: opacity 200ms var(--ease-out);
 }
 
 .screen[data-on] {
@@ -141,7 +149,8 @@
   align-items: flex-start;
   gap: calc(19.2 * var(--s));
   padding: calc(10.4 * var(--s)) calc(16.8 * var(--s)) calc(24 * var(--s));
-  transition: transform 750ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  /* The chat moving up as it fills: on-screen movement, so ease-in-out; the traces fold on the same curve and time, so nothing below them moves. */
+  transition: transform 450ms var(--ease-in-out);
 }
 
 /* The headline: Circular XX, its first sentence blue, the rest black. */
@@ -184,7 +193,7 @@
   display: flex;
   gap: calc(3.2 * var(--s));
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity 150ms var(--ease-out);
 }
 
 .dots i {
@@ -449,7 +458,7 @@
   gap: calc(7.509 * var(--s));
   font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
   white-space: nowrap;
-  transition: color 300ms ease;
+  transition: color 200ms ease;
 }
 
 .steps li > span {
@@ -484,7 +493,7 @@
 
 .steps li[data-step="done"] .stepIcon {
   background-image: url(/case-story/chat/check.svg);
-  animation: tick 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: tick 200ms var(--ease-out);
 }
 
 @keyframes spin {
@@ -495,7 +504,8 @@
 
 @keyframes tick {
   from {
-    transform: scale(0.4);
+    opacity: 0;
+    transform: scale(0.9);
   }
 }
 
@@ -505,9 +515,9 @@
   gap: calc(6.4 * var(--s));
 }
 
-/* Coming in: words a word at a time, cards rising with their rows after, the question popping up from its tail. */
+/* Coming in (entrances, so ease-out, on transform and opacity only): words a word at a time, cards rising with their rows after, the question popping up from its tail. */
 .content [data-beat] {
-  transition: opacity 450ms ease, transform 550ms cubic-bezier(0.25, 0.9, 0.3, 1);
+  transition: opacity 300ms var(--ease-out), transform 400ms var(--ease-out);
 }
 
 .content [data-beat]:not([data-in]) {
@@ -517,54 +527,73 @@
 .content [data-w] {
   display: inline-block;
   opacity: 0;
-  filter: blur(calc(2 * var(--s)));
-  transform: translateY(calc(2 * var(--s)));
+  transform: translateY(calc(3 * var(--rise) * var(--s)));
 }
 
 .content [data-in] [data-w] {
   opacity: 1;
-  filter: none;
   transform: none;
   transition:
-    opacity 380ms ease calc(var(--i) * 32ms),
-    filter 380ms ease calc(var(--i) * 32ms),
-    transform 380ms ease calc(var(--i) * 32ms);
+    opacity 300ms var(--ease-out) calc(var(--i) * 32ms),
+    transform 300ms var(--ease-out) calc(var(--i) * 32ms);
 }
 
 .content [data-beat="card"]:not([data-in]),
 .content [data-beat="research"]:not([data-in]) {
   opacity: 0;
-  transform: translateY(calc(10 * var(--s)));
+  transform: translateY(calc(10 * var(--rise) * var(--s)));
 }
 
+/* Rows after their card, 60 apart. */
 .content [data-row] {
-  transition: opacity 400ms ease calc(150ms + var(--i) * 110ms), transform 450ms cubic-bezier(0.25, 0.9, 0.3, 1) calc(150ms + var(--i) * 110ms);
+  transition: opacity 300ms var(--ease-out) calc(120ms + var(--i) * 60ms), transform 400ms var(--ease-out) calc(120ms + var(--i) * 60ms);
 }
 
 .content [data-beat]:not([data-in]) [data-row] {
   opacity: 0;
-  transform: translateY(calc(5 * var(--s)));
+  transform: translateY(calc(5 * var(--rise) * var(--s)));
   transition: none;
 }
 
+/* Sent: up from its tail, from a touch smaller, never from nothing. */
 .content [data-beat="bubble"] {
   transform-origin: 100% 100%;
 }
 
 .content [data-beat="bubble"]:not([data-in]) {
   opacity: 0;
-  transform: translateY(calc(8 * var(--s))) scale(0.7);
+  transform: translateY(calc(8 * var(--rise) * var(--s))) scale(calc(1 - 0.05 * var(--rise)));
 }
 
 .content [data-beat="bubble"][data-in] {
-  transition: opacity 250ms ease, transform 500ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out);
 }
 
+/* Reduced motion: fewer and gentler, not none. What fades still fades; nothing rises, scales, slides or bounces, and the chat steps rather than glides. */
 @media (prefers-reduced-motion: reduce) {
+  .screens,
+  .tabs {
+    --rise: 0;
+  }
+
   .content,
-  .content * {
-    transition: none !important;
-    animation: none !important;
+  .thumb {
+    transition: none;
+  }
+
+  .said[data-typing] .dots i {
+    animation-name: dotFade;
+  }
+}
+
+@keyframes dotFade {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
+  }
+  30% {
+    opacity: 1;
   }
 }
 
@@ -577,17 +606,13 @@
   background: rgb(255 255 255 / 0.14);
 }
 
+/* The thumb spans the track and is cut to the tab showing: clip-path moves on the compositor, where a changing width would lay out each frame. */
 .thumb {
   position: absolute;
-  top: calc(4 * var(--u));
-  bottom: calc(4 * var(--u));
-  left: 0;
-  width: var(--w, 0);
-  transform: translateX(var(--x, 0));
-  border-radius: 999px;
+  inset: 0;
   background: #fff;
-  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.06);
-  transition: transform 450ms cubic-bezier(0.3, 1.1, 0.4, 1), width 450ms cubic-bezier(0.3, 1.1, 0.4, 1);
+  clip-path: inset(calc(4 * var(--u)) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(4 * var(--u)) var(--x, 0px) round 999px);
+  transition: clip-path 300ms var(--ease-in-out);
 }
 
 .tab {
@@ -605,11 +630,14 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 300ms ease;
+  transition: color 200ms ease;
 }
 
-.tab:hover {
-  color: rgb(255 255 255 / 0.85);
+/* Hover only where there is one: a tap fires a false hover. */
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: rgb(255 255 255 / 0.85);
+  }
 }
 
 /* The one showing: on the white pill, in the blue. */
@@ -673,7 +701,7 @@
 .barSend {
   background: #0090f8;
   opacity: 0.35;
-  transition: opacity 200ms ease;
+  transition: opacity 150ms var(--ease-out);
 }
 
 .barSend::before {
@@ -791,17 +819,119 @@
   background: #0090f8;
 }
 
-.pill {
-  transition: transform 180ms ease, opacity 300ms ease;
+/* A button Janet taps: its press, released snappily; a touch under her thumb; a ring as it goes; its words swapped for what it's doing, then that it's done. */
+.pillTap {
+  position: relative;
+  transition: transform 200ms var(--ease-out), opacity 300ms var(--ease-out);
 }
 
-.pill[data-pressed="down"] {
-  transform: scale(0.95);
+.pillTap[data-pressed="down"] {
+  transform: scale(0.96);
+  transition-duration: 120ms;
 }
 
-/* Once pressed, it has done its work: quieter. */
-.pill[data-pressed=""] {
-  opacity: 0.45;
+/* Done: the research it started is in, so it steps back. */
+.pillTap[data-pressed="done"] {
+  opacity: 0.5;
+}
+
+.pillLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6.4 * var(--s));
+  transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out);
+}
+
+.pillLabel:not([data-label="idle"]) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(calc(40% * var(--rise)));
+}
+
+/* Each label out upward as the next comes up under it. */
+.pillTap:is([data-pressed="busy"], [data-pressed="done"]) [data-label="idle"],
+.pillTap[data-pressed="done"] [data-label="busy"] {
+  opacity: 0;
+  transform: translateY(calc(-40% * var(--rise)));
+}
+
+.pillTap[data-pressed="busy"] [data-label="busy"],
+.pillTap[data-pressed="done"] [data-label="done"] {
+  opacity: 1;
+  transform: none;
+}
+
+.pillSpin,
+.pillCheck {
+  flex: none;
+  width: calc(11.2 * var(--s));
+  height: calc(11.2 * var(--s));
+  background: currentColor;
+}
+
+.pillSpin {
+  -webkit-mask: url(/case-story/chat/step-working.svg) center / 100% 100% no-repeat;
+  mask: url(/case-story/chat/step-working.svg) center / 100% 100% no-repeat;
+  animation: spin 900ms linear infinite;
+}
+
+.pillCheck {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4 5.7 10 11 4.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4 5.7 10 11 4.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* The touch: a soft disc under her thumb, in as she presses, spreading and fading as she lets go. */
+.touch {
+  position: absolute;
+  left: 64%;
+  top: 50%;
+  width: calc(28 * var(--s));
+  height: calc(28 * var(--s));
+  margin: calc(-14 * var(--s)) 0 0 calc(-14 * var(--s));
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.45);
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+
+.pillTap[data-pressed="down"] .touch {
+  opacity: 1;
+  transform: none;
+  transition-duration: 120ms;
+}
+
+.pillTap[data-pressed="busy"] .touch {
+  transform: scale(calc(1 + 0.6 * var(--rise)));
+}
+
+/* The ring, once, as it sets off: a pulse out from its edge. Once per tap, so a keyframe, not a transition. */
+.pillTap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 calc(2 * var(--s)) rgb(0 144 248 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pillTap[data-pressed="busy"]::after {
+  animation: ring 600ms var(--ease-out);
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(calc(1 + 0.06 * var(--rise)));
+  }
 }
 
 /* A test's results: each a name, and what was found, flagged in blue. */
@@ -1024,7 +1154,7 @@
 }
 
 .trace .steps li {
-  transition: opacity 350ms ease, color 300ms ease;
+  transition: opacity 250ms var(--ease-out), color 200ms ease;
 }
 
 .trace .steps li[data-step="waiting"] {
@@ -1044,16 +1174,17 @@
 
 .screens:not(.full) .trace .steps li {
   grid-area: 1 / 1;
-  transition: opacity 350ms ease, transform 450ms cubic-bezier(0.25, 0.9, 0.3, 1), color 300ms ease;
+  transition: opacity 250ms var(--ease-out), transform 300ms var(--ease-out), color 200ms ease;
 }
 
+/* Each in from below, out above: they pass through the one place, up, as the chat does. */
 .screens:not(.full) .trace .steps li[data-step="waiting"] {
-  transform: translateY(calc(6 * var(--s)));
+  transform: translateY(calc(6 * var(--rise) * var(--s)));
 }
 
 .screens:not(.full) .trace .steps li[data-step="done"]:not(:last-child) {
   opacity: 0;
-  transform: translateY(calc(-6 * var(--s)));
+  transform: translateY(calc(-6 * var(--rise) * var(--s)));
 }
 
 /* Points under a headline, close up to it: each ticked, in the body type. */
@@ -1100,9 +1231,17 @@
 /* Traces folding away once their results are in (height and the gap after it set by the script). */
 .screens:not(.full) .trace {
   overflow: hidden;
-  transition: height 500ms cubic-bezier(0.4, 0, 0.2, 1), margin 500ms cubic-bezier(0.4, 0, 0.2, 1), opacity 250ms ease, transform 550ms cubic-bezier(0.25, 0.9, 0.3, 1);
+  /* Folding is the one height animation (an accordion's, which transform can't do): on the chat's own curve and time, so what's below holds still. */
+  transition: height 450ms var(--ease-in-out), margin 450ms var(--ease-in-out), opacity 200ms var(--ease-out), transform 400ms var(--ease-out);
 }
 
 .screens:not(.full) .trace[data-gone] {
   opacity: 0;
+}
+
+/* Reduced motion, for the traces: they fade away rather than fold (after the fold above, so it holds). */
+@media (prefers-reduced-motion: reduce) {
+  .screens:not(.full) .trace {
+    transition: opacity 200ms var(--ease-out);
+  }
 }

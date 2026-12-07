@@ -85,10 +85,26 @@ function Ask({ children, files }: { children: string; files?: [string, string][]
   );
 }
 
-function Pill({ children, tone, tap }: { children: string; tone?: "light" | "blue"; tap?: boolean }) {
+/**
+ * A button. One Janet taps (tap) shows it: a touch under her thumb, the press, and then what it's doing (busy) and, once done, that it's done (done).
+ */
+function Pill({ children, tone, tap }: { children: string; tone?: "light" | "blue"; tap?: { busy: string; done: string } }) {
+  const className = `${s.pill} ${tone === "light" ? s.pillLight : tone === "blue" ? s.pillBlue : ""}`;
+  if (!tap) return <span className={className}>{children}</span>;
   return (
-    <span className={`${s.pill} ${tone === "light" ? s.pillLight : tone === "blue" ? s.pillBlue : ""}`} data-tap={tap ? "" : undefined}>
-      {children}
+    <span className={`${className} ${s.pillTap}`} data-tap="">
+      <span className={s.pillLabel} data-label="idle">
+        {children}
+      </span>
+      <span className={s.pillLabel} data-label="busy">
+        <i className={s.pillSpin} aria-hidden="true" />
+        {tap.busy}
+      </span>
+      <span className={s.pillLabel} data-label="done">
+        <i className={s.pillCheck} aria-hidden="true" />
+        {tap.done}
+      </span>
+      <i className={s.touch} aria-hidden="true" />
     </span>
   );
 }
@@ -170,7 +186,7 @@ const CHAPTERS: ReactNode[] = [
         Two gene changes showed up in your blood. They can change which treatments work best for you.
       </p>
       <span {...row(5)}>
-        <Pill tone="blue" tap>
+        <Pill tone="blue" tap={{ busy: "Researching…", done: "Research complete" }}>
           Run deep research
         </Pill>
       </span>
@@ -309,7 +325,6 @@ export default function PhoneScreens() {
     const content = root.querySelector<HTMLElement>("[data-content]")!;
     const draft = root.querySelector<HTMLElement>("[data-draft]")!;
     const chapters = [...root.querySelectorAll<HTMLElement>("[data-chapter]")];
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timers: number[] = [];
     let tickers: number[] = [];
     let active = -2;
@@ -326,6 +341,8 @@ export default function PhoneScreens() {
     };
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     const beatsOf = (k: number) => [...chapters[k].querySelectorAll<HTMLElement>("[data-beat]")];
+    /** The buttons a chapter presses: the last chapter's, if it opens with a tap. */
+    const tappedBy = (k: number) => (k > 0 && chapters[k].querySelector("[data-beat='tap']") ? [...chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")] : []);
 
     // The chat lifted so the newest is in view above the bar.
     const lift = (px: number, instant = false) => {
@@ -377,12 +394,13 @@ export default function PhoneScreens() {
       for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) back(trace);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "waiting";
       for (const count of chapters[k].querySelectorAll<HTMLElement>("[data-count]")) count.textContent = `0 ${count.closest<HTMLElement>("[data-unit]")!.dataset.unit}`;
-      // Its button not yet pressed, if the chapter after presses it.
-      if (k > 0 && chapters[k].querySelector("[data-beat='tap']")) for (const pill of chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")) pill.removeAttribute("data-pressed");
+      // Its button not yet pressed, if this chapter is where it's pressed.
+      for (const pill of tappedBy(k)) pill.removeAttribute("data-pressed");
     };
 
     /** A chapter all said, at once. */
     const showNow = (k: number) => {
+      for (const pill of tappedBy(k)) pill.dataset.pressed = "done";
       for (const beat of beatsOf(k)) beat.setAttribute("data-in", ""), beat.removeAttribute("data-typing");
       for (const trace of chapters[k].querySelectorAll<HTMLElement>("[data-beat='research']")) away(trace, true);
       for (const step of chapters[k].querySelectorAll<HTMLElement>("[data-step]")) step.dataset.step = "done";
@@ -404,13 +422,12 @@ export default function PhoneScreens() {
         const said = beat.querySelectorAll("[data-w]").length;
         const rows = beat.querySelectorAll("[data-row]").length;
         if (kind === "tap") {
-          // The button the last chapter ended on, pressed.
-          const pill = chapters[k - 1]?.querySelector<HTMLElement>("[data-tap]");
-          if (pill) {
-            at(t, () => pill.setAttribute("data-pressed", "down"));
-            at(t + 220, () => pill.setAttribute("data-pressed", ""));
-            t += 600;
+          // The button the last chapter ended on: touched, held a moment, let go; then it's at work until the research it started is done.
+          for (const pill of tappedBy(k)) {
+            at(t, () => (pill.dataset.pressed = "down"));
+            at(t + 180, () => (pill.dataset.pressed = "busy"));
           }
+          t += 700;
         } else if (kind === "words") {
           at(t, () => show(beat));
           t += said * WORD + 250;
@@ -466,7 +483,10 @@ export default function PhoneScreens() {
             at(t, () => (step.dataset.step = "done"));
           }
           t += 450;
-          at(t, () => away(beat));
+          at(t, () => {
+            away(beat);
+            for (const pill of tappedBy(k)) pill.dataset.pressed = "done";
+          });
           t += 350;
         }
       }
@@ -484,12 +504,9 @@ export default function PhoneScreens() {
       if (k > shown) {
         // Anything before it all said (finishing a chapter cut short), then this one played, or simply there for those who would rather nothing moved.
         for (let c = 0; c < k; c++) showNow(c);
-        if (k > 0 && chapters[k].querySelector("[data-beat='tap']")) for (const pill of chapters[k - 1].querySelectorAll<HTMLElement>("[data-tap]")) pill.setAttribute("data-pressed", "");
         lift(k > 0 ? endOf(k - 1) : 0);
-        if (calm) {
-          showNow(k);
-          lift(endOf(k));
-        } else play(k);
+        // Reduced motion plays it too, gentler: its styles take out every rise, slide and glide, and leave the fades.
+        play(k);
       } else {
         for (let c = chapters.length - 1; c > k; c--) hide(c);
         for (let c = 0; c <= k; c++) showNow(c);

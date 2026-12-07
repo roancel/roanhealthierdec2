@@ -1,19 +1,20 @@
+/* KTF Prima (trial cut): Medium, Bold, Black. Weights 400-500, 600-700 and 800-900 each find one. */
 @font-face {
-  font-family: "Roobert";
-  src: url("/fonts/Roobert-Medium.otf") format("opentype");
-  font-weight: 500;
+  font-family: "KTF Prima";
+  src: url("/fonts/KTFPrimaTrial-Medium.otf") format("opentype");
+  font-weight: 400 500;
   font-display: swap;
 }
 @font-face {
-  font-family: "Roobert";
-  src: url("/fonts/Roobert-SemiBold.otf") format("opentype");
-  font-weight: 600;
+  font-family: "KTF Prima";
+  src: url("/fonts/KTFPrimaTrial-Bold.otf") format("opentype");
+  font-weight: 600 700;
   font-display: swap;
 }
 @font-face {
-  font-family: "Roobert";
-  src: url("/fonts/Roobert-Heavy.otf") format("opentype");
-  font-weight: 800;
+  font-family: "KTF Prima";
+  src: url("/fonts/KTFPrimaTrial-Black.otf") format("opentype");
+  font-weight: 800 900;
   font-display: swap;
 }
 
@@ -26,7 +27,7 @@
   position: relative;
   background: #fff;
   color: #000;
-  font-family: "Roobert", Helvetica, Arial, sans-serif;
+  font-family: "KTF Prima", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -339,147 +340,151 @@
   --logo: 0.5;
 }
 
-/* How it works: three screens, each with its own phone. */
+/* How it works (Figma 2077:478, on a 1512 by 982 frame): white; the left half scrolls as an ordinary page, a screen per step; the phone stays put on the right. */
 .csHow {
-  background: var(--sky);
-  color: #fff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fff;
+  color: #000;
 }
 
-.csHowLabel,
-.csHowTitle {
+.csHowSteps {
+  grid-area: 1 / 1;
+}
+
+/* One step: a screen tall, its words placed on it as drawn. */
+.csHowStep {
+  position: relative;
+  height: 100svh;
+}
+
+/* The lockup: "How it works:" in blue, then the step's title, each line trimmed to its capitals, 14 apart. */
+.csHowLockup {
+  position: absolute;
   margin: 0;
-  font-size: calc(96 * var(--u));
-  font-weight: 800;
-  letter-spacing: 0;
+  font-size: inherit;
+  left: calc(32 * var(--u));
+  top: calc(50% - 170 * var(--u));
+  width: calc(766 * var(--u));
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+}
+
+.csHowLine {
+  margin: 0;
+  font-size: calc(121 * var(--u));
+  font-weight: 900;
+  line-height: calc(108.994 * var(--u));
+  white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
 
 .csHowLabel {
+  color: #0090f8;
+}
+
+/* A point: the icon, and beside it its title over its words. */
+.csHowPoint {
   position: absolute;
-  left: calc(54 * var(--u));
-}
-
-.csHowTitles {
-  position: absolute;
-  left: calc(54 * var(--u));
-  top: calc(218 * var(--u));
-}
-
-.csHowLabel {
-  top: calc(124 * var(--u));
-  line-height: 0.833;
-  color: rgb(255 255 255 / 0.6);
-  mix-blend-mode: hard-light;
-}
-
-.csHowTitle {
-  white-space: nowrap;
-  line-height: 0.917;
-  color: var(--navy);
-}
-
-.csCards {
-  position: absolute;
-  left: calc(54 * var(--u));
-  bottom: calc(54 * var(--u));
+  left: calc(32 * var(--u));
+  top: calc(50% + var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  transform: translateY(-50%);
   display: flex;
+  align-items: flex-start;
   gap: calc(16 * var(--u));
 }
 
-/* The cards come in once, the first time, and stay: the card, then what is on it, icon, heading, words, the second card a beat behind the first. */
-.csCard[data-shown="false"] {
-  opacity: 0;
+.csHowIcon {
+  flex: none;
+  display: block;
+  width: calc(26 * var(--u));
+  height: calc(var(--h, 26) * var(--u));
+  background: #0090f8;
+  -webkit-mask: var(--icon) center / 100% 100% no-repeat;
+  mask: var(--icon) center / 100% 100% no-repeat;
 }
 
-.csCard > * {
-  transition: opacity 500ms ease calc(var(--card, 0) * 140ms + (var(--n, 0) + 1) * 110ms);
-}
-
-.csCard[data-shown="false"] > * {
-  opacity: 0;
-  transition: none;
-}
-
-/* One step's words over another's in the same place; only the step that is in shows, crossfading. */
-.csSwap {
-  display: grid;
-}
-
-.csSwap > * {
-  grid-area: 1 / 1;
-  opacity: 0;
-  transition: opacity 250ms ease;
-}
-
-.csSwap > [data-on] {
-  opacity: 1;
-  transition: opacity 450ms ease 200ms;
-}
-
-/* On the cards, each step's words come in staggered too: heading, then words, the second card a beat behind. */
-.csCard .csSwap > [data-on] {
-  transition-delay: calc(200ms + var(--card, 0) * 140ms + (var(--n, 0) - 1) * 100ms);
-}
-
-/* The big titles don't fade in: they type in, once the one going has faded out. */
-.csHowTitles > [data-on] {
-  transition: none;
-}
-
-.csCard {
-  position: relative;
-  width: calc(328 * var(--u));
-  height: calc(299 * var(--u));
-  padding: calc(24 * var(--u));
-  box-sizing: border-box;
-  border-radius: calc(24 * var(--u));
-  background: rgb(255 255 255 / 0.2);
+.csHowText {
+  flex: 1 0 0;
+  min-width: 1px;
   display: flex;
   flex-direction: column;
-  transition: opacity 600ms ease;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
 }
 
-.csIcon {
-  display: block;
-  width: calc(32 * var(--u));
-  height: calc(32 * var(--u));
-  margin-bottom: calc(16 * var(--u));
-  background: #fff;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-
-.csCard h3 {
+.csHowText h3 {
   margin: 0;
-  font-size: calc(32 * var(--u));
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: calc(26 * var(--u));
+  font-weight: 700;
   line-height: 1;
+  /* -0.78px at 26px, as set; kerned headings set their own per letter. */
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
 }
 
-.csBody {
-  margin-top: auto;
-  margin-right: calc(16 * var(--u));
-}
-
-.csCard p {
+.csHowText p {
   margin: 0;
-  font-size: max(12px, calc(18 * var(--u)));
+  width: calc(var(--body) * var(--u));
+  font-size: calc(18 * var(--u));
   font-weight: 500;
   line-height: 1.2;
-  color: rgb(255 255 255 / 0.7);
+  color: #1e1e1e;
+  opacity: 0.5;
+  text-box: trim-both cap alphabetic;
 }
 
-.csPhone {
+/* The points come in once, the first time, and stay: the icon, then the title, then the words, the second point a beat behind the first. */
+.csHowPoint > *,
+.csHowText > * {
+  transition: opacity 500ms ease calc(var(--card, 0) * 140ms + var(--n, 0) * 110ms);
+}
+
+.csHowPoint[data-shown="false"] > *,
+.csHowPoint[data-shown="false"] .csHowText > * {
+  opacity: 0;
+  transition: none;
+}
+
+.csHowPoint[data-shown="true"] .csHowText p {
+  opacity: 0.5;
+}
+
+/* The phone, in the right half: held on screen through all the steps. */
+.csHowPhoneCol {
+  grid-area: 1 / 2;
+}
+
+.csHowStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.csHowPhone {
   position: absolute;
-  right: calc(139 * var(--u));
-  top: 50%;
-  width: calc(349 * var(--u));
-  height: calc(750 * var(--u));
-  transform: translateY(-50%);
-  border-radius: calc(48.66 * var(--u));
+  left: calc(50% + 0.5 * var(--u));
+  top: calc(50% + 0.09 * var(--u));
+  width: calc(377 * var(--u));
+  height: calc(810.172 * var(--u));
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 1px solid #000;
+  border-radius: calc(52.566 * var(--u));
+  overflow: hidden;
+  background: #fff;
+}
+
+.csHowPhone img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Kerned type: every letter its own span, the font's pair kerning put back by hand, so none is applied twice. */

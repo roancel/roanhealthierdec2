@@ -27,29 +27,48 @@ const STATEMENTS: { width: number; runs: Run[] }[] = [
   },
 ];
 
-const HOW_LABEL: Run[] = [["H", -5], ["ow it work", -4], ["s", -5], [":", -4]];
+/** "How it works:", kerned as in Figma (2077:478): letter spacing in percent of the 121px type. */
+const HOW_LABEL: Run[] = [["H", -5], ["o", -4], ["w ", -7], ["i", -4], ["t ", -7], ["wo", -4], ["r", -3], ["k", -2], ["s", -3], [":", -4]];
 
-/** How it works, in three steps, beside the one phone. */
-const STEPS: { title: Run[]; cards: [string, string, string][] }[] = [
+/** The two points' icons, and where each sits (its middle, below the middle of the screen) and how wide, as drawn. */
+const POINT_AT = [
+  { icon: "user-follow", height: 26.317, y: 106, width: 407.614, bodyWidth: 360 },
+  { icon: "documents", height: 26, y: 218, width: 465, bodyWidth: 417 },
+];
+const plain = (text: string): Run[] => [[text, -3]];
+
+/** How it works, in three steps, each a screen of its own beside the one phone. The first as set in Figma; the other two in its type, their own words. */
+const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   {
-    title: [["T", -2], ["e", -3], ["l", -6], ["l us ", -3], ["a", -5], ["b", -1], ["out\n", -3], ["y", -4], ["o", -3], ["u", -4], ["r ", -3], ["c", -2], ["a", -3], ["se", -2], [".", -3]],
-    cards: [
-      ["user-follow", "Link your EHR.", "You can sign in through portals like MyChart, or upload files and photos."],
-      ["documents", "Understand your case.", "We’ll deliver you a plain language summary of your care timeline, with any relevant callouts."],
+    title: [
+      [["T", -7], ["e", -3], ["l", -4], ["l ", -3], ["u", -5], ["s ", -3], ["a", -4], ["b", -3], ["o", -4], ["ut", -3]],
+      [["you", -4], ["r c", -3], ["a", -5], ["se", -4], [".", -3]],
+    ],
+    points: [
+      [[["Link your ", -3], ["E", (-1.12 / 26) * 100], ["H", (-1.44 / 26) * 100], ["R.", -3]], "You can sign in through portals like MyChart, or upload files and photos."],
+      ["Understand your case.", "We’ll deliver you a plain language summary of your care timeline, with any relevant callouts."],
     ],
   },
   {
-    title: [["Y", -7], ["o", -3], ["u’", -4], ["l", -6], ["l ", -3], ["g", -4], ["et ", -3], ["a", -4], ["n\n", -3], ["i", -4], ["n", -5], ["-", -3], ["de", -4], ["p", -3], ["t", -7], ["h ", -3], ["r", -2], ["e", -4], ["p", -2], ["o", -4], ["rt\nw", -3], ["i", -2], ["t", -7], ["hi", -4], ["n ", -3], ["2", 0], ["4 ho", -3], ["u", -4], ["r", -2], ["s", -4], [".", -3]],
-    cards: [
-      ["user-follow", "See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],
-      ["documents", "Checked for safety.", "Every report is vetted and checked against your records before it reaches you."],
+    title: [
+      [["Y", -7], ["o", -3], ["u’", -4], ["l", -6], ["l ", -3], ["g", -4], ["et ", -3], ["a", -4], ["n", -3]],
+      [["i", -4], ["n", -5], ["-", -3], ["de", -4], ["p", -3], ["t", -7], ["h ", -3], ["r", -2], ["e", -4], ["p", -2], ["o", -4], ["rt", -3]],
+      [["w", -3], ["i", -2], ["t", -7], ["hi", -4], ["n ", -3], ["2", 0], ["4 ho", -3], ["u", -4], ["r", -2], ["s", -4], [".", -3]],
+    ],
+    points: [
+      ["See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],
+      ["Checked for safety.", "Every report is vetted and checked against your records before it reaches you."],
     ],
   },
   {
-    title: [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l pr", -3], ["o", -4], ["v", -2], ["i", -3], ["d", -4], ["e\n", -3], ["a", -4], ["n", -3], ["sw", -4], ["e", -3], ["r", -2], ["s & ", -3], ["u", -5], ["p", -1], ["d", -4], ["a", -2], ["t", -3], ["e", -2], ["s\nalong the way.", -3]],
-    cards: [
-      ["user-follow", "Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],
-      ["documents", "Up-to-date research.", "Every week, Healthier updates you with new relevant research, trials, and clinical guidance."],
+    title: [
+      [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l pr", -3], ["o", -4], ["v", -2], ["i", -3], ["d", -4], ["e", -3]],
+      [["a", -4], ["n", -3], ["sw", -4], ["e", -3], ["r", -2], ["s & ", -3], ["u", -5], ["p", -1], ["d", -4], ["a", -2], ["t", -3], ["e", -2], ["s", -3]],
+      [["along the way.", -3]],
+    ],
+    points: [
+      ["Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],
+      ["Up-to-date research.", "Every week, Healthier updates you with new relevant research, trials, and clinical guidance."],
     ],
   },
 ];
@@ -89,7 +108,7 @@ export default function CaseStory() {
       // The first, just above the second, as the next line of one paragraph would be: a line's height from its last baseline to the second's capitals.
       const size = 77.344 * unit;
       const g = document.createElement("canvas").getContext("2d")!;
-      g.font = `800 ${size}px Roobert`;
+      g.font = `800 ${size}px "KTF Prima"`;
       const cap = g.measureText("H").actualBoundingBoxAscent;
       // Between statements, nearly two lines: from one's last baseline to the next's first, 1.9 times the line height.
       const gap = 1.9 * 72.394 * unit - cap;
@@ -102,8 +121,8 @@ export default function CaseStory() {
     sizes.observe(first);
     sizes.observe(second);
     addEventListener("resize", settle);
-    // Once Roobert is in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
-    Promise.allSettled(["800 77px Roobert", "600 32px Roobert", "500 18px Roobert"].map((font) => document.fonts.load(font))).then(() => kern(root));
+    // Once KTF Prima is in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
+    Promise.allSettled(['900 121px "KTF Prima"', '700 26px "KTF Prima"', '500 18px "KTF Prima"'].map((font) => document.fonts.load(font))).then(() => kern(root));
 
     /**
      * Each part: what types in, in order, each from a moment after it lands, at a typist's pace.
@@ -137,30 +156,7 @@ export default function CaseStory() {
     const PUSH = 600;
     /** Seen, by how far back: the one in; the one just said, greyed above it; and the one before that, pushed on up and gone. Never more than two at once. */
     const GREY = [1, 0.2, 0];
-    const swaps = [...how.querySelectorAll<HTMLElement>("[data-at]")];
-    let step = -1;
-    // The step the scroll is nearest, and since when: a step is only taken once the scroll has stayed by it a moment, so passing by one, or a snap overshooting and coming back, never starts the wrong title typing.
-    let near = -1;
-    let nearSince = 0;
-    // The big titles there: the one going fades out, the one coming types in, in the same place.
-    const titles = [...how.querySelectorAll<HTMLElement>("[data-title]")];
-    for (const el of titles) typeTo(el, 0);
-    const howPart = parts.find((p) => p.part.contains(titles[0]))!;
-    /** When the title that is in starts typing, or -1 until the screen has landed. */
-    let titleAt = -1;
-
-    // How it works snaps from step to step; a scroll that started free and ends part way between two steps is carried on to the next step the way it was going.
     let lastY = scrollY;
-    let down = true;
-    const settleHow = () => {
-      const top = how.getBoundingClientRect().top;
-      const into = -top / innerHeight;
-      if (into <= 0.002 || into >= STEPS.length - 1 + 0.002) return;
-      const to = down ? Math.ceil(into - 0.002) : Math.floor(into + 0.002);
-      const off = (into - to) * innerHeight;
-      if (Math.abs(off) > 2) scrollBy({ top: -off, behavior: "smooth" });
-    };
-    addEventListener("scrollend", settleHow);
 
     // Scrolling on while a headline types: it is simply all there, so rushing through never means waiting on it.
     // Only for what was already typing a moment before, so the scroll that brings a headline in (and its trailing momentum) doesn't skip it.
@@ -176,10 +172,7 @@ export default function CaseStory() {
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const h = innerHeight;
-      if (Math.abs(scrollY - lastY) > 0.5) {
-        down = scrollY > lastY;
-        lastY = scrollY;
-      }
+      if (Math.abs(scrollY - lastY) > 0.5) lastY = scrollY;
       // The statements: once the page is a third of the way to the next snap, what was said is pushed up and greyed, together, and anything older pushed on up and faded out.
       const into = -stack.getBoundingClientRect().top;
       const next = into > h * 1.3 ? 2 : into > h * 0.3 ? 1 : 0;
@@ -196,20 +189,8 @@ export default function CaseStory() {
       }
       // Once the page leaves the third for the band, the first two go, quickly.
       pin.toggleAttribute("data-gone", into > h * 2.04);
-      // How it works: which step is in, by the nearest snap.
-      const at = Math.max(0, Math.min(STEPS.length - 1, Math.round(-how.getBoundingClientRect().top / h)));
-      if (at !== near) [near, nearSince] = [at, now];
-      if (at !== step && (step < 0 || now - nearSince > 140)) {
-        step = at;
-        for (const el of swaps) el.toggleAttribute("data-on", Number(el.dataset.at) === at);
-        typeTo(titles[at], 0);
-        // Once the one going has faded.
-        if (titleAt >= 0) titleAt = now + 250;
-      }
       if (rushAt >= 0) {
         for (const part of parts) if (part.started >= 0 && rushAt - part.started > 400) part.skip += 1000;
-        // Typed through: started long enough ago to be done. (Never below zero, which would read as not yet landed and start it over.)
-        if (titleAt >= 0 && rushAt - titleAt > 400) titleAt = Math.max(0, now - 10000);
         rushAt = -1;
       }
       for (const part of parts) {
@@ -224,17 +205,8 @@ export default function CaseStory() {
           const after = label && part.plan[part.plan.indexOf(label) + 1];
           part.skip = label?.done && after ? after.begin - label.begin : 0;
         }
-        if (part === howPart && part.started >= 0 && titleAt < 0) {
-          // On landing, the title follows the label; straight away if the label is already there.
-          const label = part.plan.find((e) => e.label)!;
-          titleAt = now + (label.done ? 150 : (label.begin + label.seconds * 0.7) * 1000);
-        }
         if (part.started >= 0 && shown <= 0) {
           part.started = -1;
-          if (part === howPart) {
-            titleAt = -1;
-            for (const el of titles) typeTo(el, 0);
-          }
           for (const e of part.plan) if (!e.keep || !e.done) typeTo(e.el, 0);
         }
         if (part.started < 0) continue;
@@ -253,26 +225,16 @@ export default function CaseStory() {
               }
           }
         }
-        if (part === howPart) {
-          if (titleAt >= 0 && now >= titleAt) {
-            const title = titles[step];
-            const seconds = Math.min(1.3, Math.max(0.35, title.querySelectorAll("[data-ch]").length * 0.028));
-            const k = (now - titleAt) / 1000 / seconds;
-            typeTo(title, k);
-            // The cards come in once, the first time, as the title is most of the way typed.
-            if (k >= 0.6) for (const card of part.cards) card.dataset.shown = "true";
-          }
-        } else if (t >= part.cardsAt) for (const card of part.cards) card.dataset.shown = "true";
+        if (t >= part.cardsAt) for (const card of part.cards) card.dataset.shown = "true";
       }
 
       // The way in: in the blue band as it comes up; once the band has landed, docked bottom right for the rest of the page.
       // It steps aside while the globes spin, and is back for how it works.
-      // Between the peek and how it works, the page scrolls freely, a few scrolls' worth, only drawn gently to either end; snapping firmly elsewhere.
-      // Free from the peek itself and from how it works itself, so the first scroll from either into it is free too.
+      // Between the peek and how it works, the page scrolls freely, a few scrolls' worth, only drawn gently to either end; snapping firmly before it.
+      // From the moment how it works comes into view it scrolls as an ordinary page, no snapping at all: only the phone stays put.
       if (peek) {
         const [below, top] = [peek.getBoundingClientRect().bottom, how.getBoundingClientRect().top];
-        const free = below < h + 2 && top > -2;
-        const snap = free ? "y proximity" : "y mandatory";
+        const snap = top < h - 2 ? "none" : below < h + 2 ? "y proximity" : "y mandatory";
         if (html.style.scrollSnapType !== snap) html.style.scrollSnapType = snap;
       }
       if (pill && peek) {
@@ -298,7 +260,6 @@ export default function CaseStory() {
       html.style.removeProperty("scroll-snap-type");
       sizes.disconnect();
       removeEventListener("resize", settle);
-      removeEventListener("scrollend", settleHow);
       for (const type of RUSH) removeEventListener(type, rush);
       dialRoot.destroy();
     };
@@ -340,32 +301,46 @@ export default function CaseStory() {
 
       <GlobeHero />
 
-      {/* How it works: one held screen, three snaps long. The lockup stays put; the title and the cards' words fade from one step to the next. */}
-      <div ref={howRef} className={styles.csTrack} style={{ height: `${STEPS.length * 100}svh` }}>
-        <section className={`${styles.csPin} ${styles.csHow}`} data-part="" data-tone="blue" aria-label="How it works">
-          <p className={styles.csHowLabel} data-type="" data-label=""><Kerned runs={HOW_LABEL} /></p>
-          <div className={`${styles.csHowTitles} ${styles.csSwap}`}>
-            {STEPS.map(({ title }, i) => (
-              <h2 key={i} className={styles.csHowTitle} data-title="" data-at={i}><Kerned runs={title} /></h2>
-            ))}
+      {/* How it works: a screen per step on the left, scrolling as an ordinary page; the phone held on the right throughout. As drawn in Figma (2077:478). */}
+      <div ref={howRef} className={styles.csHow} data-tone="light" role="region" aria-label="How it works">
+        <div className={styles.csHowSteps}>
+          {STEPS.map(({ title, points }, i) => (
+            <section key={i} className={styles.csHowStep} data-part="">
+              <h2 className={styles.csHowLockup}>
+                {i === 0 && (
+                  <span className={`${styles.csHowLine} ${styles.csHowLabel}`} data-type="" data-label="">
+                    <Kerned runs={HOW_LABEL} />
+                  </span>
+                )}
+                {title.map((line, k) => (
+                  <span key={k} className={styles.csHowLine} data-type="">
+                    <Kerned runs={line} />
+                  </span>
+                ))}
+              </h2>
+              {points.map(([heading, body], c) => {
+                const at = POINT_AT[c];
+                return (
+                  <article key={c} className={styles.csHowPoint} data-card="" style={{ "--card": c, "--y": at.y, "--w": at.width, "--body": at.bodyWidth } as CSSProperties}>
+                    <i className={styles.csHowIcon} style={{ "--icon": `url(/case-story/${at.icon}.svg)`, "--h": at.height } as CSSProperties} aria-hidden="true" />
+                    <div className={styles.csHowText}>
+                      <h3 style={{ "--n": 1 } as CSSProperties}>{typeof heading === "string" ? heading : <Kerned runs={heading} />}</h3>
+                      <p style={{ "--n": 2 } as CSSProperties}>{body}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+        <div className={styles.csHowPhoneCol}>
+          <div className={styles.csHowStage}>
+            <div className={styles.csHowPhone}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/case-story/phone.png" alt="The Healthier app: Janet's final infusion is in a week, with her latest scan results and care plan." />
+            </div>
           </div>
-          <div className={styles.csCards}>
-            {[0, 1].map((c) => (
-              <article key={c} className={styles.csCard} data-card="" style={{ "--card": c } as CSSProperties}>
-                <i className={styles.csIcon} style={{ maskImage: `url(/case-story/${STEPS[0].cards[c][0]}.svg)`, WebkitMaskImage: `url(/case-story/${STEPS[0].cards[c][0]}.svg)` }} aria-hidden="true" />
-                <div className={styles.csSwap} style={{ "--n": 1 } as CSSProperties}>
-                  {STEPS.map(({ cards }, i) => <h3 key={i} data-at={i}>{cards[c][1]}</h3>)}
-                </div>
-                <div className={`${styles.csSwap} ${styles.csBody}`} style={{ "--n": 2 } as CSSProperties}>
-                  {STEPS.map(({ cards }, i) => <p key={i} data-at={i}>{cards[c][2]}</p>)}
-                </div>
-              </article>
-            ))}
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.csPhone} src="/case-story/phone.png" alt="The Healthier app: Janet's final infusion is in a week, with her latest scan results and care plan." />
-        </section>
-        {STEPS.map((_, i) => <div key={i} className={styles.csStop} style={{ top: `${i * 100}svh` }} />)}
+        </div>
       </div>
     </div>
   );

@@ -610,12 +610,11 @@
   left: calc(50% + 0.5 * var(--u));
   top: calc(50% + 0.09 * var(--u));
   /* 15% under Figma's 377 by 810.172, with no outline: a very light stack of shadows under it instead.
-     Rounded a touch more than the screen in the picture (129 of its 698 wide), and the picture a little larger than the phone, so none of the blue
-     round the picture's corners, nor the soft blue pixels along its curve, show at the edge. */
+     Rounded in Beside's proportion: 56 on a phone 340 wide, 16.47% of its width. */
   width: calc(377 * 0.85 * var(--u));
   height: calc(810.172 * 0.85 * var(--u));
   transform: translate(-50%, -50%);
-  border-radius: calc((377 * 0.85 * 129 / 698 + 6) * var(--u));
+  border-radius: calc(377 * 0.85 * 56 / 340 * var(--u));
   overflow: hidden;
   background: #fff;
   box-shadow:

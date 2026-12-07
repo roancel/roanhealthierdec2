@@ -1556,9 +1556,11 @@
   gap: calc(9.6 * var(--s));
 }
 
-.reportFound b {
-  font: 500 calc(16 * var(--s)) / 1.1 "CS Melange", sans-serif;
-  letter-spacing: -0.03em;
+/* The brief's section heads, larger and in Circular, as the page's card heads (Bold, -4%) (Caliper). */
+.reportFound b,
+.report .brief > b {
+  font: 700 calc(19.2 * var(--s)) / 1 "Circular XX", sans-serif;
+  letter-spacing: -0.04em;
   text-box: trim-both cap alphabetic;
 }
 

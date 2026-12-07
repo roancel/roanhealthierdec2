@@ -244,9 +244,23 @@ function BriefSheet() {
       </h3>
       <section className={s.reportFound}>
         <b>What we found</b>
-        <p>
-          Your breast cancer is hormone receptor positive, and had spread to your bones when it was found<Cite n={1} />. Your Nov 10 scan shows those bone metastases are stable<Cite n={2} />. Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA<Cite n={3} />.
-        </p>
+        {/* As points, ticked as the chat's are, each with its source (Caliper). */}
+        <ul className={s.points}>
+          {[
+            "Your breast cancer is hormone receptor positive, and had spread to your bones when it was found",
+            "Your Nov 10 scan shows those bone metastases are stable",
+            "Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA",
+          ].map((text, k) => (
+            <li key={k}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/case-story/chat/check.svg" alt="" />
+              <span>
+                {text}
+                <Cite n={k + 1} />
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
       <div className={`${s.card} ${s.brief}`}>
         <b>Your treatment options</b>

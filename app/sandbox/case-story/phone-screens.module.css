@@ -1575,3 +1575,8 @@
   margin-bottom: calc(6.4 * var(--s));
   font-size: calc(10.4 * var(--s));
 }
+
+/* In the brief, the points under their heading at its own gap. */
+.reportFound .points {
+  margin-top: 0;
+}

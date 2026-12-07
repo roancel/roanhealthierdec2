@@ -83,7 +83,7 @@ function ReportStep() {
             </ul>
           </section>
           <section>
-            <h4>Your treatment options:</h4>
+            <h4>New treatment options:</h4>
             <ol className={s.options}>
               {OPTIONS.map(([kind, which, more]) => (
                 <li key={which}>

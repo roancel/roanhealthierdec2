@@ -227,7 +227,7 @@ const Cite = ({ n }: { n: number }) => <span className={s.cite}>{n}</span>;
  */
 function Brief() {
   return useContext(Full) ? (
-    <div className={`${s.sheetStill} ${s.briefStill}`}>
+    <div className={s.sheetStill}>
       <BriefSheet />
     </div>
   ) : (
@@ -238,19 +238,18 @@ function Brief() {
 function BriefSheet() {
   return (
     <div className={s.report}>
-      <div className={s.reportHead}>
-        <i className={s.reportMark} aria-hidden="true" />
-        <b>Your research brief</b>
-        <span>Safety checked</span>
-      </div>
-      <section>
-        <h4>What we found</h4>
+      <small className={s.kicker}>Research brief • Safety checked</small>
+      <h3 className={s.headline}>
+        <span className={s.blue}>Your research brief</span> on ESR1 and PIK3CA.
+      </h3>
+      <section className={s.reportFound}>
+        <b>What we found</b>
         <p>
-          Your breast cancer is hormone receptor positive, and had spread to your bones when it was found <Cite n={1} />. Your Nov 10 scan shows those bone metastases are stable <Cite n={2} />. Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA <Cite n={3} />.
+          Your breast cancer is hormone receptor positive, and had spread to your bones when it was found<Cite n={1} />. Your Nov 10 scan shows those bone metastases are stable<Cite n={2} />. Your Dec 2 blood test found changes in two genes, ESR1 and PIK3CA<Cite n={3} />.
         </p>
       </section>
-      <section>
-        <h4>Your treatment options</h4>
+      <div className={`${s.card} ${s.brief}`}>
+        <b>Your treatment options</b>
         <ol>
           {OPTIONS.map(([kind, which, more], k) => (
             <li key={k}>
@@ -258,13 +257,14 @@ function BriefSheet() {
                 <span className={s.blue}>{kind}</span> {which}
               </p>
               <small>
-                {more} <Cite n={4 + k} />
+                {more}
+                <Cite n={4 + k} />
               </small>
             </li>
           ))}
         </ol>
-        <p className={s.reportNote}>Only each trial’s study team can confirm whether you can join.</p>
-      </section>
+        <p className={s.briefNote}>Only each trial’s study team can confirm whether you can join.</p>
+      </div>
     </div>
   );
 }

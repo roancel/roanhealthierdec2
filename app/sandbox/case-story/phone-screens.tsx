@@ -271,15 +271,13 @@ function BriefSheet() {
       <div className={s.brief}>
         <b>New treatment options:</b>
         <ol>
-          {OPTIONS.map(([kind, which, more], k) => (
+          {OPTIONS.map(([kind, which], k) => (
             <li key={k}>
+              {/* Its title alone, no line under it (Caliper); its source cited at its end. */}
               <p>
                 <span className={s.blue}>{kind}</span> {which}
-              </p>
-              <small>
-                {more}
                 <Cite n={4 + k} />
-              </small>
+              </p>
             </li>
           ))}
         </ol>

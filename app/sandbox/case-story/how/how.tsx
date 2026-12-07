@@ -43,19 +43,19 @@ const CARD_AT = [
   { icon: "/case-story/how/document-multiple.svg", width: 32, gap: 124 },
 ];
 
-/** The report instance's second headline, as in the sketch: two lines. */
-const REPORT_TITLE: Run[] = [["You’ll get an in-depth\nreport in 24hrs.", -7]];
+/** The report section's headline, in the gradient: three lines, so each fits the width at 133. */
+const REPORT_TITLE: Run[] = [["We run the most\ncomprehensive research\non your case.", -7]];
 
 /** What sits beside the report, on its right: who she can bring in, then why she can trust it. */
 const SHARE = ["Share with your oncologist", "Invite a family member"];
 
 /**
- * The report instance's second step: the headline, then the whole width in a gradient, the research report in its middle, callouts on its right.
+ * The report section, under the last of the phone's steps: the whole width in a gradient, its headline at the top of it, then a screen with the research report in its middle and callouts on its right.
  * The left is kept for orbs, nothing there yet but the gradient.
  */
 function ReportStep() {
   return (
-    <section className={`${s.step} ${s.reportStep}`} data-how-step="">
+    <section className={s.reportStep} aria-label="Your research report">
       <h2 className={`${s.head} ${s.reportHead}`}>
         <Kerned runs={REPORT_TITLE} />
       </h2>
@@ -156,10 +156,7 @@ export default function HowItWorks({ report = false }: { report?: boolean }) {
 
       <main className={s.grid} aria-label="How it works">
         <div className={s.steps}>
-          {TITLES.map((title, i) =>
-            report && i === 1 ? (
-              <ReportStep key={i} />
-            ) : (
+          {TITLES.map((title, i) => (
             <section key={i} className={s.step} data-how-step="">
               {/* "How it works:" on the first step only, scrolling away with it; the others' headlines start where it was. */}
               <h2 className={s.head}>
@@ -186,8 +183,7 @@ export default function HowItWorks({ report = false }: { report?: boolean }) {
                 ))}
               </div>
             </section>
-            ),
-          )}
+          ))}
         </div>
 
         <div className={s.panelCol}>
@@ -204,6 +200,9 @@ export default function HowItWorks({ report = false }: { report?: boolean }) {
           </div>
         </div>
       </main>
+
+      {/* Under the phone's last step, the research report, the whole width. */}
+      {report && <ReportStep />}
     </div>
   );
 }

@@ -186,26 +186,23 @@
 
 /* ── The report instance's second step ───────────────────────────────────────────────────────────────── */
 
-/* The whole width, over the blue (held behind it while it passes): its headline, then the stage, a screen tall, snapping on its own. */
+/* The whole width, in a gradient from light at its top to blue at its foot: the headline in it, then the stage, a screen tall, snapping on its own. The left kept for orbs. */
 .reportStep {
-  z-index: 2;
-  width: 100vw;
-  height: auto;
-  padding-top: calc(346 * var(--u));
-  background: #fff;
+  position: relative;
+  padding-top: calc(440 * var(--u));
+  scroll-snap-align: start;
+  background: linear-gradient(180deg, #d8e7fd 0%, #b9d3fc 35%, #3474f6 100%);
 }
 
 .reportHead {
   width: auto;
 }
 
-/* Light at its top to blue at its foot; the left kept for orbs. */
 .stage {
   position: relative;
   height: 100svh;
   scroll-snap-align: start;
   overflow: clip;
-  background: linear-gradient(180deg, #d8e7fd 0%, #9fc3fb 40%, #3474f6 100%);
 }
 
 /* The report: 487 by 635, centred, 133 down. */

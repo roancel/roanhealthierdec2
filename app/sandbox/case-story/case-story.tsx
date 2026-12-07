@@ -8,15 +8,15 @@ import GlobeHero from "./globe-hero";
 import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
-/** The two things said first, one screen each, three lines each in a balanced rag (short, long, middling): the words that matter in blue, the rest in black. -4% throughout for now, to be kerned more closely. */
+/** The two things said first, one screen each, three lines each in a balanced rag (short, long, middling): the words that matter in black, the rest in blue. -4% throughout for now, to be kerned more closely. */
 const STATEMENTS: { width: number; runs: Run[] }[] = [
   {
     width: 1404,
-    runs: [["The world of medical\nresearch is", -4, true], [" advancing faster\nnow than ever before.", -4]],
+    runs: [["The world of medical\nresearch is", -4], [" advancing faster\nnow than ever before.", -4, true]],
   },
   {
     width: 1404,
-    runs: [["Healthier puts ", -4, true], ["the most\nadvanced research in the world\n", -4], ["to work on your case.", -4, true]],
+    runs: [["Healthier puts ", -4], ["the most\nadvanced research in the world\n", -4, true], ["to work on your case.", -4]],
   },
 ];
 
@@ -57,11 +57,9 @@ const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   },
   {
     title: [
-      // "We’ll guide and update you throughout your whole case." In four lines: three would run into the phone at this size.
-      [["W", -4], ["e", -3], ["’", -4], ["l", -6], ["l guide and", -3]],
-      [["update you", -3]],
-      [["throughout your", -3]],
-      [["whole case.", -3]],
+      [["We’ll help guide", -4]],
+      [["you at any point", -4]],
+      [["in your case.", -4]],
     ],
     points: [
       ["Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],
@@ -246,6 +244,9 @@ export default function CaseStory() {
         return r.top <= edge && r.bottom > edge;
       }).at(-1);
       nav.dataset.tone = under?.dataset.tone ?? "light";
+      // Its right end (Log in, Get started) on its own: white over the blue half behind the phone.
+      const howBox = howRef.current!.getBoundingClientRect();
+      nav.dataset.end = howBox.top <= edge && howBox.bottom > edge ? "blue" : "";
       nav.dataset.links = String(into > h * 0.5);
     };
     frame = requestAnimationFrame(tick);

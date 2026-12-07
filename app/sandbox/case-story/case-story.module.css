@@ -158,13 +158,19 @@
 }
 
 /* Over the blue band: white, the pill white with blue words. */
-.csNav[data-tone="blue"] .csNavEnd a {
+.csNav[data-tone="blue"] .csNavEnd a,
+.csNav[data-end="blue"] .csNavEnd a {
   color: #fff;
 }
 
 .csNav[data-tone="blue"] .csNavEnd .csStart {
   background: #fff;
   color: var(--blue);
+}
+
+.csNav[data-end="blue"] .csNavEnd .csStart {
+  background: #fff;
+  color: var(--sky);
 }
 
 /* A held screen: it stays while the page scrolls the length of its track, which snaps at each stop. */
@@ -525,8 +531,10 @@
 }
 
 /* The phone, in the right half: held on screen through all the steps. */
+/* The phone's half in the sky blue its picture was made on. */
 .csHowPhoneCol {
   grid-area: 1 / 2;
+  background: var(--sky);
 }
 
 .csHowStage {

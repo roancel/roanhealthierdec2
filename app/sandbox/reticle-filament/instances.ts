@@ -434,7 +434,7 @@ export const INSTANCES: Instance[] = [
 // resting at each. For stills, mostly: two places it is always in. First in the bar, so the page opens on it.
 {
   const three = INSTANCES.find((instance) => instance.name === "Three orbs");
-  if (three) INSTANCES.splice(INSTANCES.indexOf(three), 0, { name: "One orb", set: { ...three.set, roll: { ...(three.set.roll ?? {}), count: 1, size: 300, restPoints: false, poses: false, between: true, speed: 420, rest: 2.4 } } });
+  if (three) INSTANCES.splice(INSTANCES.indexOf(three), 0, { name: "One orb", set: { ...three.set, roll: { ...(three.set.roll ?? {}), count: 1, size: 255 /* 15% smaller than 300 */, restPoints: false, poses: false, between: true, speed: 420, rest: 2.4 }, field: { ...(three.set.field ?? {}), preview: true /* the gradient preview back, bottom left */ } } });
 }
 
 // Three orbs · Pulse: Three orbs, a slight pulse in size as they land at each resting point, and in each lens six circles round its outer edge (to be lit with the callouts).

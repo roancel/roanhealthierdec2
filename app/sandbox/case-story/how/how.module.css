@@ -231,11 +231,16 @@
   align-items: flex-start;
 }
 
+/* Smaller than it was (64), so the three lines sit in the card's head (Caliper). */
 .reportTop h3 {
-  margin: 0;
-  font: 900 calc(64 * var(--u)) / 1 "HIW Head", sans-serif;
+  margin: 0 0 calc(8 * var(--u));
+  font: 900 calc(44 * var(--u)) / 0.92 "HIW Head", sans-serif;
   letter-spacing: -0.06em;
   text-box: trim-both cap alphabetic;
+}
+
+.reportTop h3 span {
+  color: #0090f8;
 }
 
 .reportMark {
@@ -246,18 +251,6 @@
   mask: url(/case-story/mark.svg) center / contain no-repeat;
 }
 
-/* The brief's headline: Melange 500, "Your research brief" in the blue, the rest in black. */
-.reportLede {
-  margin: calc(-8 * var(--u)) 0 calc(8 * var(--u));
-  font: 500 calc(36 * var(--u)) / 1 "CS Melange", sans-serif;
-  letter-spacing: -0.04em;
-  color: #000;
-  text-box: trim-both cap alphabetic;
-}
-
-.reportLede span {
-  color: #0090f8;
-}
 
 .report section {
   display: flex;

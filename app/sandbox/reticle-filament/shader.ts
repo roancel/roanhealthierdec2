@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradInner, uInkOver;
+  uniform float uGradInner, uInkOver, uRimShade;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
   // The page as a gradient, top to bottom (dusk), in place of the flat paper.
@@ -1154,7 +1154,7 @@ export const fragment = /* glsl */ `
       float miss = sqrt(max(0.0, dot(c, c) - b * b)) / uOrbs[j].z;
       if (b > 0.0) room = mix(room, uBody * 0.8 * reaches(uOrbs[j].xyw), 1.0 - smoothstep(0.85, 1.05, miss));
     }
-    float rimDark = 0.5 * smoothstep(0.86, 1.0, r) + 0.25 * smoothstep(0.97, 1.0, r);
+    float rimDark = (0.5 * smoothstep(0.86, 1.0, r) + 0.25 * smoothstep(0.97, 1.0, r)) * uRimShade;
     color *= 1.0 - rimDark * mix(1.0, 0.45, wrap) * mix(1.0, 0.6, uDay);
     color += room * fres * uReflect;
     // And the backdrop in its shine.

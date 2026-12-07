@@ -370,6 +370,8 @@ export function mountReticleControls(onReplay: () => void) {
     wall: [0, 0, 0.12, 0.001] as Dial,
     /** The research drawn back over the gradient seen through the glass, so it reads there: dark where the glass is light, light where it is dark. */
     inkOver: [0, 0, 1, 0.01] as Dial,
+    /** How much the glass darkens toward its rim (as a ball turning away from the light); 0, the edge as light as the middle, to blend into a light page. */
+    rimShade: [1, 0, 1, 0.01] as Dial,
     wallLine: [1.1, 0, 3, 0.01] as Dial,
     wallDark: [0.55, 0, 1, 0.01] as Dial,
     wallHaze: [0.22, 0, 1, 0.01] as Dial,

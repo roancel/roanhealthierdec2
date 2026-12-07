@@ -38,6 +38,12 @@
 /* Motion: the curves from the animate skill (Emil Kowalski's), and how far things rise as they come in (none, for reduced motion). */
 .screens,
 .tabs {
+  /* Under every card with a background (Caliper): a super light stack of shadows, close and soft, lifting it barely off the page. */
+  --lift:
+    0 calc(0.5 * var(--s)) calc(1 * var(--s)) rgb(0 0 0 / 0.02),
+    0 calc(2 * var(--s)) calc(4 * var(--s)) rgb(0 0 0 / 0.02),
+    0 calc(6 * var(--s)) calc(12 * var(--s)) rgb(0 0 0 / 0.025),
+    0 calc(16 * var(--s)) calc(32 * var(--s)) rgb(0 0 0 / 0.03);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --rise: 1;
@@ -248,6 +254,7 @@
   padding: calc(19.2 * var(--s)) 0 calc(6.4 * var(--s));
   border-radius: calc(25.6 * var(--s));
   background: #f5f5f5;
+  box-shadow: var(--lift);
   overflow: hidden;
 }
 
@@ -805,6 +812,7 @@
   padding: calc(6.4 * var(--s)) calc(11.2 * var(--s)) calc(6.4 * var(--s)) calc(6.4 * var(--s));
   border-radius: calc(12.8 * var(--s));
   background: #f5f5f5;
+  box-shadow: var(--lift);
   white-space: nowrap;
 }
 
@@ -1071,6 +1079,7 @@
   padding: calc(12.8 * var(--s));
   border-radius: calc(19.2 * var(--s));
   background: #f5f5f5;
+  box-shadow: var(--lift);
 }
 
 .question p {

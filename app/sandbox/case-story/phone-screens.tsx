@@ -248,7 +248,6 @@ function BriefSheet() {
     <div className={s.report}>
       {/* Its way out, top left (Caliper): an X in a soft circle. */}
       <span className={s.briefClose} aria-hidden="true" />
-      <small className={s.kicker}>Research brief • Safety checked</small>
       <h3 className={s.headline}>
         <span className={s.blue}>Janet,</span> your research brief.
       </h3>

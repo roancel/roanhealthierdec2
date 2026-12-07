@@ -63,8 +63,9 @@ const CARDS: [string, string][][] = [
     ["Understand your case.", "We’ll deliver you a plain language summary of your care timeline, with any relevant callouts."],
   ],
   [
-    ["See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],
+    // Checked for safety first, then the options (Caliper).
     ["Checked for safety.", "Every report is vetted and checked against your records before it reaches you."],
+    ["See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],
   ],
   [
     ["Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],

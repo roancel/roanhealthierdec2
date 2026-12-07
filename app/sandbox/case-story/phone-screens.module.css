@@ -75,41 +75,44 @@
 .island {
   position: absolute;
   z-index: 3;
-  left: calc(50% + 0.86 * var(--s));
-  top: calc(15.85 * var(--s));
-  width: calc(84.371 * var(--s));
-  height: calc(24.106 * var(--s));
+  /* As in the reference: 31.2% of the screen's width, 9.1% of it tall, 3.5% of it from the top, centred. */
+  left: 50%;
+  /* The screen is 287.25 wide. */
+  top: calc(0.035 * 287.25 * var(--s));
+  width: 31.2%;
+  height: calc(0.091 * 287.25 * var(--s));
   transform: translateX(-50%);
-  border-radius: calc(32.141 * var(--s));
+  border-radius: 999px;
   background: #000;
 }
 
-/* The status bar, drawn as one image (1024 by 158) and shown in two halves: each at 88%, its contents 40 in from the phone's side, centred on the island,
-   the image's top rows (where its corners are marked) cut off. */
+/* The status bar as in the reference (Caliper), measured there as shares of the screen's width: the time's digits 13.9% in from the left, the battery's end 8.7% in
+   from the right, both centred on the island's middle line (23.12 down, of a screen 287.25 wide), the digits 2.9% of the width tall, as this image draws them at full size.
+   The image (1024 by 158, 0.2946 a px) shown in its two halves, its top rows (where its corners are marked) cut off. */
 .status {
-  --k: 0.88;
   position: absolute;
   z-index: 3;
-  top: calc((15.85 + 12.05 - 90 / 158 * 50.111 * var(--k) + 20 / 158 * 50.111 * var(--k)) * var(--s));
-  width: calc(301.689 / 2 * var(--k) * var(--s));
-  height: calc(138 / 158 * 50.111 * var(--k) * var(--s));
+  /* The digits' middle, 89.5 px down the image, on 23.12; 20 px cut from the top. */
+  top: calc((23.12 - 89.5 * 0.2946 + 20 * 0.2946) * var(--s));
+  width: calc(512 * 0.2946 * var(--s));
+  height: calc(138 * 0.2946 * var(--s));
   background: url(/case-story/chat/status.png) no-repeat;
-  background-size: calc(301.689 * var(--k) * var(--s)) auto;
+  background-size: calc(1024 * 0.2946 * var(--s)) auto;
   /* Its near-white ground lifted to white, so no box shows round either half; the black stays black. */
   filter: brightness(1.06);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
 
-/* The time starts 118 px into the image (34.8 at full size). */
+/* The digits start 120 px into the image. */
 .statusTime {
-  left: calc((40 - 34.8 * var(--k)) * var(--s));
+  left: calc(13.9% - 120 * 0.2946 * var(--s));
   background-position: left bottom;
 }
 
-/* The battery ends 89 px from the image's right (26.2 at full size). */
+/* The battery ends 89 px from the image's right. */
 .statusIcons {
-  right: calc((40 - 26.2 * var(--k)) * var(--s));
+  right: calc(8.7% - 89 * 0.2946 * var(--s));
   background-position: right bottom;
 }
 

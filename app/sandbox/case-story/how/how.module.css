@@ -471,7 +471,8 @@
 .caseStudy h2 {
   margin: 0;
   font-size: calc(88 * var(--u));
-  font-weight: 500;
+  /* Black (Caliper). */
+  font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.045em;
   text-box: trim-both cap alphabetic;

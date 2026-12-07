@@ -46,6 +46,7 @@
     0 calc(6 * var(--s)) calc(12 * var(--s)) rgb(0 0 0 / 0.015),
     0 calc(16 * var(--s)) calc(32 * var(--s)) rgb(0 0 0 / 0.018);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --rise: 1;
 }
@@ -579,8 +580,7 @@
 }
 
 .content [data-beat="card"]:not([data-in]),
-.content [data-beat="research"]:not([data-in]),
-.content [data-beat="connect"]:not([data-in]) {
+.content [data-beat="research"]:not([data-in]) {
   opacity: 0;
   transform: translateY(calc(10 * var(--rise) * var(--s)));
 }
@@ -672,6 +672,13 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
+  /* No flash of colour when it's clicked or tapped (Caliper). */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.tab:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Hover only where there is one: a tap fires a false hover. */
@@ -1275,23 +1282,20 @@
 }
 
 /* Traces folding away once their results are in, and the connecting once it's done (height and the gap after it set by the script). */
-.screens:not(.full) .trace,
-.screens:not(.full) .connect {
+.screens:not(.full) .trace {
   /* Folding is the one height animation (an accordion's, which transform can't do): on the chat's own curve and time, so what's below holds still. */
   transition: height 450ms var(--ease-in-out), margin 450ms var(--ease-in-out), opacity 200ms var(--ease-out), transform 400ms var(--ease-out);
 }
 
 /* Clipped only as it folds, so the question's hung opening mark and its first line aren't cut while it's read. */
-.screens:not(.full) .trace[data-gone],
-.screens:not(.full) .connect[data-gone] {
+.screens:not(.full) .trace[data-gone] {
   overflow: hidden;
   opacity: 0;
 }
 
 /* Reduced motion, for the traces: they fade away rather than fold (after the fold above, so it holds). */
 @media (prefers-reduced-motion: reduce) {
-  .screens:not(.full) .trace,
-  .screens:not(.full) .connect {
+  .screens:not(.full) .trace {
     transition: opacity 200ms var(--ease-out);
   }
 }
@@ -1351,14 +1355,13 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
 }
 
-.content [data-in] .tile {
-  transition: opacity 300ms var(--ease-out) calc(120ms + var(--i) * 60ms), transform 200ms var(--ease-out), box-shadow 150ms ease;
+.tile {
+  transition: transform 200ms var(--ease-out), box-shadow 150ms ease;
 }
 
 .tile[data-press] {
   transform: scale(0.96);
-  transition-duration: 300ms, 120ms, 150ms;
-  transition-delay: 0ms;
+  transition-duration: 120ms, 150ms;
 }
 
 .tile[data-picked] {
@@ -1417,6 +1420,83 @@
   color: rgb(0 0 0 / 0.45);
   text-box: trim-both cap alphabetic;
   white-space: nowrap;
+}
+
+/* The marker of when the sheet comes up: nothing to see in the chat itself. */
+.mark {
+  display: none;
+}
+
+/* The sheet: over the chat and its bar (under the status bar and island), the chat dimmed behind; up from the foot on the drawer's curve, down the way it came. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sheetDim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.28);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.sheet[data-open] .sheetDim {
+  opacity: 1;
+}
+
+.sheetPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: calc(27.2 * var(--s)) calc(17.6 * var(--s)) calc(30.4 * var(--s));
+  border-radius: calc(28.8 * var(--s)) calc(28.8 * var(--s)) 0 0;
+  background: #fff;
+  box-shadow: 0 calc(-4 * var(--s)) calc(24 * var(--s)) rgb(0 0 0 / 0.08);
+  transform: translateY(100%);
+  transition: transform 500ms var(--ease-drawer);
+}
+
+.sheet[data-open] .sheetPanel {
+  transform: none;
+}
+
+/* Its grabber. */
+.sheetPanel::before {
+  content: "";
+  position: absolute;
+  top: calc(8 * var(--s));
+  left: 50%;
+  width: calc(32 * var(--s));
+  height: calc(4 * var(--s));
+  margin-left: calc(-16 * var(--s));
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.15);
+}
+
+/* Reduced motion: it fades in and out where it sits rather than sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .sheetPanel {
+    opacity: 0;
+    transform: none;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .sheet[data-open] .sheetPanel {
+    opacity: 1;
+  }
+}
+
+/* Laid out in full: the sheet where it comes in the chat, as it looks up, rounded at the top. */
+.sheetStill {
+  width: 100%;
+  padding: calc(19.2 * var(--s)) calc(12.8 * var(--s));
+  border-radius: calc(28.8 * var(--s));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 calc(4 * var(--s)) calc(24 * var(--s)) rgb(0 0 0 / 0.08);
 }
 
 /* Continue: across the sheet, quiet until something's picked. */

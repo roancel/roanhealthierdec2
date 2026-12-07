@@ -468,6 +468,7 @@ export const INSTANCES: Instance[] = [
       filament: { ...(pyrex.set.filament ?? {}), ringDot: 0.0135, ringDots: 52 },
       // Nothing about the orb on the white: no shadow under it, no glow round it (the words lose theirs too, as on any light page).
       day: { ...(pyrex.set.day ?? {}), shadow: 0 },
+      roll: { ...(pyrex.set.roll ?? {}), size: 242 /* 5% smaller than the others' 255 */ },
       glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 } } });
     INSTANCES.splice(at + 3, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
   }

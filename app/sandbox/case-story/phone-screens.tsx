@@ -197,9 +197,9 @@ const CHAPTERS: ReactNode[] = [
       <b {...row(1)}>Your treatment options</b>
       <ol>
         {[
-          ["Switching to camizestrant when ESR1 appears kept cancer from growing about 7 months longer.", "NEJM • SERENA-6"],
-          ["Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer.", "U.S. FDA • 14 days ago"],
-          ["Two trials near you target ESR1: ETX‑636 in Seattle and RGT‑490 in Los Angeles.", "Trial registries"],
+          ["ETX‑636, a trial in Seattle 26 miles away, is enrolling people with ESR1 mutations like yours.", "Clinical trial • Phase 1b enrolling"],
+          ["RGT‑490, a trial in Los Angeles, targets ESR1 and PIK3CA changes together.", "Clinical trial • Phase 2 enrolling"],
+          ["Imlunestrant plus abemaciclib is now approved for ESR1-mutated breast cancer, doubling the time before cancer grew.", "U.S. FDA • 14 days ago"],
         ].map(([finding, source], k) => (
           <li key={k} {...row(k + 2)}>
             <p>{finding}</p>
@@ -218,7 +218,7 @@ const CHAPTERS: ReactNode[] = [
     <Ask>What should I tell my clinician?</Ask>
     <Said reply paras={[[["Bring these two questions", "dim"], [" to your next visit:"]]]} />
     <div className={s.questions} data-beat="card">
-      {["Should I switch to camizestrant now that ESR1 has shown up in my blood?", "Am I eligible for the ETX‑636 or RGT‑490 trials?"].map((question, k) => (
+      {["Should I switch to imlunestrant plus abemaciclib now that ESR1 has shown up in my blood?", "Am I eligible for the ETX‑636 or RGT‑490 trials?"].map((question, k) => (
         <div key={k} className={s.question} {...row(k)}>
           <span className={s.count}>{k + 1}</span>
           <p>{question}</p>

@@ -143,17 +143,16 @@ const CHAPTERS: ReactNode[] = [
       steps={[{ text: "Reading 3 files", read: [223, "pages read"] }, { text: "Organizing your care timeline" }, { text: "Interpreting your results" }]}
     />
     <Headline parts={[["Based on your records,", "blue"], [" here’s what stands out:"]]} />
-    <Card head="From your records" aside="3 files">
-      <ul className={s.checks}>
-        {["Your bone metastases are stable", "No new growth or fractures on your Nov 10 scan", "No new chest or soft tissue complications"].map((text, k) => (
-          <li key={k} {...row(k + 1)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/case-story/chat/check.svg" alt="" />
-            {text}
-          </li>
-        ))}
-      </ul>
-    </Card>
+    {/* Not a card: three points under the headline, as its own (Caliper). */}
+    <ul className={s.points} data-beat="card">
+      {["Your bone metastases are stable", "No new growth or fractures on your Nov 10 scan", "No new chest or soft tissue complications"].map((text, k) => (
+        <li key={k} {...row(k)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/case-story/chat/check.svg" alt="" />
+          {text}
+        </li>
+      ))}
+    </ul>
     <Card head="Blood test" aside="Dec 2">
       <dl className={s.lab}>
         {[

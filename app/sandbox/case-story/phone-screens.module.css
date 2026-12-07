@@ -1052,3 +1052,31 @@
   opacity: 0;
   transform: translateY(calc(-6 * var(--s)));
 }
+
+/* Points under a headline, close up to it: each ticked, in the body type. */
+.points {
+  width: 100%;
+  margin: calc(-6.4 * var(--s)) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--s));
+}
+
+.points li {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(8 * var(--s));
+  font: 400 calc(12.766 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: #1e1e1e;
+  text-wrap: pretty;
+}
+
+.points img {
+  flex: none;
+  width: calc(10.513 * var(--s));
+  height: calc(10.513 * var(--s));
+  margin-top: calc(2.6 * var(--s));
+}

@@ -35,7 +35,8 @@ function ligates(font: string, pair: string) {
   if (joined.has(key)) return joined.get(key)!;
   looks ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
   const g = looks;
-  [g.canvas.width, g.canvas.height] = [240, 120];
+  g.canvas.width = 240;
+  g.canvas.height = 120;
   const draw = (spacing: string) => {
     g.clearRect(0, 0, 240, 120);
     g.font = font.replace(/\d+(\.\d+)?px/, "80px");

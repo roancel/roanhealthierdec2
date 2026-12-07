@@ -616,9 +616,14 @@ export function createGlobes(parts: Parts, dials: Dials) {
   const pointer = { x: -1e4, y: -1e4 };
   const onMove = (e: PointerEvent) => {
     const box = stage.getBoundingClientRect();
-    [pointer.x, pointer.y] = [e.clientX - box.left, e.clientY - box.top];
+    // Set one by one: as a destructuring assignment the production minifier folds pointer's fields into their starting constants, and the build fails to parse.
+    pointer.x = e.clientX - box.left;
+    pointer.y = e.clientY - box.top;
   };
-  const onLeave = () => ([pointer.x, pointer.y] = [-1e4, -1e4]);
+  const onLeave = () => {
+    pointer.x = -1e4;
+    pointer.y = -1e4;
+  };
   stage.addEventListener("pointermove", onMove);
   stage.addEventListener("pointerleave", onLeave);
   const hovering = (dt: number) => {

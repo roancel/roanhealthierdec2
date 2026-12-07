@@ -33,15 +33,27 @@ const HERO: Run[][] = [
 /** "How it works:", in grey, its letter spacing as set in Figma (2084:8300): px at 133, given here in percent of the size. */
 const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -6], [":", -6]];
 
+/** Over the second and third steps' headlines too, as in Figma (2110:10282, 2110:10320): the same, without the colon. */
+const LABEL_ON: Run[] = LABEL.slice(0, -1);
+
 /**
  * Each step's headline under the label. The first as kerned in Figma; the other two at the headline's own -7%.
  * "\n" is a line break as set there.
  */
 const TITLES: Run[][] = [
   [["T", -12], ["e", -7], ["l", -9], ["l ", -7], ["u", -7], ["s ", -7], ["a", -8], ["b", -5], ["o", -7], ["u", -6], ["t\ny", -7], ["o", -7], ["u", -9], ["r ", -7], ["c", -5], ["as", -7], ["e", -8], [".", -7]],
-  // Our own headlines for these two, as on the case story (Caliper).
-  [["You’ll get an\nin depth report\nwithin a day.", -7]],
-  [["We’ll guide you\nat any point\nin your care.", -7]],
+  // As kerned in Figma (2110:10282), its lines as set there; "receive" spelled right, its letters spaced as they stood.
+  [
+    ["Y", -12], ["o", -7], ["u", -11], ["’", -8], ["l", -10], ["l ", -7], ["r", -6], ["e", -5], ["c", -7], ["e", -8], ["i", -7], ["v", -7], ["e", -8], ["\n", -7],
+    ["a", -9], ["n ", -7], ["i", -10], ["n", -9], ["-", -7], ["de", -8], ["p", -6], ["t", -8], ["h\n", -7],
+    ["r", -6], ["e", -8], ["p", -6], ["o", -8], ["r", -3], ["t ", -7], ["i", -10], ["n ", -7], ["2", -6], ["4", -7], ["h", -9], ["r", -5], ["s.", -7],
+  ],
+  // As kerned in Figma (2110:10320).
+  [
+    ["G", -7], ["et", -6], [" ", -7], ["a", -9], ["ns", -7], ["we", -8], ["r", -6], ["s\n", -7],
+    ["a", -9], ["nd ", -7], ["u", -9], ["p", -6], ["dates\n", -7],
+    ["a", -9], ["lon", -8], ["g ", -7], ["t", -8], ["he w", -7], ["a", -9], ["y", -14], [".", -7],
+  ],
 ];
 
 /** The two cards under each headline: their heading and what's said under it. Icons as drawn for the first step, kept for all three. */
@@ -248,16 +260,12 @@ export default function HowItWorks() {
         <div className={s.steps}>
           {TITLES.map((title, i) => (
             <section key={i} className={s.step} data-how-step="">
-              {/* "How it works:" on the first step only, scrolling away with it; the others' headlines start where it was. */}
+              {/* "How it works" over every step's headline, as in Figma: with its colon on the first. */}
               <h2 className={s.head}>
-                {i === 0 && (
-                  <>
-                    <span className={s.label}>
-                      <Kerned runs={LABEL} />
-                    </span>
-                    <br />
-                  </>
-                )}
+                <span className={s.label}>
+                  <Kerned runs={i === 0 ? LABEL : LABEL_ON} />
+                </span>
+                <br />
                 <Kerned runs={title} />
               </h2>
               <div className={s.cards}>

@@ -1431,6 +1431,8 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  /* Its height, so the brief's card can start just under the foot. */
+  container-type: size;
 }
 
 .sheetDim {
@@ -1522,11 +1524,27 @@
   text-wrap: balance;
 }
 
-/* The tall sheet: as tall as the brief and no taller, so as much white under it as over it, more of the chat showing above (Caliper); drawn down a little as it's taken by its top. */
+/* The brief: not a sheet but a card in the middle of the screen, inset from its edges and rounded all round, as tall as the brief (Caliper).
+   It rises from below into the middle, and is swiped down the way it came. */
 .sheetTall {
-  padding-top: calc(30.4 * var(--s));
-  padding-bottom: calc(30.4 * var(--s));
+  left: calc(9.6 * var(--s));
+  right: calc(9.6 * var(--s));
+  top: 50%;
+  bottom: auto;
+  padding: calc(22.4 * var(--s)) calc(17.6 * var(--s));
+  border-radius: calc(24 * var(--s));
+  box-shadow: 0 calc(8 * var(--s)) calc(32 * var(--s)) rgb(0 0 0 / 0.16);
   overflow: hidden;
+  transform: translateY(-50%) translateY(calc(50% + 50cqh));
+}
+
+/* No grabber on a card. */
+.sheetTall::before {
+  content: none;
+}
+
+.sheet[data-open] .sheetTall {
+  transform: translateY(-50%);
 }
 
 /* Its last line held to its baseline, so the space under it is the padding alone. */
@@ -1537,6 +1555,10 @@
 .sheet[data-drag] .sheetPanel {
   transform: translateY(6%);
   transition: transform 260ms var(--ease-out);
+}
+
+.sheet[data-drag] .sheetTall {
+  transform: translateY(-50%) translateY(6%);
 }
 
 /* The brief, in the chat's own type: its kicker and a two-tone headline, what was found as said in the chat, then the options in a grey card. */
@@ -1602,4 +1624,12 @@
 .reportFound .points {
   margin-top: 0;
   margin-bottom: 0;
+}
+
+/* Reduced motion: the brief's card fades in and out in the middle rather than rising. */
+@media (prefers-reduced-motion: reduce) {
+  .sheetTall,
+  .sheet[data-drag] .sheetTall {
+    transform: translateY(-50%);
+  }
 }

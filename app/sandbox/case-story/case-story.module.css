@@ -375,9 +375,10 @@
 
 .csHowLine {
   margin: 0;
-  font-size: calc(121 * var(--u));
+  /* 112, a little under Figma's 121 (Caliper), its line height scaled with it (108.994 at 121). */
+  font-size: calc(112 * var(--u));
   font-weight: 900;
-  line-height: calc(108.994 * var(--u));
+  line-height: calc(100.886 * var(--u));
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
@@ -470,14 +471,19 @@
   position: absolute;
   left: calc(50% + 0.5 * var(--u));
   top: calc(50% + 0.09 * var(--u));
-  width: calc(377 * var(--u));
-  height: calc(810.172 * var(--u));
+  /* 15% under Figma's 377 by 810.172, with no outline: a very light stack of shadows under it instead.
+     Rounded as the screen in the picture is (129 of its 698 wide), a little more than Figma's 52.566, or the blue round the picture's corners shows. */
+  width: calc(377 * 0.85 * var(--u));
+  height: calc(810.172 * 0.85 * var(--u));
   transform: translate(-50%, -50%);
-  box-sizing: border-box;
-  border: 1px solid #000;
-  border-radius: calc(52.566 * var(--u));
+  border-radius: calc(377 * 0.85 * 129 / 698 * var(--u));
   overflow: hidden;
   background: #fff;
+  box-shadow:
+    0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.03),
+    0 calc(4 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / 0.03),
+    0 calc(12 * var(--u)) calc(24 * var(--u)) rgb(0 0 0 / 0.035),
+    0 calc(32 * var(--u)) calc(64 * var(--u)) rgb(0 0 0 / 0.045);
 }
 
 .csHowPhone img {

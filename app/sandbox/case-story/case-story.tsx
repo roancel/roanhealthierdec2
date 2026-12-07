@@ -28,7 +28,7 @@ const STATEMENTS: { width: number; runs: Run[] }[] = [
   },
 ];
 
-/** "How it works:", kerned as in Figma (2077:478): letter spacing in percent of the 121px type. */
+/** "How it works:", kerned as in Figma (2077:478): letter spacing in percent of the type size. */
 const HOW_LABEL: Run[] = [["H", -5], ["o", -4], ["w ", -7], ["i", -4], ["t ", -7], ["wo", -4], ["r", -3], ["k", -2], ["s", -3], [":", -4]];
 
 /** The two points' icons, and where each sits (its middle, below the middle of the screen) and how wide, as drawn. */
@@ -302,19 +302,20 @@ export default function CaseStory() {
 
       <GlobeHero />
 
-      {/* How it works: a screen per step on the left, scrolling as an ordinary page; the phone held on the right throughout. As drawn in Figma (2077:478). */}
+      {/* How it works: a screen per step on the left, scrolling as an ordinary page; the phone held on the right throughout. As drawn in Figma (2077:478).
+          Its headlines are simply there, not typed in; the points come in as each screen lands. */}
       <div ref={howRef} className={styles.csHow} data-tone="light" role="region" aria-label="How it works">
         <div className={styles.csHowSteps}>
           {STEPS.map(({ title, points }, i) => (
             <section key={i} className={styles.csHowStep} data-part="">
               <h2 className={styles.csHowLockup}>
                 {i === 0 && (
-                  <span className={`${styles.csHowLine} ${styles.csHowLabel}`} data-type="" data-label="">
+                  <span className={`${styles.csHowLine} ${styles.csHowLabel}`}>
                     <Kerned runs={HOW_LABEL} />
                   </span>
                 )}
                 {title.map((line, k) => (
-                  <span key={k} className={styles.csHowLine} data-type="">
+                  <span key={k} className={styles.csHowLine}>
                     <Kerned runs={line} />
                   </span>
                 ))}

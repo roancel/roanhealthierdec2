@@ -53,8 +53,9 @@
 
 .csMark {
   position: absolute;
-  left: calc(54 * var(--u));
-  top: calc(46 * var(--u));
+  /* Its top and left margin the same as the page's left margin (How it works, at 32). */
+  left: calc(32 * var(--u));
+  top: calc(32 * var(--u));
   width: calc(58.87 * var(--u));
   height: calc(34 * var(--u));
   background: var(--blue);
@@ -91,8 +92,13 @@
 }
 
 .csNav nav a {
-  color: inherit;
+  color: #999;
   text-decoration: none;
+}
+
+/* Over the blue band, white as before. */
+.csNav[data-tone="blue"] nav a {
+  color: inherit;
 }
 
 .csNav nav a:hover {

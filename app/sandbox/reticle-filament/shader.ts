@@ -94,7 +94,7 @@ export const fragment = /* glsl */ `
   uniform float uStacked;
   // Drawn on a layer of its own over everything: only the orbs, and clear elsewhere.
   uniform float uOverlay;
-  uniform float uResearch, uUnderGlow, uPageInk, uPageBlur;
+  uniform float uResearch, uUnderGlow, uPageInk, uPageBlur, uExport;
   // A flat look at the backdrop under the orb, in a corner: where (left, top, width, height, from the middle of the page), what it centres on, and how much of the backdrop it spans; the orb's radius, to mark it.
   uniform vec4 uPreview;
   uniform vec2 uPreviewCentre;
@@ -1321,6 +1321,28 @@ export const fragment = /* glsl */ `
   void main() {
     vec2 at = (gl_FragCoord.xy / uRatio - uPage * 0.5) * vec2(1.0, -1.0);
     float px = 1.0 / uRatio;
+    // Export, for building the scene elsewhere (Blender): 1, the page alone with no orbs; 2, what the glass looks through, unbent:
+    // the gradient (slid as the leading orb has it) with the research over it, as the glass mixes them.
+    if (uExport > 0.5) {
+      if (uExport < 1.5) {
+        outColor = vec4(ground(at, px), 1.0);
+        return;
+      }
+      if (uCount > 0) gBand = uBandShift[0];
+      vec2 there = charts(at, vec2(px, 0.0), vec2(0.0, px), uReveal);
+      vec3 inked = mix(uInk, uAccent * 0.75, there.y / max(there.x, 1e-3));
+      vec3 c = mix(uPaper, inked, clamp(there.x * uInkAmount, 0.0, 1.0));
+      c = mix(c, backdropFlat(at), uEnvKind > 0.5 ? uEnvRefract : 0.0);
+      gBand = vec2(0.0);
+      if (uInkOver > 0.0) {
+        float seenLum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        vec3 over = mix(vec3(0.93, 0.95, 1.0), vec3(0.04, 0.05, 0.07), smoothstep(0.4, 0.6, seenLum));
+        over = mix(over, uAccent, there.y / max(there.x, 1e-3));
+        c = mix(c, over, clamp(there.x * 1.15, 0.0, 1.0) * uInkOver);
+      }
+      outColor = vec4(c, 1.0);
+      return;
+    }
     if (uPreview.z > 0.0) {
       vec2 local = (at - uPreview.xy) / uPreview.zw;
       if (local.x >= 0.0 && local.x <= 1.0 && local.y >= 0.0 && local.y <= 1.0) {

@@ -61,6 +61,8 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
   /** A scene of its own for each other place on the page that shows the orb, and the printed research for it. */
   const slotScenes = new Map<OrbSlot, NonNullable<ReturnType<typeof createOrbScene>>>();
   let printed: HTMLCanvasElement | null = null;
+  /** Export (dev only, window.__orbExport): 0, the page as usual; 1, the page with no orbs; 2, what the glass looks through, unbent. */
+  let exportMode = 0;
   /** The petri dish (Petri dish › on): drawn instead of the orbs, made the first time it is wanted. */
   let petri: ReturnType<typeof createPetri> | null = null;
   let petriWas: Spot | null = null;
@@ -929,7 +931,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const numbers = {
       uScale: Number(plane.style.zoom || 1) * arrived(), uVeil: Number(getComputedStyle(veil).opacity), uDay: t, uOpacity: (Number(getComputedStyle(plane).opacity) / Math.max(0.01, isDay() ? d.opacity : c.opacity)) * mixed(c.opacity, d.opacity), uEdges: c.edges, uReveal: dials.field.values.onlyInOrbs ? 1 : g.reveal, uHideField: dials.field.values.onlyInOrbs ? 1 : 0, uStacked: h.show && h.layout === "Centered" ? 1 : 0, uResearch: dials.field.values.research ? 1 : 0, uOrbsFull: stage.dataset.hero === "blank" ? 1 : 0, uPageInk: dials.field.values.pageResearch, uPageBlur: dials.field.values.pageBlur, uUnderGlow: h.show ? h.glow : 0, uPreviewSpan: width, uPreviewOrb: previewOrb, uGridOn: dials.field.values.grid ? 1 : 0, uGridOpacity: dials.field.values.gridOpacity, uGridSize: dials.field.values.gridSize, uGridWeight: dials.field.values.gridWeight, uUnit: unit, uPhoneRound: drawPhone.round, uWorldX: h.show ? heroShift.x : 0, uWorldY: h.show ? heroShift.y : 0,
       uStrength: mixed(a.strength, d.strength), uFalloff: a.falloff, uHaze: mixed(a.haze, d.haze), uSpill: mixed(a.spill, d.spill), uBounce: mixed(a.bounce, d.bounce), uShadow: mixed(a.shadow, d.shadow),
-      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uGloss: g.gloss, uGlossSize: g.glossSize, uGlossAngle: g.glossAngle, uGlossOut: g.glossOut, uGlossRim: g.glossRim, uDispersionEdge: e.dispersionEdge, uGlossSoft: g.glossSoft, uWobble: g.wobble, uWobbleScale: g.wobbleScale, uWobbleStretch: g.wobbleStretch, uGradPhase: e.gradientPhase, uGradInner: gradient ? e.gradientInner : 0, uWordsOn: g.bendWords && words.ready ? 1 : 0, uInkOver: g.inkOver, uRimShade: g.rimShade, uEdgeHold: g.edgeHold, uWallEdge: g.wallEdge, uWallEdgeWidth: g.wallEdgeWidth, uWall: g.wall, uWallLine: g.wallLine, uWallDark: g.wallDark, uWallHaze: g.wallHaze, uSoftbox: g.softbox, uSoftboxSize: g.softboxSize, uTexture: g.texture, uTextureScale: g.textureScale, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
+      uAmbient: mixed(g.ambient, d.ambient), uSolid: mixed(g.solid, d.solid), uReflect: mixed(g.reflection, d.reflection), uMagnify: g.magnify, uPaperGradient: dials.screen.values.background === "Dusk" ? 1 : 0, uPaperMidAt: dials.dusk.values.middleAt, uPaperFadeAt: dials.dusk.values.fadeAt, uPaperAngle: dials.dusk.values.angle, uIor: g.refraction, uOrbSat: g.saturation, uGloss: g.gloss, uGlossSize: g.glossSize, uGlossAngle: g.glossAngle, uGlossOut: g.glossOut, uGlossRim: g.glossRim, uDispersionEdge: e.dispersionEdge, uGlossSoft: g.glossSoft, uWobble: g.wobble, uWobbleScale: g.wobbleScale, uWobbleStretch: g.wobbleStretch, uGradPhase: e.gradientPhase, uGradInner: gradient ? e.gradientInner : 0, uWordsOn: g.bendWords && words.ready ? 1 : 0, uExport: exportMode, uInkOver: g.inkOver, uRimShade: g.rimShade, uEdgeHold: g.edgeHold, uWallEdge: g.wallEdge, uWallEdgeWidth: g.wallEdgeWidth, uWall: g.wall, uWallLine: g.wallLine, uWallDark: g.wallDark, uWallHaze: g.wallHaze, uSoftbox: g.softbox, uSoftboxSize: g.softboxSize, uTexture: g.texture, uTextureScale: g.textureScale, uOrbBright: g.brightness, uEdgeGlow: g.edgeGlow, uEdgeGlowWidth: g.edgeGlowWidth, uDispersion: g.dispersion, uInkAmount: g.ink,
       uHeight: l.height, uBow: l.bow, uReach: l.reach, uSoft: mixed(l.softness, d.softness), uGather: mixed(l.gather, d.gather), uFringe: mixed(l.fringe, d.fringe), uBand: mixed(l.band, d.band),
       uShowLine: 0, uWeight: r.weight, uReticle: r.size, uTime: now / 1000,
       uCubeOn: k.show ? 1 : 0, uCubeSize: k.size, uOrbFade: g.fade,
@@ -998,6 +1000,31 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     }
   };
   let id = requestAnimationFrame(frame);
+
+  // Dev only: the page and what the glass sees, as images, with where the orb rests, for building the scene in Blender.
+  const exportHook = process.env.NODE_ENV !== "production" ? {
+    async grab(mode: 1 | 2) {
+      const root = document.documentElement;
+      const was = root.dataset.capture;
+      root.dataset.capture = "1";
+      exportMode = mode;
+      const next = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+      await next();
+      await next();
+      // Read in a frame after the scene has drawn into it, before the buffer is cleared.
+      const url = await new Promise<string>((done) => requestAnimationFrame(() => done(canvas.toDataURL("image/png"))));
+      exportMode = 0;
+      if (was === undefined) delete root.dataset.capture;
+      else root.dataset.capture = was;
+      return url;
+    },
+    info() {
+      const unit = phone.height / 768;
+      const e = dials.backdrop.values;
+      return { width: size.width, height: size.height, pixels: [canvas.width, canvas.height], unit, radius: dials.roll.values.size * unit, from: betweenSpot(0), to: betweenSpot(1), stripe: Math.max(40, e.gradientScale * unit), depth: e.depth, glass: { ...dials.glass.values }, filament: { ...dials.filament.values }, backdrop: { ...e } };
+    },
+  } : null;
+  if (exportHook) (window as unknown as { __orbExport?: typeof exportHook }).__orbExport = exportHook;
 
   return {
     print() {
@@ -1069,6 +1096,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
       topScene?.destroy();
       words.destroy();
       handles.destroy();
+      if (exportHook) delete (window as unknown as { __orbExport?: unknown }).__orbExport;
     },
   };
 }

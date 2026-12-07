@@ -1,0 +1,92 @@
+import * as THREE from "three";
+import { MAX_ORBS, type Phone, type Placed } from "./orbit";
+import { fragment, vertex } from "./shader";
+
+/** Draws the page's charts and the orbs over them. Null where the browser cannot. */
+export function createOrbScene(canvas: HTMLCanvasElement) {
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "high-performance" });
+  } catch {
+    return null;
+  }
+  const orbs = Array.from({ length: MAX_ORBS }, () => new THREE.Vector4());
+  const arcs = new Array<number>(MAX_ORBS).fill(0);
+  const looks = new Array<number>(MAX_ORBS).fill(0);
+  const seeks = new Array<number>(MAX_ORBS).fill(0);
+  const founds = new Array<number>(MAX_ORBS).fill(0);
+  const blues = new Array<number>(MAX_ORBS).fill(0);
+  const spins = Array.from({ length: MAX_ORBS }, () => new THREE.Matrix3());
+  const page = new THREE.Vector2();
+  const uniforms: Record<string, { value: unknown }> = { uSheet: { value: null }, uPage: { value: page }, uOrbs: { value: orbs }, uArcs: { value: arcs }, uSpin: { value: spins }, uLook: { value: looks }, uSeek: { value: seeks }, uFound: { value: founds }, uBlue: { value: blues }, uPhoneAt: { value: new THREE.Vector2() }, uPhoneHalf: { value: new THREE.Vector2() }, uCount: { value: 0 }, uRatio: { value: 1 }, uFade: { value: new THREE.Vector2() }, uPan: { value: new THREE.Vector2() } };
+  for (const name of ["uDay", "uScale", "uVeil", "uOpacity", "uEdges", "uReveal", "uBackdrop", "uPhoneRound", "uUnit", "uStrength", "uFalloff", "uHaze", "uSpill", "uBounce", "uShadow", "uAmbient", "uSolid", "uReflect", "uMagnify", "uIor", "uDispersion", "uInkAmount", "uHeight", "uBow", "uReach", "uSoft", "uGather", "uFringe", "uBand", "uShowLine", "uWeight", "uReticle", "uCubeOn", "uCubeSize", "uOrbFade", "uTime", "uScreen", "uScreenTint", "uScreenGlow", "uFrosting", "uGlowing", "uGlowReach", "uRim", "uPoolSize"]) uniforms[name] = { value: 1 };
+  for (const name of ["uPaper", "uPhone", "uCharts", "uAccent", "uBody", "uInk", "uLine", "uLamp", "uLampColor", "uCubeColor", "uScreenColor", "uRollColor", "uFrost", "uPoolColor", "uGlow"]) uniforms[name] = { value: new THREE.Vector3() };
+  const material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms, depthTest: false });
+  const geometry = new THREE.PlaneGeometry(2, 2);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  const scene = new THREE.Scene();
+  scene.add(mesh);
+  const eye = new THREE.Camera();
+  let [before, pace, eased, fine] = [performance.now(), 16.7, 0, 1];
+  let sheet: THREE.CanvasTexture | null = null;
+
+  return {
+    maxTexture: renderer.capabilities.maxTextureSize,
+    setSheet(print: HTMLCanvasElement) {
+      sheet?.dispose();
+      sheet = new THREE.CanvasTexture(print);
+      sheet.flipY = false;
+      sheet.wrapS = sheet.wrapT = THREE.RepeatWrapping;
+      sheet.minFilter = THREE.LinearMipmapLinearFilter;
+      sheet.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      uniforms.uSheet.value = sheet;
+    },
+    /** How far the research has slid, in pixels. */
+    setPan(x: number, y: number) {
+      (uniforms.uPan.value as THREE.Vector2).set(x, y);
+    },
+    draw(list: Placed[], phone: Phone, width: number, height: number, fade: [number, number], numbers: Record<string, number>, colors: Record<string, number[]>) {
+      if (!sheet) return;
+      // Where it cannot keep up, a little less fine.
+      const now = performance.now();
+      const took = now - before;
+      before = now;
+      if (took < 120 && list.length) pace += (took - pace) * 0.04;
+      if (pace > 18.2 && now - eased > 1200 && fine > 0.6) {
+        fine -= 0.1;
+        eased = now;
+        pace = 16.7;
+      }
+      const ratio = Math.max(1, Math.min(devicePixelRatio, 2) * fine);
+      if (page.x !== width || page.y !== height || renderer.getPixelRatio() !== ratio) {
+        renderer.setPixelRatio(ratio);
+        renderer.setSize(width, height, false);
+        page.set(width, height);
+      }
+      uniforms.uRatio.value = canvas.width / width;
+      (uniforms.uFade.value as THREE.Vector2).set(...fade);
+      (uniforms.uPhoneAt.value as THREE.Vector2).set(phone.x - width / 2, phone.y - height / 2);
+      (uniforms.uPhoneHalf.value as THREE.Vector2).set(phone.width / 2, phone.height / 2);
+      for (const [name, value] of Object.entries(numbers)) uniforms[name].value = value;
+      for (const [name, value] of Object.entries(colors)) (uniforms[name].value as THREE.Vector3).fromArray(value);
+      uniforms.uCount.value = list.length;
+      list.forEach((orb, i) => {
+        orbs[i].set(orb.x - width / 2, orb.y - height / 2, orb.radius, orb.z);
+        arcs[i] = orb.arcs;
+        spins[i].fromArray(orb.spin);
+        looks[i] = orb.look;
+        seeks[i] = orb.seek;
+        founds[i] = orb.found;
+        blues[i] = orb.blue;
+      });
+      renderer.render(scene, eye);
+    },
+    destroy() {
+      sheet?.dispose();
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+    },
+  };
+}

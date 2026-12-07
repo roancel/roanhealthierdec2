@@ -1,0 +1,1431 @@
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype Mono";
+  src: url("/fonts/ABCDiatypeMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.stage {
+  --fg: #eee;
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--paper, #0b0b0a);
+}
+
+.stage:not([data-ready]) > * {
+  visibility: hidden;
+}
+
+.floor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+
+.plane {
+  --text: #eceae4;
+  --diagram: #eceae4;
+  --accent: #f0a81c;
+  --second: #eceae4;
+  --tint: 22%;
+  --quiet: 46%;
+  --ink: var(--text);
+  --soft: color-mix(in srgb, var(--ink) var(--quiet), transparent);
+
+  position: relative;
+  color: var(--ink);
+  font: 400 11px/1.2 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.04em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  pointer-events: none;
+  user-select: none;
+}
+
+.block {
+  position: absolute;
+}
+
+.header {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.header :is(h2, p) {
+  margin: 0;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.header h2 {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.header p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soft);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: 3px 8px;
+  padding-block: 4px;
+}
+
+.row:has(.aside) {
+  padding-block: 8px;
+}
+
+.row dd {
+  margin: 0;
+  grid-column: 2;
+  text-wrap: pretty;
+}
+
+.row dt,
+.row .aside {
+  color: var(--soft);
+}
+
+.row[data-marked="true"] > :not(.aside) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.claim {
+  padding-block: 10px;
+}
+
+.claim p {
+  margin: 0 0 8px;
+  font: 400 17px/1.24 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+.claim[data-marked="true"] p {
+  font-weight: 700;
+}
+
+.claim cite {
+  font-style: normal;
+  color: var(--soft);
+}
+
+.header + .claim {
+  padding-top: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.table :is(th, td) {
+  padding: 4px 0;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table :is(th, td):first-child {
+  text-align: left;
+}
+
+.table thead th,
+.table td:last-child {
+  color: var(--soft);
+}
+
+.table tbody tr {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.chart {
+  --ink: var(--diagram);
+  --soft: color-mix(in srgb, var(--ink) var(--quiet), transparent);
+
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.chart text {
+  fill: var(--soft);
+  font-size: 10px;
+}
+
+.chart .strong {
+  fill: var(--ink);
+}
+
+.axis,
+.faint,
+.line {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.axis {
+  stroke-width: 0.75;
+}
+
+.faint {
+  stroke: color-mix(in srgb, var(--ink) var(--tint), transparent);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 3;
+}
+
+.line {
+  stroke-width: 1.25;
+}
+
+.dot {
+  fill: var(--paper, #0b0b0a);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+[data-second="true"] .line {
+  stroke: var(--second);
+}
+
+[data-second="true"] .dot {
+  stroke: var(--second);
+}
+
+[data-accent="true"] .line {
+  stroke: var(--accent);
+}
+
+[data-accent="true"] .dot {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.chart [data-accent="true"] text {
+  fill: var(--accent);
+}
+
+.chart [data-tone="ink"] {
+  fill: var(--ink);
+}
+
+.chart [data-tone="second"] {
+  fill: var(--second);
+}
+
+.chart [data-tone="light"] {
+  fill: color-mix(in srgb, var(--ink) var(--tint), transparent);
+}
+
+.chart [data-tone="ghost"] {
+  fill: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.chart [data-tone="accent"] {
+  fill: var(--accent);
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orbs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+
+.top,
+.hero,
+.device {
+  --u: min(100vw / 1728, 100svh / 1000);
+}
+
+.device {
+  position: absolute;
+  right: calc(100vw * 259.76 / 1728);
+  top: calc(50% + 0.5px);
+  width: calc(353.245 * var(--u));
+  height: calc(768 * var(--u));
+  border-radius: calc(61.51 * var(--u));
+  transform: translateY(-50%);
+}
+
+.top,
+.hero {
+  position: absolute;
+  color: var(--fg);
+  transition: color 600ms ease;
+  font: 500 18px/1.4 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.top :is(a, span),
+.hero :is(h1 span, p, a span, img) {
+  display: block;
+}
+
+.top :is(a span),
+.headline span,
+.note,
+.actions span {
+  text-box: trim-both cap alphabetic;
+}
+
+.top {
+  top: calc(50 * var(--u));
+  inset-inline: 5.903vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.name {
+  font-size: max(15px, calc(20 * var(--u)));
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: calc(64 * var(--u));
+  font-size: max(15px, calc(20 * var(--u)));
+  letter-spacing: -0.02em;
+}
+
+/* The one call to act, as a button. */
+.top nav a[data-strong] {
+  padding: calc(20 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #0d0d0d;
+  color: #fff;
+}
+
+.top nav a:not([data-strong]) {
+  opacity: 0.6;
+}
+
+.hero {
+  left: 5.903vw;
+  width: min(705px, 44vw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mark {
+  display: block;
+  width: fit-content;
+}
+
+.headline {
+  margin: 32px 0 0;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: inherit;
+  font-size: clamp(26px, 2.78vw, 48px);
+  letter-spacing: -0.03em;
+}
+
+.note {
+  margin: 62px 0 0;
+  line-height: 1.4;
+}
+
+/* What Healthier does, after its name. */
+.note span {
+  display: inline !important;
+  opacity: 0.6;
+}
+
+.actions {
+  margin-top: 62px;
+  display: flex;
+  gap: 8px;
+}
+
+.actions a {
+  box-sizing: border-box;
+  border-radius: 12px;
+  width: min(240px, 14vw);
+  padding: 20px 0;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.actions a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+:is(.top, .hero) a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .top {
+    top: 24px;
+    inset-inline: 20px;
+  }
+  .top nav {
+    gap: 20px;
+    font-size: 16px;
+  }
+  .top nav a[data-strong] {
+    padding: 12px 18px;
+    border-radius: 10px;
+  }
+  .name {
+    font-size: 20px;
+  }
+  .hero {
+    inset-inline: 20px;
+    top: 84px;
+    transform: none;
+  }
+  .headline {
+    font-size: min(26px, 5.35vw);
+  }
+  .note {
+    margin-top: 30px;
+  }
+  .actions {
+    margin-top: 30px;
+  }
+  .actions a {
+    flex: 1;
+    width: auto;
+  }
+  .device {
+    --u: min(100vw / 960, 100svh / 1500);
+    right: auto;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.stage[data-theme="light"] {
+  --fg: #11110f;
+}
+
+.stage[data-theme="light"] .top nav a:not([data-strong]) {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .hero {
+    transition: none;
+  }
+}
+
+/* Clear of the settings button. */
+@media (max-width: 800px) {
+  .top {
+    inset-inline-end: 72px;
+  }
+
+  .top nav {
+    gap: 16px;
+  }
+}
+
+.qr {
+  position: absolute;
+  left: 7.755vw;
+  bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--fg);
+  font: 500 14px/1.4 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: color 600ms ease;
+}
+
+.qr svg {
+  display: block;
+  fill: #fff;
+  transition: fill 600ms ease;
+}
+
+.stage[data-theme="light"] .qr svg {
+  fill: #11110f;
+}
+
+.qr p {
+  margin: 0;
+  opacity: 0.3;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.stage[data-theme="light"] .qr p {
+  opacity: 0.42;
+}
+
+/* As drawn: the whole block is this tall, however its type is rounded. */
+@media (min-width: 801px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: 321px;
+  }
+
+  .note,
+  .actions {
+    margin-top: auto;
+  }
+
+  .actions a {
+    height: 53px;
+  }
+}
+
+@media (max-width: 800px), (max-height: 740px) {
+  .qr {
+    display: none;
+  }
+}
+
+/* The same trim for browsers without text-box: Diatype's capitals stand 0.7em tall in a line of 1.4em. */
+@supports not (text-box: trim-both cap alphabetic) {
+  :is(.top a span, .headline span, .note, .actions span, .qr p)::before {
+    content: "";
+    display: table;
+    margin-bottom: -0.305em;
+  }
+
+  :is(.top a span, .headline span, .note, .actions span, .qr p)::after {
+    content: "";
+    display: table;
+    margin-top: -0.395em;
+  }
+}
+
+.compliance {
+  position: absolute;
+  left: 5.903vw;
+  bottom: 48px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.compliance {
+  opacity: 0;
+  transition: opacity 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 500ms;
+}
+
+/* Only once both have come, so neither shows half done, and only once the page has started to come in: a slow fade, never a flash. */
+.stage[data-ready] > .compliance[data-shown] {
+  opacity: 1;
+}
+
+.compliance > svg {
+  display: block;
+  overflow: visible;
+}
+
+.hipaa {
+  width: 127px;
+  height: 80px;
+}
+
+.soc {
+  width: 96px;
+  height: 96px;
+}
+
+.compliance image {
+  filter: url(#compliance-white);
+}
+
+.stage[data-theme="light"] .compliance image {
+  filter: url(#compliance-grey);
+}
+
+
+/* The phone's screen: the app, drawn at 402 by 874 and scaled to the phone. */
+.screen {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app {
+  --ink: #1e1e1e;
+  --blue: #1a85ff;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 402px;
+  height: 874px;
+  transform: scale(var(--s, 1));
+  transform-origin: 0 0;
+  color: var(--ink);
+  font: 400 14px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app :is(p, h2, ul) {
+  margin: 0;
+}
+
+.status {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 34px 0 52px;
+  font: 600 16px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.island {
+  position: absolute;
+  left: calc(50% + 1px);
+  top: 21px;
+  width: 112px;
+  height: 32px;
+  border-radius: 43px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signal svg {
+  display: block;
+  fill: currentColor;
+}
+
+.battery {
+  display: block;
+  width: 25px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 12px currentColor;
+}
+
+.appTop {
+  position: absolute;
+  left: 24px;
+  right: 31px;
+  top: 66px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.appTop img {
+  display: block;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border: 1px solid #d9d9d9;
+  border-radius: 50%;
+  box-sizing: border-box;
+  font: 500 15px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.brief {
+  position: absolute;
+  left: 24px;
+  top: 168px;
+  width: 337px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -8px !important;
+  color: var(--blue);
+  font-size: 13px;
+  text-box: trim-both cap alphabetic;
+}
+
+.date::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.ready {
+  width: 318px;
+  font: 500 36px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.04em;
+  text-box: trim-both cap alphabetic;
+}
+
+.ready span {
+  color: rgb(30 30 30 / 0.4);
+}
+
+.prepared {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgb(30 30 30 / 0.6);
+  text-box: trim-both cap alphabetic;
+}
+
+.prepared b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.cardLine,
+.cardFill {
+  position: absolute;
+  left: 24px;
+  width: 354px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cardLine {
+  top: 360px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 23px;
+  border: 1px solid #ececec;
+}
+
+.count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #f3f3f2;
+  font: 500 22px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.cardLine p {
+  font: 500 17px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.cardLine small,
+.steps small {
+  display: block;
+  margin-top: 4px;
+  font: 400 13px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: rgb(30 30 30 / 0.5);
+  letter-spacing: 0;
+}
+
+.steps small {
+  margin-top: 10px;
+}
+
+.cardFill {
+  top: 468px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px 8px 8px;
+  background: #f0f0f0;
+}
+
+.question {
+  padding: 0 16px;
+  font: 500 17px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+
+.steps {
+  margin: -18px 0 0 !important;
+  padding: 0 16px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: rgb(30 30 30 / 0.45);
+}
+
+.steps li:is([data-done], [data-active]) {
+  color: var(--ink);
+}
+
+.steps i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -1px;
+  border: 1px solid rgb(30 30 30 / 0.3);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.steps li[data-done] i {
+  border: 0;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+
+.steps li[data-active] i {
+  border-color: var(--ink);
+  border-right-color: transparent;
+  animation: screen-spin 1.1s linear infinite;
+}
+
+@keyframes screen-spin {
+  to { transform: rotate(1turn); }
+}
+
+/* The last steps sink into the card, under the buttons. */
+.stepsFade {
+  position: absolute;
+  left: 0;
+  top: 89px;
+  width: 354px;
+  height: 72px;
+  background: linear-gradient(rgb(240 240 240 / 0), #f0f0f0);
+}
+
+.buttons {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: 10px;
+  font: 500 17px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.secondary {
+  background: #fff;
+}
+
+/* Tabs on a floating sheet of glass, with the one action beside them. */
+.tabs {
+  position: absolute;
+  left: 21px;
+  right: 21px;
+  bottom: 25px;
+  display: flex;
+  gap: 10px;
+}
+
+.tabBar,
+.ask {
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(14px) saturate(1.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.9), inset 0 1px 1px rgb(255 255 255 / 0.9), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+
+.tabBar {
+  flex: 1;
+  height: 62px;
+  display: flex;
+  padding: 4px;
+  border-radius: 31px;
+  box-sizing: border-box;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 27px;
+  font: 500 10px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+.tab svg {
+  display: block;
+}
+
+.tab[data-selected] {
+  color: var(--blue);
+  background: rgb(0 0 0 / 0.06);
+}
+
+.ask {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+}
+
+.home {
+  position: absolute;
+  left: 131px;
+  top: 860px;
+  width: 140px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+/* ——— The phone as a chat: one question, and the research done to answer it. ——— */
+.chatTop {
+  position: absolute;
+  left: 20px;
+  right: 24px;
+  top: 70px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chatTop img {
+  display: block;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f2f2f2;
+}
+
+.chatTitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 17px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Sent by the person asking. */
+.sent {
+  position: absolute;
+  right: 20px;
+  top: 140px;
+  max-width: 272px;
+  padding: 13px 17px 14px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--blue);
+  color: #fff;
+  font: 500 17px/1.3 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: 100% 100%;
+  transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.1);
+}
+
+.sent[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.thinking {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 238px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 14px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: rgb(30 30 30 / 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.thinking[data-in] {
+  opacity: 1;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: chat-pulse 1.2s ease-in-out infinite;
+}
+
+.pulse[data-done] {
+  animation: none;
+}
+
+@keyframes chat-pulse {
+  50% { opacity: 0.25; transform: scale(0.7); }
+}
+
+.timer {
+  margin-left: auto;
+  font-family: "ABC Diatype Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The trace: each piece of research as it is done, the newest at the foot. */
+.trace {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 262px;
+  bottom: 106px;
+  overflow: hidden;
+}
+
+.trace[data-scrolled] {
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+
+.trace ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.trace[data-answered] li {
+  color: rgb(30 30 30 / 0.4);
+}
+
+.trace li {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+  font: 500 19px/1.2 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.015em;
+  animation: chat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.trace li:last-child {
+  padding-bottom: 0;
+}
+
+/* The thread from one to the next. */
+.trace li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 10.5px;
+  top: 27px;
+  bottom: 5px;
+  width: 1px;
+  background: #e2e2e2;
+}
+
+.trace li[data-done] {
+  color: rgb(30 30 30 / 0.5);
+}
+
+.trace i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  border: 2px solid var(--blue);
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: screen-spin 0.9s linear infinite;
+}
+
+.trace li[data-done] i {
+  border: 0;
+  animation: chat-check 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 3 6-6.6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.trace small {
+  display: block;
+  margin-top: 6px;
+  font: 400 14px/1.2 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace li[data-done] small {
+  color: rgb(30 30 30 / 0.8);
+}
+
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes chat-check {
+  from { transform: scale(0.4); }
+}
+
+.answer {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s 0.25s, transform 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.answer[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.answer p {
+  font: 500 21px/1.25 "ABC Diatype", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.answer span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font: 500 16px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+}
+
+/* Where a follow-up would be typed, on glass. */
+.composer {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 30px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 20px;
+  border-radius: 27px;
+  box-sizing: border-box;
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(14px) saturate(1.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.1), inset 0 0 0 0.5px rgb(255 255 255 / 0.9), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  font: 400 16px/1 "ABC Diatype", Helvetica, Arial, sans-serif;
+  color: rgb(30 30 30 / 0.4);
+}
+
+.composer i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+}
+
+/* The next question, typed in, and sent. */
+.composer[data-typing] {
+  color: var(--ink);
+}
+
+/* A longer question takes another line, and the box grows up to hold it. */
+.composer[data-typing] {
+  height: auto;
+  min-height: 54px;
+  align-items: flex-end;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.composer[data-typing] span {
+  max-width: 280px;
+  padding: 10px 0;
+  line-height: 1.3;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 19px;
+  margin-left: 1px;
+  vertical-align: -4px;
+  background: var(--blue);
+  animation: chat-caret 0.9s steps(1) infinite;
+}
+
+@keyframes chat-caret {
+  50% { opacity: 0; }
+}
+
+.composer i {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+
+.composer[data-sending] i {
+  transform: scale(0.82);
+}
+
+/* Flat reticles: the research is hidden but for what is under each one. */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flat .floor {
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.flat .plane {
+  will-change: transform;
+}
+
+.under,
+.over {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 33.72%;
+  background: var(--face);
+}
+
+.disc {
+  position: absolute;
+  left: calc(var(--disc-x) - var(--disc-r));
+  top: calc(var(--disc-y) - var(--disc-r));
+  width: calc(var(--disc-r) * 2);
+  height: calc(var(--disc-r) * 2);
+  border-radius: 50%;
+  background: var(--disc);
+}
+
+.over canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.words {
+  position: absolute;
+  font: 500 15.154px/1.4 "ABC Diatype Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.04em;
+  color: #000;
+  white-space: nowrap;
+  transition: opacity 260ms ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.words[data-away] {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+
+/* The newest nearest the accent; each older one a step up and away. */
+.words p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+  transform: translate(calc(var(--k) * var(--step-x) * -1), calc(var(--k) * var(--step-y) * -1));
+  animation: word-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.words[data-flip="true"] p {
+  left: auto;
+  right: 0;
+  transform: translate(calc(var(--k) * var(--step-x)), calc(var(--k) * var(--step-y) * -1));
+}
+
+.words p[data-age="0"] { --k: 0; }
+.words p[data-age="1"] { --k: 1; opacity: 0.5; animation: none; }
+.words p[data-age="2"] { --k: 2; opacity: 0.3; animation: none; }
+
+.words p[data-live] {
+  color: var(--accent);
+}
+
+@keyframes word-in {
+  from { opacity: 0; }
+}
+
+.lifted {
+  box-shadow: 0 -8px 20px rgb(0 0 0 / 0.05), 0 8px 20px rgb(0 0 0 / 0.05), 0 0 28px rgb(0 0 0 / 0.04);
+}
+
+/* Type as set in Figma (MacBook Pro 16" – 65), at 1728 by 1117. */
+.stage.flat[data-theme="light"] {
+  --fg: #1e1e1e;
+}
+
+.flat .hero {
+  display: flex;
+  flex-direction: column;
+  /* 705 by 321: the mark and headline at the top, the buttons at the bottom, the note evenly between. */
+  height: max(calc(321 * var(--u)), 280px);
+}
+
+.flat .headline {
+  margin: 32px 0 auto;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+
+.flat .note {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.flat .actions {
+  margin-top: auto;
+}
+
+.flat .actions a {
+  padding: 20px 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 800px) {
+  .flat .hero {
+    height: auto;
+  }
+  .flat .headline {
+    margin-bottom: 30px;
+  }
+}
+
+/* The name, as set: 30 bold, its capitals 59 from the top, 9 below the top of the button. */
+.flat .top {
+  align-items: flex-start;
+}
+
+.flat .name {
+  margin-top: calc(9 * var(--u));
+  font-size: max(20px, calc(30 * var(--u)));
+  letter-spacing: -0.04em;
+}
+
+.flat .top nav {
+  align-self: flex-start;
+}
+
+@media (max-width: 800px) {
+  .flat .top {
+    align-items: center;
+  }
+  .flat .name {
+    margin-top: 0;
+    font-size: 22px;
+  }
+}

@@ -8,6 +8,51 @@ export function mountControls(onReplay: () => void = () => {}) {
   const mode = createSettingsKit("Mode", {
     dark: false,
   }, "reticle-flat-mode-1");
+  /** Each reticle a frosted globe, mirroring one landscape all round the page (frosted sky going pink at the horizon, a sun, water lit by the sunset, dark ground) as seen from where it is, on a slate sky. Off, the flat look as it was. */
+  const glass = createSettingsKit("Glass", {
+    on: true,
+    /** The sky, at its top and its bottom. */
+    skyTop: "#0f1339",
+    skyBottom: "#7782b0",
+    phone: "#fdfdfb",
+    /** The research outside the globes, and the ticks and words. */
+    research: "#eceae4",
+    tick: "#ffffff",
+    words: "#f2f2f0",
+    /** What passes through the inside of each globe: added on as light, so it is bright against anything. */
+    through: "#ffffff",
+    throughOpacity: [1, 0, 1, 0.01] as Dial,
+    frost: "#6a7699",
+    /** How much the frost hides what is behind it. */
+    frosting: [0.6, 0, 1, 0.01] as Dial,
+    /** The dark ground. */
+    pool: "#0d0e17",
+    glow: "#f2dfe6",
+    glowing: [0.9, 0, 1.5, 0.01] as Dial,
+    /** How far the pink haze reaches up the sky from the horizon, the smaller the further. */
+    reach: [3.2, 0.5, 15, 0.1] as Dial,
+    /** The water lit by the sunset, just below the horizon: from far down up to the horizon, inner to outer. Its depth in degrees. */
+    edgeInner: "#d62a2a",
+    edgeMiddle: "#ff8a1e",
+    edgeOuter: "#ffd76a",
+    edgeWidth: [38, 5, 90, 1] as Dial,
+    edgeStrength: [0.9, 0, 1, 0.01] as Dial,
+    /** The bright line at its edge. */
+    rim: [0.24, 0, 1, 0.01] as Dial,
+    /** How much the glass magnifies what is behind it in the middle; it squeezes it toward the rim. */
+    magnify: [1.5, 1, 3, 0.01] as Dial,
+    /** The landscape: how high the horizon sits, in degrees, and how uneven the land along it is. */
+    horizon: [-30, -60, 30, 0.5] as Dial,
+    ridge: [0, 0, 1, 0.01] as Dial,
+    /** The sun: which way round from straight into the page, in degrees, how high, and how big. */
+    sunAngle: [36, -180, 180, 1] as Dial,
+    sunHeight: [-1, -10, 80, 0.5] as Dial,
+    sunSize: [14, 2, 60, 0.5] as Dial,
+    /** How far the viewer stands from the page, in window heights: nearer, the more each globe shows it from its own angle as it moves. */
+    viewer: [1.6, 0.5, 6, 0.05] as Dial,
+    /** How far off the landscape is, in window heights: nearer, the more it slides by as a globe goes. */
+    distance: [6, 1, 40, 0.5] as Dial,
+  }, "reticle-flat-glass-4");
   /** The one accent, as hue, saturation and lightness: the reticles, the data, logos, phones and lines. Lightness in dark mode is its own. */
   const accent = createSettingsKit("Accent", {
     hue: [212, 0, 360, 1] as Dial,
@@ -31,7 +76,11 @@ export function mountControls(onReplay: () => void = () => {}) {
     spin: [0, 0, 3, 1] as Dial,
     /** How far the ticks draw in while it moves. */
     contract: [0.7, 0, 1, 0.01] as Dial,
-  }, "reticle-flat-reticles-5");
+    /** Two of them: one each side of the phone, one from the big end of the sizes and one from the small. */
+    pair: true,
+    /** How much of the size range each end takes: smaller, the more they differ. */
+    contrast: [0.3, 0.05, 0.5, 0.01] as Dial,
+  }, "reticle-flat-reticles-6");
   /** What shows through: the research, clear in the middle and fading toward its edge. */
   const lens = createSettingsKit("Lens", {
     ink: "#000000",
@@ -49,7 +98,9 @@ export function mountControls(onReplay: () => void = () => {}) {
     swell: [1, 0, 2, 0.01] as Dial,
     spread: [9, 2, 30, 0.5] as Dial,
     labels: true,
-  }, "reticle-flat-dial-5");
+    /** The clear gap between the glass and where the ticks start: they reach outward from there. */
+    gap: [10, 0, 40, 0.5] as Dial,
+  }, "reticle-flat-dial-6");
   const page = createSettingsKit("Page", {
     page: "#f8f8f7",
     phone: "#ffffff",
@@ -78,7 +129,7 @@ export function mountControls(onReplay: () => void = () => {}) {
   }, "reticle-flat-entrance-1", true, (action) => {
     if (action === "replay") onReplay();
   });
-  return { mode, accent, reticles, lens, dial, page, dark, entrance };
+  return { mode, glass, accent, reticles, lens, dial, page, dark, entrance };
 }
 
 export type Dials = ReturnType<typeof mountControls>;

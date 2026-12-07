@@ -7,12 +7,20 @@ import "dialkit/vanilla/styles.css";
 import { mountControls } from "./controls";
 import { entranceFrames } from "./entrance";
 import { createLenses } from "./lenses";
-import Compliance from "./compliance";
 import PhoneScreen from "./phone-screen";
 import { SHEET } from "./sheet-size";
 import styles from "./reticle-flat.module.css";
 
 const FONTS = ['400 17px "ABC Diatype"', '500 40px "ABC Diatype"', '700 17px "ABC Diatype"', '400 11px "ABC Diatype Mono"', '500 11px "ABC Diatype Mono"'];
+
+/** The fade's shape, as a mask: solid at the bottom left of the research, gone by its middle. */
+const VEIL_MASK = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1117" preserveAspectRatio="none"><defs><linearGradient id="v" x1="1006.2" y1="823.9" x2="1295.9" y2="534.3" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M1028.2 0L1728 1117H813.8L826.5 179.9Z" fill="url(#v)"/></svg>')})`;
+
+/** Between two colours, by a share. */
+function mixHex(a: string, b: string, k: number) {
+  const [x, y] = [parseInt(a.slice(1), 16), parseInt(b.slice(1), 16)];
+  return "#" + [16, 8, 0].map((s) => Math.round(((x >> s) & 255) * (1 - k) + ((y >> s) & 255) * k).toString(16).padStart(2, "0")).join("");
+}
 
 /** The page, with its research hidden but for what each flat reticle shows of it. */
 export default function ReticleView({ sheet }: { sheet: ReactNode }) {
@@ -26,6 +34,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
   const deviceRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const veilRef = useRef<SVGSVGElement>(null);
+  const glassRef = useRef<HTMLCanvasElement>(null);
   const lensesRef = useRef<ReturnType<typeof createLenses>>(null);
   const stepRef = useRef<[number, number]>([-1, 1]);
   const onStep = (step: number, steps: number) => {
@@ -52,7 +62,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         run(plane, entranceFrames(e), 0, total, "linear");
         run(plane, [{ opacity: 0 }, { opacity: 1 }], 0, Math.min(e.fadeIn, total), "ease-out");
       }
-      const after = [underRef.current!, overRef.current!, deviceRef.current!, screenRef.current!, ...heroRef.current!.children];
+      const after = [underRef.current!, glassRef.current!, overRef.current!, deviceRef.current!, screenRef.current!, ...heroRef.current!.children];
       for (const element of after) {
         const opacity = getComputedStyle(element).opacity;
         run(element, [{ opacity: 0 }, { opacity }], e.hold + e.seconds * 0.14, e.seconds * 0.35, "cubic-bezier(0.2, 0.7, 0.2, 1)");
@@ -66,13 +76,31 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       const p = dials.page.values;
       const d = dials.dark.values;
       const dark = dials.mode.values.dark;
-      stage.dataset.theme = dark ? "dark" : "light";
+      const g = dials.glass.values;
+      const veil = veilRef.current!;
+      stage.dataset.theme = dark || g.on ? "dark" : "light";
+      // For the page below: the glass is the hero's own; after it the page is light.
+      stage.dataset.glass = String(g.on);
       stage.style.background = dark ? d.page : p.page;
       // The page colour, for the fades that hand things back to it.
       stage.style.setProperty("--paper", dark ? d.page : p.page);
-      deviceRef.current!.style.background = dark ? d.phone : p.phone;
-      // The app on the phone goes dark with the page.
-      deviceRef.current!.dataset.dark = screenRef.current!.dataset.dark = String(dark);
+      stage.style.removeProperty("--veil");
+      if (g.on) {
+        // A slate sky: darker above, paler below. The menu's fade takes the colour at the top, the research's the colour low down where it is.
+        const at = (k: number) => mixHex(g.skyTop, g.skyBottom, k);
+        stage.style.background = `linear-gradient(${at(0)}, ${at(1)})`;
+        // Its colour, for the part of the page below to carry on in.
+        stage.style.backgroundColor = at(1);
+        stage.style.setProperty("--paper", at(0));
+        // The fade over the research in the sky itself, in the fade's own shape: one colour would show against the sky.
+        stage.style.setProperty("--veil", "transparent");
+        Object.assign(veil.style, { background: stage.style.background, maskImage: VEIL_MASK, webkitMaskImage: VEIL_MASK, maskSize: "100% 100%", webkitMaskSize: "100% 100%" });
+      } else {
+        for (const name of ["background", "mask-image", "-webkit-mask-image", "mask-size", "-webkit-mask-size"]) veil.style.removeProperty(name);
+      }
+      deviceRef.current!.style.background = g.on ? g.phone : dark ? d.phone : p.phone;
+      // The app on the phone goes dark with the page; with the glass the phone stays white.
+      deviceRef.current!.dataset.dark = screenRef.current!.dataset.dark = String(dark && !g.on);
       // On the page as a whole, so a phone further down the page is the same size.
       document.documentElement.style.setProperty("--phone", String(p.phoneSize));
       // The app is drawn at the size of the phone it was sketched on.
@@ -81,14 +109,14 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
     };
     const observer = new ResizeObserver(arrange);
     observer.observe(stage);
-    const unsubscribes = [dials.mode.subscribe(arrange), dials.page.subscribe(arrange), dials.dark.subscribe(arrange)];
+    const unsubscribes = [dials.mode.subscribe(arrange), dials.glass.subscribe(arrange), dials.page.subscribe(arrange), dials.dark.subscribe(arrange)];
     const unsubscribe = () => unsubscribes.forEach((off) => off());
 
     Promise.allSettled(FONTS.map((font) => document.fonts.load(font))).then(() => {
       if (!live) return;
       arrange();
       const planes = [...stage.querySelectorAll<HTMLElement>(`.${styles.plane}`)];
-      lenses = createLenses({ stage, under: underRef.current!, over: overRef.current!, sharp: sharpRef.current!, blurred: blurredRef.current!, planes, device: deviceRef.current!, hero: heroRef.current!, logos: qrRef.current!, nav: navRef.current! }, dials);
+      lenses = createLenses({ stage, under: underRef.current!, over: overRef.current!, sharp: sharpRef.current!, blurred: blurredRef.current!, planes, device: deviceRef.current!, hero: heroRef.current!, logos: qrRef.current!, nav: navRef.current!, glass: glassRef.current! }, dials);
       lensesRef.current = lenses;
       lenses.cue(...stepRef.current);
       stage.dataset.ready = "true";
@@ -115,7 +143,7 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         <div className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
       {/* Figma's fade over it, in page colour: the research falls away toward the bottom left. */}
-      <svg className={styles.veil} viewBox="0 0 1728 1117" preserveAspectRatio="none" aria-hidden="true">
+      <svg ref={veilRef} className={styles.veil} viewBox="0 0 1728 1117" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="research-veil" x1="1006.2" y1="823.9" x2="1295.9" y2="534.3" gradientUnits="userSpaceOnUse">
             <stop stopColor="currentColor" />
@@ -124,6 +152,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
         </defs>
         <path d="M1028.2 0L1728 1117H813.8L826.5 179.9Z" fill="url(#research-veil)" />
       </svg>
+      {/* The globes, live, under what each one shows. */}
+      <canvas ref={glassRef} className={styles.layer} style={{ width: "100%", height: "100%" }} aria-hidden="true" />
       <div ref={sharpRef} className={styles.floor} aria-hidden="true">
         <div className={styles.plane} style={{ width: SHEET.width, height: SHEET.height }}>{sheet}</div>
       </div>
@@ -154,7 +184,8 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
           <a href="/landing"><span>Learn more</span></a>
         </div>
       </div>
-      <Compliance ref={qrRef} />
+      {/* The SOC 2 and HIPAA logos are off for now: kept as an empty place, so nothing needs to keep clear of them. */}
+      <div ref={qrRef} hidden />
     </main>
   );
 }

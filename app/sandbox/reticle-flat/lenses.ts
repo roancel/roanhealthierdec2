@@ -1,5 +1,7 @@
 import { accentHex, type Dials } from "./controls";
 import styles from "./reticle-flat.module.css";
+import { createGlass } from "./glass";
+import { createRefraction } from "./refract";
 
 /** What each step of the research says beside the reticle that went after it: while at it, and once done. */
 const LINES: [string, string][] = [
@@ -18,7 +20,8 @@ const FRAME = 395;
 const DISC = { x: 0, y: 0, r: 176.5 };
 const DIAL = { x: 0, y: 0, r: 203 };
 /** Room around the frame for the ticks, which reach a little past it. */
-const PAD = 14;
+/** The longest a tick reaches out, past where it starts. */
+const LONGEST = 34;
 /** Where its newest line of words starts, from the middle of the dial: its left edge, or right when turned round, and the top of its capitals. Each older line a step back toward the dial and up. */
 const WORDS = { x: 199.05, y: -119.7, stepX: 28.79, stepY: 21.21, size: 15.154 };
 /** Kept clear of the headline, the menu and the logos, by this much. */
@@ -62,6 +65,9 @@ interface Reticle {
   pending: number | null;
   /** What was last drawn, so a still dial is not drawn again. */
   drawn: string;
+  /** Which side of the phone it keeps to, and whether it is the big one of the pair. */
+  right: boolean;
+  big: boolean;
 }
 
 interface Parts {
@@ -76,6 +82,8 @@ interface Parts {
   hero: HTMLElement;
   logos: HTMLElement;
   nav: HTMLElement;
+  /** The live layer the globes are drawn on, under what each one shows of the research. */
+  glass: HTMLCanvasElement;
 }
 
 /** Solves a cubic-bezier from (0,0) to (1,1) for x, by halving. */
@@ -121,10 +129,19 @@ export function createLenses(parts: Parts, dials: Dials) {
   let last = performance.now();
 
   // Where the needle rests: toward the words, on whichever side they are.
+  /** How far out its ticks can reach, as drawn, and where its words start, kept clear of them. */
+  const outer = () => DISC.r + dials.dial.values.gap + LONGEST;
+  const wordsX = () => WORDS.x + dials.dial.values.gap;
+  const glass = createGlass(parts.glass);
+  /** What each globe shows of the research, bent by its glass. */
+  const refraction = createRefraction(stage, parts.sharp);
+
   const rest = (flip: boolean) => ((flip ? 360 - ACCENT : ACCENT) * Math.PI) / 180;
 
   /** The colours for the mode the page is in. */
   const colours = () => {
+    const g = dials.glass.values;
+    if (g.on) return { page: g.skyBottom, research: g.research, tick: g.tick, accent: accentHex(dials), words: g.words };
     if (dials.mode.values.dark) return { ...dials.dark.values, accent: accentHex(dials) };
     return { page: dials.page.values.page, research: dials.lens.values.ink, tick: dials.dial.values.tick, accent: accentHex(dials), words: "#000000" };
   };
@@ -163,6 +180,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     }
     reticles = [];
     const count = dials.reticles.values.count;
+    const coin = Math.random() < 0.5;
     for (let i = 0; i < count; i++) {
       const under = document.createElement("div");
       const over = document.createElement("div");
@@ -173,7 +191,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       over.append(canvas, words);
       parts.over.append(over);
       const size = sizes()[1];
-      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "" });
+      reticles.push({ under, over, canvas, words, x: -1e4, y: -1e4, size, sizeFrom: size, sizeTo: size, from: [-1e4, -1e4], to: [-1e4, -1e4], t: 1, seconds: 1, wait: 0, moving: false, flip: false, nextFlip: false, needle: 0, needleFrom: 0, needleBy: 0, reach: 1, lines: [], pending: null, drawn: "", right: i % 2 === 0, big: (i % 2 === 0) === coin });
     }
     // Placed at once, as if they had been there all along.
     reticles.forEach((r, i) => {
@@ -194,12 +212,12 @@ export function createLenses(parts: Parts, dials: Dials) {
     const [stepX, stepY] = [WORDS.stepX * u, WORDS.stepY * u];
     const top = y + WORDS.y * s - 2 * stepY;
     const bottom = y + WORDS.y * s + type();
-    const anchor = flip ? x - WORDS.x * s : x + WORDS.x * s;
+    const anchor = flip ? x - wordsX() * s : x + wordsX() * s;
     return flip ? { left: anchor - longest, right: anchor + 2 * stepX, top, bottom } : { left: anchor - 2 * stepX, right: anchor + longest, top, bottom };
   };
 
   /** How far from its middle a lens reaches, ticks and all, with a little room. */
-  const reach = (size: number) => (DIAL.r / FRAME) * size + 10;
+  const reach = (size: number) => (outer() / FRAME) * size + 10;
 
   const grow = (box: { left: number; right: number; top: number; bottom: number }, by: number) => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by });
 
@@ -226,11 +244,15 @@ export function createLenses(parts: Parts, dials: Dials) {
     const phone = local(parts.device);
     const [smallest, largest] = sizes();
     const me = reticles[i];
+    const o = dials.reticles.values;
+    const pair = o.pair && reticles.length >= 2;
     const here: [number, number] = [me?.x ?? w / 2, me?.y ?? h / 2];
     const candidates: (Spot & { far: number })[] = [];
     for (let k = 0; k < 600 && candidates.length < 40; k++) {
       // Smaller ones, the harder it is to find room.
-      const size = smallest + (largest - smallest) * Math.random() ** (1 + loose);
+      // As a pair, one from the big end of the sizes and one from the small, so one is always clearly the bigger.
+      const share = Math.min(0.5, o.contrast + loose * 0.1) * Math.random();
+      const size = pair && me ? (me.big ? largest - (largest - smallest) * share : smallest + (largest - smallest) * share) : smallest + (largest - smallest) * Math.random() ** (1 + loose);
       const r = size / 2;
       // All of it in the right half, and in the window.
       const x = w / 2 + r + Math.random() * (w / 2 - 2 * r - 8);
@@ -243,6 +265,10 @@ export function createLenses(parts: Parts, dials: Dials) {
       const clearOf = byPhone >= r + (loose ? 8 : 28) * unit();
       if (!(tucked || clearOf || (loose === 2 && byPhone >= r * 0.3))) continue;
       // Its words on the side away from the phone, or else the other side, so long as they are clear.
+      // As a pair, each keeps to its own side of the phone: one left of it, one right.
+      // Clearly to that side: its middle no further in than a quarter of the way across the phone.
+      const quarter = (phone.right - phone.left) / 4;
+      if (pair && me && (me.right ? x < phone.right - quarter : x > phone.left + quarter)) continue;
       const away = x < (phone.left + phone.right) / 2;
       const flip = [away, !away].find((side) => {
         const box = wordsBox(x, y, size, side);
@@ -281,10 +307,18 @@ export function createLenses(parts: Parts, dials: Dials) {
     return candidates[Math.floor(Math.random() * Math.min(candidates.length, 6))];
   };
 
-  const send = (i: number, wait: number) => {
+  /** Free, it may be either size; otherwise, as a pair, the other size to the one across the phone from it. */
+  const send = (i: number, wait: number, free = false) => {
     const r = reticles[i];
+    if (!r) return false;
+    const was = r.big;
+    const across = reticles.find((o) => o !== r && o.right !== r.right);
+    if (dials.reticles.values.pair && across) r.big = free ? Math.random() < 0.5 : !across.big;
     const spot = pick(i);
-    if (!r || !spot) return false;
+    if (!spot) {
+      r.big = was;
+      return false;
+    }
     r.from = [r.x, r.y];
     r.to = [spot.x, spot.y];
     r.sizeFrom = r.size;
@@ -321,13 +355,23 @@ export function createLenses(parts: Parts, dials: Dials) {
       plane.style.setProperty("--paper", c.page);
     }
     parts.sharp.style.opacity = String(ink.opacity);
+    const g = dials.glass.values;
+    const inside = parts.sharp.querySelector<HTMLElement>(`.${styles.plane}`);
+    // With the glass, what passes through each globe is added on as light: bright against the glass and the sky.
+    parts.sharp.style.mixBlendMode = g.on ? "plus-lighter" : "";
+    if (g.on) parts.sharp.style.opacity = String(g.throughOpacity);
+    if (g.on && inside) for (const name of ["--text", "--diagram", "--second", "--accent"]) inside.style.setProperty(name, g.through);
+    // With the glass, each globe shows its own bent copy instead.
+    parts.sharp.style.visibility = g.on ? "hidden" : "";
+    refraction.look(g.on, g.magnify, g.throughOpacity, dials.lens.values.sharp);
+    refraction.sync(styles.plane);
     stage.style.setProperty("--accent", c.accent);
     // The one brand colour, for everything that was blue: logos, the phones, the lines below.
     document.documentElement.style.setProperty("--brand", c.accent);
     stage.style.setProperty("--words", c.words);
     measure();
     // Room for it at its largest: it grows and shrinks inside that.
-    const room = sizes()[1] * (1 + (PAD * 2) / FRAME);
+    const room = sizes()[1] * ((outer() + 4) * 2) / FRAME;
     const u = type() / WORDS.size;
     for (const r of reticles) {
       r.drawn = "";
@@ -346,6 +390,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     const { clientWidth: w, clientHeight: h } = stage;
     const zoom = Math.max(w / 1740, h / 1080) * dials.page.values.size;
     for (const plane of parts.planes) plane.style.zoom = String(zoom);
+    refraction.sync(styles.plane);
   };
 
   const draw = (r: Reticle) => {
@@ -362,7 +407,7 @@ export function createLenses(parts: Parts, dials: Dials) {
     const cx = room / 2 + DIAL.x * s * flip;
     const cy = room / 2 + DIAL.y * s;
     // The words, beside where the needle rests: placed by the dial's size, set in type of one size.
-    r.words.style.left = `${cx + WORDS.x * s * flip}px`;
+    r.words.style.left = `${cx + wordsX() * s * flip}px`;
     r.words.style.top = `${cy + WORDS.y * s}px`;
 
     const g = r.canvas.getContext("2d")!;
@@ -371,12 +416,14 @@ export function createLenses(parts: Parts, dials: Dials) {
     g.clearRect(0, 0, room, room);
     const d = dials.dial.values;
     const ticks = Math.round(d.ticks);
-    const outer = DIAL.r * s;
+    // Each tick starts a clear gap out from the glass, and reaches outward from there: never into it.
+    const inner = (DISC.r + d.gap) * s;
     // Every tick the same weight, square ended, at its own fixed place: only their lengths change.
     g.lineCap = "butt";
     g.lineWidth = Math.max(1, 1.1 * s);
     const c = colours();
-    const [ink, accent] = [rgb(c.tick), rgb(c.accent)];
+    // With the glass, the needle is white like the rest of the ticks.
+    const [ink, accent] = [rgb(c.tick), rgb(dials.glass.values.on ? c.tick : c.accent)];
     for (let k = 0; k < ticks; k++) {
       const angle = (k / ticks) * Math.PI * 2;
       const major = k % 5 === 0;
@@ -394,8 +441,8 @@ export function createLenses(parts: Parts, dials: Dials) {
       g.strokeStyle = `rgba(${color.join(", ")}, ${Math.max(alpha, lit).toFixed(3)})`;
       const [sx, sy] = [Math.sin(angle), -Math.cos(angle)];
       g.beginPath();
-      g.moveTo(cx + sx * (outer - length), cy + sy * (outer - length));
-      g.lineTo(cx + sx * outer, cy + sy * outer);
+      g.moveTo(cx + sx * inner, cy + sy * inner);
+      g.lineTo(cx + sx * (inner + length), cy + sy * (inner + length));
       g.stroke();
     }
   };
@@ -431,6 +478,25 @@ export function createLenses(parts: Parts, dials: Dials) {
     parts.blurred.style.setProperty("-webkit-mask-image", blurred);
     parts.blurred.style.maskComposite = "intersect";
     parts.blurred.style.setProperty("-webkit-mask-composite", [edge, ...holes].map(() => "source-in").join(", "));
+  };
+
+  /** The globes, each frame: each reflects the one landscape from where it is, so nothing in them needs moving but the globes. */
+  let blank = false;
+  const paintGlass = () => {
+    const g = dials.glass.values;
+    if (!g.on) {
+      if (!blank) {
+        glass?.draw([], null);
+        refraction.place([]);
+      }
+      blank = true;
+      return;
+    }
+    blank = false;
+    const list = reticles.filter((r) => r.x > -1e3).map((r) => ({ x: r.x, y: r.y, r: (DISC.r / FRAME) * r.size }));
+    glass?.draw(list, g);
+    // A new copy takes on the research as it is set now.
+    if (refraction.place(list)) refraction.sync(styles.plane);
   };
 
   const loop = (now: number) => {
@@ -480,6 +546,7 @@ export function createLenses(parts: Parts, dials: Dials) {
       draw(r);
     });
     masks();
+    paintGlass();
   };
 
   let lastStep = -1;
@@ -502,7 +569,8 @@ export function createLenses(parts: Parts, dials: Dials) {
       }
       // All of them, one just after another.
       const order = reticles.map((_, i) => i).sort(() => Math.random() - 0.5);
-      order.forEach((i, k) => send(i, k * dials.reticles.values.stagger));
+      // The first to go may swap which is the big one; the rest follow suit.
+      order.forEach((i, k) => send(i, k * dials.reticles.values.stagger, k === 0));
       reticles[step % reticles.length].pending = step;
       return;
     }
@@ -558,10 +626,13 @@ export function createLenses(parts: Parts, dials: Dials) {
     dials.page.subscribe(resize),
     dials.dark.subscribe(restyle),
     dials.mode.subscribe(restyle),
+    dials.glass.subscribe(restyle),
   ];
 
   arrangePlanes();
   build();
+  // The globes' copies of the research made now, so the entrance brings them in with the rest.
+  paintGlass();
   frame = requestAnimationFrame(loop);
 
   return {
@@ -570,6 +641,8 @@ export function createLenses(parts: Parts, dials: Dials) {
     settled: () => reticles.every((r) => !r.moving),
     destroy() {
       cancelAnimationFrame(frame);
+      glass?.destroy();
+      refraction.destroy();
       for (const unsubscribe of subscriptions) unsubscribe();
       for (const r of reticles) {
         r.under.remove();

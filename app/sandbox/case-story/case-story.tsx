@@ -11,7 +11,8 @@ import styles from "./case-story.module.css";
 /** The three things said first, one screen each: the words in blue are the ones that matter. */
 const STATEMENTS: { width: number; runs: Run[] }[] = [
   {
-    width: 1053,
+    // Two lines in KTF Prima.
+    width: 1130,
     runs: [["Ev", -4], ["e", -3], ["r", -1], ["y ", -3], ["d", -5], ["a", -4], ["y", -9], [", ", -3], ["1", -7, true], [",", -8, true], ["856", -6, true], [" new m", -3], ["e", -1], ["d", -5], ["ic", -3], ["a", -5], ["l r", -3], ["e", -2], ["se", -3], ["a", -4], ["r", -3], ["c", -4], ["h p", -3], ["a", -5], ["p", -2], ["e", -3], ["r", -2], ["s ", -3], ["a", -4], ["re p", -3], ["ubl", -4], ["i", -3], ["s", -4], ["h", -3], ["e", -2], ["d", -6], [".", -3]],
   },
   {
@@ -20,10 +21,10 @@ const STATEMENTS: { width: number; runs: Run[] }[] = [
     runs: [["N", -5], ["e", -3], ["w ", -4], ["t", -3], ["r", -2], ["i", -4], ["a", -5], ["ls and t", -4], ["reat", -3], ["me", -4], ["n", -3], ["t", -5], ["s ", -4], ["st", -3], ["ar", -4], ["t ", -2], ["eve", -3, true], ["r", -1, true], ["y w", -4, true], ["e", -1, true], ["ek.", -4, true]],
   },
   {
-    // Wide enough to break after "world of", so "case." is never left alone.
-    width: 1000,
+    // Two lines in KTF Prima.
+    width: 1115,
     // "Healthier puts that world of research to work on your case." Healthier in blue. The kerning of the words kept from the Figma set; "that" and "of" at the tracking round them.
-    runs: [["H", -5, true], ["e", -3, true], ["a", -5, true], ["l", -4, true], ["t", -7, true], ["hier", -4, true], [" p", -4], ["u", -3], ["ts ", -4], ["t", -8], ["hat world of ", -4], ["r", -3], ["e", -1], ["se", -2], ["arch ", -4], ["t", -3], ["o work on your ", -4], ["c", -2], ["a", -3], ["s", -2], ["e", -3], [".", -4]],
+    runs: [["H", -5, true], ["e", -3, true], ["a", -5, true], ["l", -4, true], ["t", -5, true], ["hier", -4, true], [" p", -4], ["u", -3], ["ts ", -4], ["t", -6], ["hat world of ", -4], ["r", -3], ["e", -1], ["se", -2], ["arch ", -4], ["t", -3], ["o work on your ", -4], ["c", -2], ["a", -3], ["s", -2], ["e", -3], [".", -4]],
   },
 ];
 

@@ -651,8 +651,8 @@
   position: absolute;
   inset: 0;
   background: #fff;
+  /* Straight to the tab showing, no slide (Caliper). */
   clip-path: inset(calc(4 * var(--u)) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(4 * var(--u)) var(--x, 0px) round 999px);
-  transition: clip-path 300ms var(--ease-in-out);
 }
 
 .tab {
@@ -670,7 +670,6 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 200ms ease;
 }
 
 /* Hover only where there is one: a tap fires a false hover. */

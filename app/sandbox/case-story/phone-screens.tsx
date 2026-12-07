@@ -96,7 +96,8 @@ function Pill({ children, tone, tap }: { children: string; tone?: "light" | "blu
 /** Work under way: a title, then each step waiting, working, then done, in turn. A step can count up what it has read. */
 function Working({ title, steps }: { title: string; steps: { text: string; read?: [number, string] }[] }) {
   return (
-    <div className={`${s.card} ${s.research}`} data-beat="research">
+    // Not in a card: thinking traces, one after the other, each in as it starts (Caliper).
+    <div className={s.trace} data-beat="research">
       <div className={s.researchTop}>
         <p className={`${s.quote} ${title.startsWith("“") ? s.hang : ""}`} {...row(0)}>
           {title}

@@ -997,3 +997,38 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* Work under way, as thinking traces: no card, its title a quiet line, each step in only as it starts, one under the other. */
+.trace {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.trace .researchTop {
+  gap: calc(9.6 * var(--s));
+}
+
+.trace .quote {
+  padding: 0;
+  font: 400 calc(11.2 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: rgb(30 30 30 / 0.6);
+}
+
+.trace .steps {
+  padding: 0;
+}
+
+.trace .steps li {
+  transition: opacity 350ms ease, color 300ms ease;
+}
+
+.trace .steps li[data-step="waiting"] {
+  opacity: 0;
+}
+
+/* Done, a step steps back: the one working is the one to read. */
+.trace .steps li[data-step="done"] {
+  color: rgb(0 0 0 / 0.55);
+}

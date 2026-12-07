@@ -28,7 +28,8 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradInner;
+  uniform float uGradInner, uInkOver;
+  uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
   // The page as a gradient, top to bottom (dusk), in place of the flat paper.
   uniform float uPaperGradient, uPaperMidAt, uPaperAngle, uPaperFadeAt;
@@ -861,7 +862,7 @@ export const fragment = /* glsl */ `
     spilt.a = mix(spilt.a, sqrt(spilt.a), uDay);
     vec3 air = haze(at, back);
     // On the dusk (or blue) page, the research on the page itself in white, a light veil over the color; else in the page's ink.
-    vec3 print_ = mix(uPaperGradient > 0.5 ? vec3(1.0) : uCharts, uAccent, ink.y / max(ink.x, 1e-3));
+    vec3 print_ = mix(uPaperGradient > 0.5 ? uPageInkColor : uCharts, uAccent, ink.y / max(ink.x, 1e-3));
     vec3 ground = sheet + air + spilt.rgb * uLampColor * 0.10;
     vec3 dark = mix(ground, print_ * min(vec3(1.35), vec3(0.92) + air * 3.0 + spilt.rgb * 0.45), ink.x * uOpacity);
     if (uDay <= 0.0) return dark;
@@ -1043,6 +1044,9 @@ export const fragment = /* glsl */ `
     // What the field highlights, through the glass: the accent, a little deeper where the glass is light.
     vec3 marked = mix(uAccent * 0.8, uAccent * 0.72, smoothstep(0.13, 0.27, lum));
     float solid = mix(uSolid, 1.0, clamp(lum * 1.1 - 0.2, 0.0, 1.0));
+    // The research as the glass bends it (the middle color's way), kept to draw back over the gradient (Glass › inkOver).
+    vec2 overInk = vec2(0.0);
+    float overRead = 0.0;
     for (int i = 0; i < 3; i++) {
       // The colors split only toward the rim: the middle stays sharp to read.
       float ior = uIor + (float(i) - 1.0) * uDispersion * smoothstep(0.6, 0.95, r);
@@ -1091,12 +1095,24 @@ export const fragment = /* glsl */ `
         float outer = uGradInner > 0.0 ? smoothstep(uGradInner, mix(uGradInner, 0.9, 0.65), r) : 1.0;
         color[i] = mix(color[i], seen_ / 5.0, uEnvRefract * readable * outer);
       }
+      if (i == 1) {
+        overInk = there;
+        overRead = readable;
+      }
       // Cleared (the leader, at rest): the middle reads as the field itself, ink on white, magnified; the glass and its colors kept to the rim.
       if (uClear[self] > 0.0) {
         vec3 crisp = mix(vec3(0.985), mix(uInk, uAccent * 0.85, there.y / max(there.x, 1e-3)), clamp(there.x * 1.15, 0.0, 1.0));
         crisp = mix(crisp, uInk, gridLine(foot, soft) * uGridOpacity * 1.2);
         color[i] = mix(color[i], crisp[i], uClear[self] * (1.0 - smoothstep(0.74, 0.92, r)));
       }
+    }
+
+    // The research drawn back over the gradient, so it still reads through the glass: dark where the glass is light, light where it is dark.
+    if (uInkOver > 0.0) {
+      float seenLum = dot(color, vec3(0.2126, 0.7152, 0.0722));
+      vec3 over = mix(vec3(0.93, 0.95, 1.0), vec3(0.04, 0.05, 0.07), smoothstep(0.4, 0.6, seenLum));
+      over = mix(over, uAccent, overInk.y / max(overInk.x, 1e-3));
+      color = mix(color, over, clamp(overInk.x * 1.15, 0.0, 1.0) * uInkOver * overRead);
     }
 
     // The star held inside, seen through the front of the glass, turned as the ball has rolled.

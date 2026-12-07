@@ -1837,3 +1837,26 @@
   height: calc(768 * var(--u) * 0.85);
   border-radius: calc(61.51 * var(--u) * 0.85);
 }
+
+/* A light page (the dusk gradient light): the words, the prompt and the logos in dark ink. */
+.stage[data-light] {
+  --fg: #11110f;
+}
+.stage[data-light] .caseIntro h1 {
+  color: #0b0c10;
+}
+.stage[data-light] .caseButton {
+  background: rgb(0 0 0 / 6%);
+  color: rgb(0 0 0 / 45%);
+}
+.stage[data-light] .caseButton i {
+  background: #0b0c10;
+  color: #fff;
+}
+.stage[data-light] .partners {
+  background: rgb(0 0 0 / 4%);
+  color: rgb(0 0 0 / 55%);
+}
+.stage[data-light] .partners img {
+  filter: brightness(0);
+}

@@ -267,6 +267,8 @@ export function mountReticleControls(onReplay: () => void) {
     onlyInOrbs: true,
     /** With it kept for the orbs, how much of it still shows on the page, and how blurred. */
     pageResearch: [0, 0, 1, 0.01] as Dial,
+    /** On a gradient page, the color the research on the page is printed in (white on the dark ones). */
+    pageInkColor: "#ffffff",
     pageBlur: [6, 0, 30, 0.5] as Dial,
     grid: true,
     gridOpacity: [0.05, 0, 0.3, 0.005] as Dial,
@@ -366,6 +368,8 @@ export function mountReticleControls(onReplay: () => void) {
     glossRim: [0.6, 0, 2, 0.01] as Dial,
     /** Pyrex wall: the edge drawn as a thin glass wall seen edge-on rather than a glow, all inside the outline: a crisp bright line at the very edge, a thin dark line just inside it, and a faint wide white rising toward them; brighter on the lit side (glossAngle). 0, off. Its thickness a share of the radius. */
     wall: [0, 0, 0.12, 0.001] as Dial,
+    /** The research drawn back over the gradient seen through the glass, so it reads there: dark where the glass is light, light where it is dark. */
+    inkOver: [0, 0, 1, 0.01] as Dial,
     wallLine: [1.1, 0, 3, 0.01] as Dial,
     wallDark: [0.55, 0, 1, 0.01] as Dial,
     wallHaze: [0.22, 0, 1, 0.01] as Dial,

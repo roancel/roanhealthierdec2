@@ -258,6 +258,9 @@ export default function ReticleView({ sheet }: { sheet: ReactNode }) {
       const add = (by: number) => `rgb(${rgb.map((v) => Math.min(255, v + by)).join(" ")})`;
       stage.style.setProperty("--case-bg", add(51));
       stage.style.setProperty("--case-ink", add(51 + 92));
+      // A light page (its middle color light): the words, the prompt and the logos in dark ink.
+      if (dusk && (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 > 0.6) stage.dataset.light = "";
+      else delete stage.dataset.light;
       orbs?.resize();
       // Centred, the headline is above: the page fades out upward instead of to the left.
       fadeRef.current!.style.background = dusk ? "none" : stage.dataset.layout === "centered" ? `linear-gradient(180deg, ${c.page} 30%, transparent 62%)` : `linear-gradient(90deg, ${c.page} ${fadeFrom * 100}%, transparent ${fadeTo * 100}%)`;

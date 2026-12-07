@@ -459,14 +459,17 @@ export const INSTANCES: Instance[] = [
     INSTANCES.splice(at, 0, { name: "Glass strip inverse", set: { ...strip.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientTop: "#000000" /* the strip */, stripDark: "#ffffff", stripNavy: "#d6e2f7", band: "#1a2236" /* its shine dark where it was light */, gradientBottom: "#eef3ff" } } });
     // Pyrex: Glass strip inverse with the edge of the Pyrex flask: no glow outside the glass; inside its edge a crisp bright line, a thin dark line, a faint white rising to them; a broad soft light across the lit side with a faint texture in it.
     const inverse = INSTANCES[at];
-    INSTANCES.splice(at + 1, 0, { name: "Pyrex", set: { ...inverse.set, backdrop: { ...(inverse.set.backdrop ?? {}), gradientRim: 0 /* no flat white rim */, gradientInner: 0 /* Glass strip inverse's gradient (the strip black, white about it), right through the glass: no plain middle, so no dark disk in it */ }, glass: { ...(inverse.set.glass ?? {}), edgeGlow: 0.22, edgeGlowWidth: 0.12 /* a light glow just outside the edge (0.55 and 0.22 on the others) */, glossRim: 0, gloss: 0.9, glossSize: 0.4, wall: 0.035, wallLine: 1.1, wallDark: 0.55, wallHaze: 0.22, softbox: 0.35, softboxSize: 0.55, texture: 0.35, textureScale: 9, chartInk: "#dfe6f2" /* the research pale in the dark glass */ }, day: { ...(inverse.set.day ?? {}), page: "#050608" /* the glass dark inside, as the flask on black: the wall's lines and haze read against it */ } } });
+    INSTANCES.splice(at + 1, 0, { name: "Pyrex", set: { ...inverse.set, backdrop: { ...(inverse.set.backdrop ?? {}), gradientRim: 0 /* no flat white rim */, gradientInner: 0 /* Glass strip inverse's gradient (the strip black, white about it), right through the glass: no plain middle, so no dark disk in it */ }, glass: { ...(inverse.set.glass ?? {}), edgeGlow: 0.22, edgeGlowWidth: 0.12 /* a light glow just outside the edge (0.55 and 0.22 on the others) */, inkOver: 0.85 /* the research still bright through the glass, over the gradient */, glossRim: 0, gloss: 0.9, glossSize: 0.4, wall: 0.035, wallLine: 1.1, wallDark: 0.55, wallHaze: 0.22, softbox: 0.35, softboxSize: 0.55, texture: 0.35, textureScale: 9, chartInk: "#dfe6f2" /* the research pale in the dark glass */ }, day: { ...(inverse.set.day ?? {}), page: "#050608" /* the glass dark inside, as the flask on black: the wall's lines and haze read against it */ } } });
     // Petri dish takes Glass strip inverse's gradient for its lens.
-    INSTANCES.splice(at + 2, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
+    // Pyrex white: Pyrex on a white page, the research on it in dark ink, the words dark.
+    const pyrex = INSTANCES[at + 1];
+    INSTANCES.splice(at + 2, 0, { name: "Pyrex white", set: { ...pyrex.set, dusk: { ...(pyrex.set.dusk ?? {}), top: "#ffffff", middle: "#ffffff", bottom: "#ffffff" }, field: { ...(pyrex.set.field ?? {}), pageInkColor: "#0b0c10" } } });
+    INSTANCES.splice(at + 3, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
   }
 }
 
 // In the bar: One orb, Glass strip, its inverse, and Petri dish. The rest archived.
-const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Petri dish"];
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Petri dish"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {

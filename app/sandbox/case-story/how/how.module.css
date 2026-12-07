@@ -474,7 +474,8 @@
   font-size: calc(133 * var(--u));
   /* Black (Caliper). */
   font-weight: 900;
-  line-height: 1.05;
+  /* Tight (Caliper). */
+  line-height: 0.9;
   letter-spacing: -0.045em;
   /* Its lines as even as they'll go (Caliper). */
   text-wrap: balance;

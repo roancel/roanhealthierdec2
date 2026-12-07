@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import PhoneScreens, { PhoneTabs, FOUND, OPTIONS } from "../phone-screens";
-import { Kerned, kern, type Run } from "../kerning";
+import { Kerned, kern, typeTo, type Run } from "../kerning";
 import { STATEMENTS } from "../case-story";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
@@ -139,6 +139,33 @@ export default function HowItWorks() {
     };
   }, []);
 
+  // The two statements type in as each lands, at the case story's pace, a moment after it's mostly in view; scrolled right away, each types again next time (Caliper).
+  useEffect(() => {
+    const parts = [...rootRef.current!.querySelectorAll<HTMLElement>("[data-statement]")].map((section) => {
+      const el = section.querySelector<HTMLElement>("[data-type]")!;
+      typeTo(el, 0);
+      const seconds = Math.min(1.3, Math.max(0.35, el.querySelectorAll("[data-ch]").length * 0.028));
+      return { section, el, seconds, started: -1 };
+    });
+    let frame = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const h = innerHeight;
+      for (const part of parts) {
+        const r = part.section.getBoundingClientRect();
+        const shown = Math.min(r.bottom, h) - Math.max(r.top, 0);
+        if (part.started < 0 && shown > h * 0.8) part.started = now;
+        if (part.started >= 0 && shown <= 0) {
+          part.started = -1;
+          typeTo(part.el, 0);
+        }
+        if (part.started >= 0) typeTo(part.el, ((now - part.started) / 1000 - 0.15) / part.seconds);
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return (
     <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
       <header className={cs.csNav} data-tone="light" data-links="true" data-end="blue">
@@ -157,8 +184,8 @@ export default function HowItWorks() {
 
       {/* Above how it works, as on the case story: its two statements, a screen each, simply there; then the band of globes, a still for now (placeholders). */}
       {STATEMENTS.map(({ width, runs }, i) => (
-        <section key={i} className={s.statement}>
-          <h2 className={cs.csStatement} style={{ width: `calc(${width} * var(--u))` }}>
+        <section key={i} className={s.statement} data-statement="">
+          <h2 className={cs.csStatement} data-type="" style={{ width: `calc(${width} * var(--u))` }}>
             <Kerned runs={runs} />
           </h2>
         </section>

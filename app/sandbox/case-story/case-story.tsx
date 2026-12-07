@@ -36,7 +36,8 @@ const POINT_AT = [
   { icon: "user-follow", height: 26.317, y: 106, width: 407.614, bodyWidth: 360 },
   { icon: "documents", height: 26, y: 218, width: 465, bodyWidth: 417 },
 ];
-const plain = (text: string): Run[] => [[text, -3]];
+/** Letter spacing given in px at 98, as a percent of the type size. */
+const at98 = (px: number) => (px / 98) * 100;
 
 /** How it works, in three steps, each a screen of its own beside the one phone. The first as set in Figma; the other two in its type, their own words. */
 const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
@@ -52,9 +53,10 @@ const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   },
   {
     title: [
-      [["Y", -7], ["o", -3], ["u’", -4], ["l", -6], ["l ", -3], ["g", -4], ["et ", -3], ["a", -4], ["n", -3]],
-      [["i", -4], ["n", -5], ["-", -3], ["de", -4], ["p", -3], ["t", -7], ["h ", -3], ["r", -2], ["e", -4], ["p", -2], ["o", -4], ["rt", -3]],
-      [["w", -3], ["i", -2], ["t", -7], ["hi", -4], ["n ", -3], ["2", 0], ["4 ho", -3], ["u", -4], ["r", -2], ["s", -4], [".", -3]],
+      // As set in Figma (2077:602), its spacing given there in px at 98.
+      [["Y", at98(-0.8)], ["o", at98(-0.64)], ["u’", at98(-0.8)], ["l", at98(-0.64)], ["l", at98(0.64)], [" ", at98(-0.64)], ["ge", at98(-0.8)], ["t ", at98(-0.64)], ["a", at98(-0.8)], ["n", -7]],
+      [["in depth repo", -4], ["r", at98(-0.48)], ["t", -4]],
+      [["within 24 hours", -4]],
     ],
     points: [
       ["See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],

@@ -58,8 +58,8 @@ const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   },
   {
     title: [
-      [["We’ll help guide", -4]],
-      [["you at any point", -4]],
+      [["We’ll guide you", -4]],
+      [["at any point", -4]],
       [["in your case.", -4]],
     ],
     points: [

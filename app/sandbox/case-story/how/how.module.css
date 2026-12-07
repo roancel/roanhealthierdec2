@@ -166,11 +166,12 @@
   object-fit: cover;
 }
 
-/* The steps on the left; the blue half, 595 wide, on the right. */
+/* The steps on the left; the phone's half on the right, 595 of the design's 1512 across, taken from the window's width: so a window wider than the design
+   (a laptop's, say) keeps the split as designed, rather than the half shrinking with the height and leaving a gap beside the steps. */
 .grid {
   display: grid;
   /* The steps' column never wider than its share, though the report instance's middle step runs the whole width over the blue. */
-  grid-template-columns: minmax(0, 1fr) calc(595 * var(--u));
+  grid-template-columns: minmax(0, 1fr) calc(595 / 1512 * 100vw);
 }
 
 .steps {
@@ -218,7 +219,8 @@
   position: absolute;
   left: calc(32 * var(--u));
   top: calc(651 * var(--u));
-  width: calc(742 * var(--u));
+  /* The share of the steps' half they have in the design (742 of 917), so they fill it as there on a wider window too. */
+  width: calc(742 / 917 * 100%);
   display: flex;
   align-items: stretch;
   /* 16 apart (Caliper). */

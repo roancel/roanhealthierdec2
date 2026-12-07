@@ -28,7 +28,8 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradInner, uInkOver, uRimShade;
+  uniform float uGradInner, uInkOver, uRimShade, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
   // The page as a gradient, top to bottom (dusk), in place of the flat paper.
@@ -1180,7 +1181,8 @@ export const fragment = /* glsl */ `
       float lit = smoothstep(-0.7, 0.9, dot(normalize(n.xy + 1e-5), toward));
       float w = uWall;
       float lineAt = 1.0 - w * 0.32;
-      float line = exp(-pow((r - lineAt) / (w * 0.3), 2.0));
+      // Never thinner than about a screen pixel, so it does not break up on a small orb.
+      float line = exp(-pow((r - lineAt) / max(w * 0.3, 0.6 / uOrbs[self].z), 2.0));
       float darkAt = 1.0 - w * 1.05;
       float dark = exp(-pow((r - darkAt) / (w * 0.42), 2.0));
       float haze = smoothstep(0.45, darkAt - w * 0.4, r) * (1.0 - smoothstep(darkAt - w * 0.4, darkAt, r));
@@ -1354,7 +1356,17 @@ export const fragment = /* glsl */ `
       float cover = 1.0 - smoothstep(-0.5 * px, 0.5 * px, (r - 1.0) * uOrbs[i].z);
       if (cover <= 0.0 || left <= 0.0) continue;
       gBand = uBandShift[i];
-      vec3 seen = boosted(orb(p, min(r, 0.9995), i), i);
+      // The last pixel or so at the outline is not looked through: there the glass bends light almost sideways, and next-door pixels
+      // land on quite different things behind (a dotted, broken hairline). It takes the glass a little way in instead.
+      float edgeR = min(0.9995, 1.0 - uEdgeHold / uOrbs[i].z);
+      float rIn = min(r, edgeR);
+      vec3 seen = boosted(orb(p * (rIn / max(r, 1e-4)), rIn, i), i);
+      // A crisp hairline at the outline, its width in screen pixels, whatever the orb's size (Glass › wallEdge).
+      if (uWallEdge > 0.0) {
+        float fromEdge = (1.0 - r) * uOrbs[i].z;
+        float hair = 1.0 - smoothstep(uWallEdgeWidth - 0.5 * px, uWallEdgeWidth + 0.5 * px, fromEdge);
+        seen = mix(seen, uWallEdgeColor, hair * uWallEdge);
+      }
       gBand = vec2(0.0);
       // Quieter than all else, and quieter still where the page fades.
       vec2 c = uOrbs[i].xy;

@@ -372,6 +372,12 @@ export function mountReticleControls(onReplay: () => void) {
     inkOver: [0, 0, 1, 0.01] as Dial,
     /** How much the glass darkens toward its rim (as a ball turning away from the light); 0, the edge as light as the middle, to blend into a light page. */
     rimShade: [1, 0, 1, 0.01] as Dial,
+    /** CSS pixels at the outline not looked through (the glass there bends light almost sideways and breaks into dots); the glass a little way in shown instead. */
+    edgeHold: [1.25, 0, 4, 0.05] as Dial,
+    /** A crisp hairline at the outline, its width in CSS pixels whatever the orb's size, and its color. */
+    wallEdge: [0, 0, 1, 0.01] as Dial,
+    wallEdgeWidth: [1.2, 0.5, 4, 0.05] as Dial,
+    wallEdgeColor: "#8a8f99",
     wallLine: [1.1, 0, 3, 0.01] as Dial,
     wallDark: [0.55, 0, 1, 0.01] as Dial,
     wallHaze: [0.22, 0, 1, 0.01] as Dial,

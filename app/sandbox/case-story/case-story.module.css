@@ -1,20 +1,57 @@
-/* KTF Prima (trial cut): Medium, Bold, Black. Weights 400-500, 600-700 and 800-900 each find one. */
+/* Circular XX (trial cut): Book, Medium, Bold, Black. Weights 600-700 and 800-900 each find one. */
 @font-face {
-  font-family: "KTF Prima";
-  src: url("/fonts/KTFPrimaTrial-Medium.otf") format("opentype");
-  font-weight: 400 500;
+  font-family: "Circular XX";
+  src: url("/fonts/CircularXXTrial-Book.otf") format("opentype");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "KTF Prima";
-  src: url("/fonts/KTFPrimaTrial-Bold.otf") format("opentype");
+  font-family: "Circular XX";
+  src: url("/fonts/CircularXXTrial-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Circular XX";
+  src: url("/fonts/CircularXXTrial-Bold.otf") format("opentype");
   font-weight: 600 700;
   font-display: swap;
 }
 @font-face {
-  font-family: "KTF Prima";
-  src: url("/fonts/KTFPrimaTrial-Black.otf") format("opentype");
+  font-family: "Circular XX";
+  src: url("/fonts/CircularXXTrial-Black.otf") format("opentype");
   font-weight: 800 900;
+  font-display: swap;
+}
+
+/* The trial cut has only letters, figures and . , - / ’: the rest of its punctuation (: ; ? ! ( ) & “ ” • – — and so on) is a placeholder dot.
+   Those few come from Circular Std, the same family, declared after so they take precedence for just these characters. */
+@font-face {
+  font-family: "Circular XX";
+  src: url("/fonts/CircularStd-Book.otf") format("opentype");
+  font-weight: 400;
+  unicode-range: U+21-2B, U+3A-40, U+5B-60, U+7B-7E, U+A1-BF, U+C6, U+D0, U+D7-D8, U+DE-DF, U+E6, U+F0, U+F7-F8, U+FE, U+2013-2014, U+2018, U+201A-201E, U+2020-2022, U+2030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Circular XX";
+  src: url("/fonts/CircularStd-Medium.otf") format("opentype");
+  font-weight: 500;
+  unicode-range: U+21-2B, U+3A-40, U+5B-60, U+7B-7E, U+A1-BF, U+C6, U+D0, U+D7-D8, U+DE-DF, U+E6, U+F0, U+F7-F8, U+FE, U+2013-2014, U+2018, U+201A-201E, U+2020-2022, U+2030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Circular XX";
+  src: url("/fonts/CircularStd-Bold.otf") format("opentype");
+  font-weight: 600 700;
+  unicode-range: U+21-2B, U+3A-40, U+5B-60, U+7B-7E, U+A1-BF, U+C6, U+D0, U+D7-D8, U+DE-DF, U+E6, U+F0, U+F7-F8, U+FE, U+2013-2014, U+2018, U+201A-201E, U+2020-2022, U+2030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Circular XX";
+  src: url("/fonts/CircularStd-Black.otf") format("opentype");
+  font-weight: 800 900;
+  unicode-range: U+21-2B, U+3A-40, U+5B-60, U+7B-7E, U+A1-BF, U+C6, U+D0, U+D7-D8, U+DE-DF, U+E6, U+F0, U+F7-F8, U+FE, U+2013-2014, U+2018, U+201A-201E, U+2020-2022, U+2030;
   font-display: swap;
 }
 
@@ -27,7 +64,7 @@
   position: relative;
   background: #fff;
   color: #000;
-  font-family: "KTF Prima", Helvetica, Arial, sans-serif;
+  font-family: "Circular XX", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

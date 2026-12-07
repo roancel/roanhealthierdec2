@@ -102,7 +102,7 @@ export default function CaseStory() {
       // The first, just above the second, as the next line of one paragraph would be: a line's height from its last baseline to the second's capitals.
       const size = 77.344 * unit;
       const g = document.createElement("canvas").getContext("2d")!;
-      g.font = `800 ${size}px "KTF Prima"`;
+      g.font = `800 ${size}px "Circular XX"`;
       const cap = g.measureText("H").actualBoundingBoxAscent;
       // Between statements, nearly two lines: from one's last baseline to the next's first, 1.9 times the line height.
       const gap = 1.9 * 72.394 * unit - cap;
@@ -114,8 +114,8 @@ export default function CaseStory() {
     sizes.observe(lock);
     sizes.observe(first);
     addEventListener("resize", settle);
-    // Once KTF Prima is in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
-    Promise.allSettled(['900 121px "KTF Prima"', '700 26px "KTF Prima"', '500 18px "KTF Prima"'].map((font) => document.fonts.load(font))).then(() => kern(root));
+    // Once Circular XX is in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
+    Promise.allSettled(['900 121px "Circular XX"', '700 26px "Circular XX"', '500 18px "Circular XX"'].map((font) => document.fonts.load(font))).then(() => kern(root));
 
     /**
      * Each part: what types in, in order, each from a moment after it lands, at a typist's pace.

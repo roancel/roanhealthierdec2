@@ -1574,11 +1574,20 @@
 }
 
 .report .brief {
-  gap: calc(8 * var(--s));
+  display: flex;
+  flex-direction: column;
+  gap: calc(9.6 * var(--s));
+  padding: 0;
+}
+
+.report .brief > b,
+.report .brief ol,
+.report .brief .briefNote {
+  margin: 0;
 }
 
 .report .brief .briefNote {
-  margin-bottom: calc(6.4 * var(--s));
+  margin-top: calc(1.6 * var(--s));
   font-size: calc(10.4 * var(--s));
 }
 

@@ -262,8 +262,9 @@ function BriefSheet() {
           ))}
         </ul>
       </section>
-      <div className={`${s.card} ${s.brief}`}>
-        <b>Your treatment options</b>
+      {/* No card round them here, the options as a section of the brief, as What we found is (Caliper). */}
+      <div className={s.brief}>
+        <b>Your treatment options:</b>
         <ol>
           {OPTIONS.map(([kind, which, more], k) => (
             <li key={k}>

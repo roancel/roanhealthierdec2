@@ -1080,3 +1080,16 @@
   height: calc(10.513 * var(--s));
   margin-top: calc(2.6 * var(--s));
 }
+
+/* On the page of the whole chat, everything shown by its styles alone, not waiting on the script: so whatever is added or changed shows at once. */
+.full .content [data-beat],
+.full .content [data-beat] [data-row],
+.full .content [data-w] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.full .trace .steps li {
+  opacity: 1;
+}

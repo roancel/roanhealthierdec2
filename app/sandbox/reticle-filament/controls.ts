@@ -23,7 +23,7 @@ export function mountReticleControls(onReplay: () => void) {
   const roll = createSettingsKit("Roll", {
     moving: true,
     count: [3, 1, MAX_ORBS, 1] as Dial,
-    size: [121, 30, 320, 1] as Dial,
+    size: [121, 30, 420, 1] as Dial,
     /** Pixels a second, rolling, for a phone 768 tall: one even pace. */
     speed: [200, 20, 800, 5] as Dial,
     /** Seconds it stays over a finding. */
@@ -70,7 +70,16 @@ export function mountReticleControls(onReplay: () => void) {
     centerBand: false,
     /** Where it crosses, in radii from the middle (less than nothing, above). */
     bandAt: [-0.05, -0.8, 0.8, 0.01] as Dial,
-  }, "reticle-filament-roll-6");
+    /** Back and forth: the largest rolls from one point to the other and back, resting at each, and goes nowhere else. */
+    between: false,
+    /** The two points, as shares of the page's width and of the window's height. */
+    fromX: [0.19, 0, 1, 0.01] as Dial,
+    fromY: [0.62, 0, 1, 0.01] as Dial,
+    toX: [0.81, 0, 1, 0.01] as Dial,
+    toY: [0.62, 0, 1, 0.01] as Dial,
+    /** How far the way between bows from straight, as a share of the distance (less than nothing, upward). */
+    bow: [0, -0.5, 0.5, 0.01] as Dial,
+  }, "reticle-filament-roll-7");
   /** The reticle from the December 1st glass Spheros: a ring of hash marks that splits into two arcs and closes again, a cross with dashes at its ends, and a dash at each pole, held inside the glass and turning as it rolls. */
   const filament = createSettingsKit("Filament", {
     show: true,

@@ -430,6 +430,13 @@ export const INSTANCES: Instance[] = [
   if (three) INSTANCES.push({ name: "Three orbs · Left", set: { ...three.set, roll: { ...(three.set.roll ?? {}), poses: true /* each orb rests where the rest composer puts it */, size: 281 /* a third larger than Three orbs' 211; then 140 and 70 */ }, screen: { ...(three.set.screen ?? {}), align: "Left" }, field: { ...(three.set.field ?? {}), pageResearch: 0.12 /* the research faint on the page itself, on the right (as with the phone), in white, much lighter than there (0.22) */, pageBlur: 4 }, page: { fadeFrom: 0.16, fadeTo: 0.6 /* the research shows from well left of the middle (0.44 to 0.9 with the phone) */ }, dusk: { ...(three.set.dusk ?? {}), top: "#002766", middle: "#0069A9" /* halfway: the two-stop gradient as given */, bottom: "#00AAEC" } } });
 }
 
+// One orb: Three orbs' look (glass, orb gradient, the blue page), but one large orb, rolling from one point to another and back,
+// resting at each. For stills, mostly: two places it is always in. First in the bar, so the page opens on it.
+{
+  const three = INSTANCES.find((instance) => instance.name === "Three orbs");
+  if (three) INSTANCES.splice(INSTANCES.indexOf(three), 0, { name: "One orb", set: { ...three.set, roll: { ...(three.set.roll ?? {}), count: 1, size: 300, restPoints: false, poses: false, between: true, speed: 420, rest: 2.4 } } });
+}
+
 // Three orbs · Pulse: Three orbs, a slight pulse in size as they land at each resting point, and in each lens six circles round its outer edge (to be lit with the callouts).
 {
   const three = INSTANCES.find((instance) => instance.name === "Three orbs");

@@ -187,6 +187,26 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
     const at = getPoses()[state][orb];
     return { x: at.x * size.width, y: at.y * roomHeight() };
   };
+  /** Back and forth (Roll › between): the point it is at, or on its way to (0, the first; 1, the second). */
+  let betweenAt = 0;
+  const betweenSpot = (which: number): Spot => {
+    const o = dials.roll.values;
+    return which === 0 ? { x: o.fromX * size.width, y: o.fromY * roomHeight() } : { x: o.toX * size.width, y: o.toY * roomHeight() };
+  };
+  /** Back and forth: the way between, straight or bowed (a share of the distance; less than nothing, up the page). */
+  const bowed = (from: Spot, to: Spot, bow: number): Spot[] => {
+    if (!bow) return [];
+    const [dx, dy] = [to.x - from.x, to.y - from.y];
+    const d = Math.hypot(dx, dy) || 1;
+    // Square to the way, turned so that a positive bow always sags down the page, whichever way it goes.
+    let [nx, ny] = [-dy / d, dx / d];
+    if (ny < 0) [nx, ny] = [-nx, -ny];
+    return Array.from({ length: 9 }, (_, k) => {
+      const w = (k + 1) / 10;
+      const lift = 4 * w * (1 - w) * bow * d;
+      return { x: from.x + dx * w + nx * lift, y: from.y + dy * w + ny * lift };
+    });
+  };
   /** Which resting point the leader is on its way to (1, 2 or 3; 0 for none). */
   let restingOn = 0;
   /** The way the path bows on the way to each point: up, to arc over the top; none set, it sets off the way it faces. Point 1 (coming from 3, across the bottom) arcs up and over. */
@@ -354,6 +374,11 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
         // Each rolls in from beyond an edge of its own, one after another.
         // Flocking, they come on together from beyond the top left corner (the leader first, its tail behind it).
         while (rollers.length < count) rollers.push({ ...(o.flock ? (rollers.length ? { x: rollers[0].x, y: rollers[0].y } : { x: -radius * 1.6, y: -radius * 1.6 }) : offAt(edgeFor(rollers.length), radius)), turn: new THREE.Quaternion(), trip: null, rest: 0.1 + rollers.length * 0.3, look: 0, since: 0, from: Math.random(), turns: 1.4, away: true });
+        // Back and forth: it starts out resting on the first point.
+        if (o.between && rollers[0]?.away) {
+          Object.assign(rollers[0], betweenSpot(0), { away: false, rest: o.rest });
+          betweenAt = 0;
+        }
         // Without motion, simply there.
         if (still) for (const [i, roller] of rollers.entries()) if (roller.away) Object.assign(roller, nextSpot(i, rollers, spots(), radius, o.apart, inSight(radius), clear(radius), true, false) ?? { x: width * 0.75, y: height / 2 }, { away: false, rest: Infinity });
 
@@ -425,9 +450,11 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
           })() : null;
           // Flocking, somewhere ahead of the way it faces (or not far off it): a gentle turn, never a hairpin back into its tail. Anywhere, only if nothing ahead will do.
           const ahead = (s: Spot) => !facing || (s.x - roller.x) * facing.x + (s.y - roller.y) * facing.y > -0.2 * Math.hypot(s.x - roller.x, s.y - roller.y);
-          const posing = o.flock && o.poses && i === 0;
+          const posing = o.flock && o.poses && i === 0 && !o.between;
+          const shuttling = o.between && i === 0;
           if (posing) [poseOn, poseTurn] = [poseTurn % 3, poseTurn + 1];
-          let to = posing ? poseSpot(poseOn, 0) : o.flock && o.restPoints && i === 0 ? restPoint(sight) : nextSpot(i, crowd(), found.filter((s) => onSide(s) && ahead(s)), reach, o.apart, (s: Spot) => sight(s) && onSide(s) && ahead(s), clear(reach), lost, !(lost && o.home === "Phone"));
+          if (shuttling) betweenAt = 1 - betweenAt;
+          let to = shuttling ? betweenSpot(betweenAt) : posing ? poseSpot(poseOn, 0) : o.flock && o.restPoints && i === 0 ? restPoint(sight) : nextSpot(i, crowd(), found.filter((s) => onSide(s) && ahead(s)), reach, o.apart, (s: Spot) => sight(s) && onSide(s) && ahead(s), clear(reach), lost, !(lost && o.home === "Phone"));
           if (!to && facing) to = nextSpot(i, crowd(), found.filter(onSide), reach, o.apart, (s: Spot) => sight(s) && onSide(s), clear(reach), lost, !(lost && o.home === "Phone"));
           // Out from under the phone with nowhere quite free: somewhere a little closer to the others will do.
           if (!to && lost && o.home === "Phone") to = nextSpot(i, crowd(), found, reach, Math.min(o.apart, 2.1), inSight(reach), clear(reach), true, false);
@@ -499,7 +526,7 @@ export function createOrbs(parts: { stage: HTMLElement; plane: HTMLElement; canv
               const q = 1 - w;
               return { x: q * q * q * roller.x + 3 * q * q * w * b.x + 3 * q * w * w * c.x + w * w * w * to.x, y: q * q * q * roller.y + 3 * q * q * w * b.y + 3 * q * w * w * c.y + w * w * w * to.y };
             });
-          } else via = o.flock ? swoop(roller, to, reach, comingOn ?? bowUp ?? leaving) : lost ? [] : roam(i, roller, to, reach, pace * o.roam);
+          } else via = shuttling ? bowed(roller, to, o.bow) : o.flock ? swoop(roller, to, reach, comingOn ?? bowUp ?? leaving) : lost ? [] : roam(i, roller, to, reach, pace * o.roam);
           setOff(roller, to, radius, lost ? pace * 1.6 : pace, o.lock, via, dials.filament.values.show && dials.filament.values.faceOn && dials.filament.values.askew);
           if (posed && roller.trip) {
             // Each of the others: the same even arc as the leader's, on its own way from where it is to its place, bowing the same way

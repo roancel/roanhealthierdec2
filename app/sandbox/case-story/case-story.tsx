@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createDialRoot } from "dialkit/vanilla";
 import "dialkit/vanilla/styles.css";
 import GlobeHero from "./globe-hero";
+import PhoneScreens from "./phone-screens";
 import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
@@ -23,10 +24,10 @@ const STATEMENTS: { width: number; runs: Run[] }[] = [
 /** "How it works:", kerned as in Figma (2077:478): letter spacing in percent of the type size. */
 const HOW_LABEL: Run[] = [["H", -5], ["o", -4], ["w ", -7], ["i", -4], ["t ", -7], ["wo", -4], ["r", -3], ["k", -2], ["s", -3], [":", -4]];
 
-/** The two points' icons, and where each sits (its middle, below the middle of the screen) and how wide, as drawn. */
+/** The two points' icons, and how wide each is, as drawn. */
 const POINT_AT = [
-  { icon: "user-follow", height: 26.317, y: 106, width: 407.614, bodyWidth: 360 },
-  { icon: "documents", height: 26, y: 218, width: 465, bodyWidth: 417 },
+  { icon: "user-follow", height: 26.317, width: 407.614, bodyWidth: 360 },
+  { icon: "documents", height: 26, width: 465, bodyWidth: 417 },
 ];
 /** Letter spacing given in px at 98, as a percent of the type size. */
 const at98 = (px: number) => (px / 98) * 100;
@@ -302,7 +303,9 @@ export default function CaseStory() {
       <div ref={howRef} className={styles.csHow} data-tone="light" role="region" aria-label="How it works">
         <div className={styles.csHowSteps}>
           {STEPS.map(({ title, points }, i) => (
-            <section key={i} className={styles.csHowStep} data-part="">
+            <section key={i} className={styles.csHowStep} data-part="" data-how-step="">
+              {/* The headline and its two points, one lockup, centred on the step's screen (Caliper). */}
+              <div className={styles.csHowGroup}>
               <h2 className={styles.csHowLockup}>
                 {i === 0 && (
                   <span className={`${styles.csHowLine} ${styles.csHowLabel}`}>
@@ -315,10 +318,11 @@ export default function CaseStory() {
                   </span>
                 ))}
               </h2>
+              <div className={styles.csHowPoints}>
               {points.map(([heading, body], c) => {
                 const at = POINT_AT[c];
                 return (
-                  <article key={c} className={styles.csHowPoint} data-card="" style={{ "--card": c, "--y": at.y, "--w": at.width, "--body": at.bodyWidth } as CSSProperties}>
+                  <article key={c} className={styles.csHowPoint} data-card="" style={{ "--card": c, "--w": at.width, "--body": at.bodyWidth } as CSSProperties}>
                     <i className={styles.csHowIcon} style={{ "--icon": `url(/case-story/${at.icon}.svg)`, "--h": at.height } as CSSProperties} aria-hidden="true" />
                     <div className={styles.csHowText}>
                       <h3 style={{ "--n": 1 } as CSSProperties}>{typeof heading === "string" ? heading : <Kerned runs={heading} />}</h3>
@@ -327,14 +331,15 @@ export default function CaseStory() {
                   </article>
                 );
               })}
+              </div>
+              </div>
             </section>
           ))}
         </div>
         <div className={styles.csHowPhoneCol}>
           <div className={styles.csHowStage}>
             <div className={styles.csHowPhone}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/case-story/phone.png" alt="The Healthier app: Janet's final infusion is in a week, with her latest scan results and care plan." />
+              <PhoneScreens />
             </div>
           </div>
         </div>

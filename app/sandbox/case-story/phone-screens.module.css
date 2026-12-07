@@ -1,0 +1,557 @@
+/* The phone's screens, as built in Figma (2077:482) at 301.6 wide: every length here in its px, scaled to the phone (320.45 wide at --u). */
+
+@font-face {
+  font-family: "CS Melange";
+  src: url("/fonts/KMRMelangeGrotesk-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CS Melange";
+  src: url("/fonts/KMRMelangeGrotesk-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CS Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CS Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.screens {
+  --s: calc(var(--u) * 377 * 0.85 / 301.6);
+  position: absolute;
+  inset: 0;
+  font-synthesis: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.screen[data-on] {
+  opacity: 1;
+}
+
+/* The status bar and the island, over the top. */
+.island {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + 0.86 * var(--s));
+  top: calc(15.85 * var(--s));
+  width: calc(84.371 * var(--s));
+  height: calc(24.106 * var(--s));
+  transform: translateX(-50%);
+  border-radius: calc(32.141 * var(--s));
+  background: #000;
+}
+
+.status {
+  position: absolute;
+  z-index: 3;
+  left: calc(0.19 * var(--s));
+  top: 0;
+  width: calc(301.689 * var(--s));
+  height: calc(50.111 * var(--s));
+  object-fit: cover;
+  object-position: bottom;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Back, and the patient's initials. */
+.head {
+  position: absolute;
+  z-index: 2;
+  left: calc(17.6 * var(--s));
+  top: calc(49.6 * var(--s));
+  width: calc(265.6 * var(--s));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  display: block;
+  width: calc(7.296 * var(--s));
+  height: calc(12.8 * var(--s));
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: calc(41.302 * var(--s));
+  height: calc(41.302 * var(--s));
+  border-radius: 50%;
+  background: rgb(0 144 248 / 0.2);
+  color: #0090f8;
+  font: 500 calc(12.8 * var(--s)) / 1 "CS Melange", sans-serif;
+  text-box: trim-both cap alphabetic;
+}
+
+.home {
+  position: absolute;
+  z-index: 2;
+  left: calc(97.57 * var(--s));
+  bottom: calc(5.12 * var(--s));
+  width: calc(105.131 * var(--s));
+  height: calc(3.755 * var(--s));
+  border-radius: calc(2.253 * var(--s));
+  background: #1e1e1e;
+}
+
+/* Under the head, what's said: it rises as it fills, softly faded at the top and the foot. */
+.scroller {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(92 * var(--s));
+  bottom: 0;
+  overflow: hidden;
+  mask: linear-gradient(to bottom, transparent 0, #000 calc(10 * var(--s)), #000 calc(100% - 30 * var(--s)), transparent calc(100% - 12 * var(--s)));
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(19.2 * var(--s));
+  padding: calc(10.4 * var(--s)) calc(16.8 * var(--s)) calc(36 * var(--s));
+  transition: transform 750ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* The headline: KTF Prima, its first sentence blue, the rest black. */
+.headline {
+  margin: 0;
+  width: calc(264.8 * var(--s));
+  font: 700 calc(25.6 * var(--s)) / 1.05 "KTF Prima", sans-serif;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.blue {
+  color: #0090f8;
+}
+
+.dim {
+  color: rgb(30 30 30 / 0.6);
+}
+
+/* Said in Diatype, a paragraph to a line or two, each balanced. */
+.said {
+  position: relative;
+  width: calc(222.277 * var(--s));
+  font: 400 calc(12.766 * var(--s)) / 1.3 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+  color: #1e1e1e;
+}
+
+.said p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* A moment's typing before a reply. */
+.dots {
+  position: absolute;
+  left: 0;
+  top: calc(2 * var(--s));
+  display: flex;
+  gap: calc(3.2 * var(--s));
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.dots i {
+  width: calc(5.6 * var(--s));
+  height: calc(5.6 * var(--s));
+  border-radius: 50%;
+  background: rgb(30 30 30 / 0.35);
+}
+
+.said[data-typing] .dots {
+  opacity: 1;
+}
+
+.said[data-typing] .dots i {
+  animation: dot 900ms ease-in-out infinite;
+}
+
+.said[data-typing] .dots i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.said[data-typing] .dots i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(calc(-2.4 * var(--s)));
+    opacity: 1;
+  }
+}
+
+/* The grey card, as the scan's takeaways. */
+.card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32 * var(--s));
+  padding: calc(19.2 * var(--s)) 0 calc(6.4 * var(--s));
+  border-radius: calc(25.6 * var(--s));
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+.cardHead {
+  width: calc(228.594 * var(--s));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.cardHead b,
+.quote {
+  font: 500 calc(12.8 * var(--s)) / 1 "CS Melange", sans-serif;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.cardHead small {
+  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  opacity: 0.5;
+  text-box: trim-both cap alphabetic;
+}
+
+.cardBody {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12.8 * var(--s));
+}
+
+.checks,
+.steps {
+  margin: 0;
+  padding: 0 calc(19.2 * var(--s));
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(9.011 * var(--s));
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: calc(7.509 * var(--s));
+  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  white-space: nowrap;
+}
+
+.checks img {
+  display: block;
+  width: calc(10.513 * var(--s));
+  height: calc(10.513 * var(--s));
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(253.6 * var(--s));
+  height: calc(41.6 * var(--s));
+  border-radius: calc(38.4 * var(--s));
+  background: #000;
+  color: #fff;
+  font: 500 calc(12.766 * var(--s)) / 1.25 "CS Diatype", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.pillLight {
+  background: #fff;
+  color: #1e1e1e;
+}
+
+/* The question asked: blue, its tail under its right end. */
+.ask {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bubble {
+  position: relative;
+  margin: 0 0 calc(-7.2 * var(--s));
+  padding: calc(7.2 * var(--s)) calc(10.4 * var(--s));
+  border-radius: calc(16 * var(--s));
+  background: #0090f8;
+  color: #fff;
+  font: 400 calc(11.2 * var(--s)) / 1.2 "CS Melange", sans-serif;
+  letter-spacing: 0.02em;
+  max-width: calc(220 * var(--s));
+  text-wrap: balance;
+}
+
+.tail {
+  display: block;
+  width: calc(19.2 * var(--s));
+  height: calc(11.2 * var(--s));
+}
+
+/* Trials, each its own small grey card: its number, then what and where. */
+.trials,
+.papers {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6.4 * var(--s));
+}
+
+.trial {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--s));
+  padding: calc(12.8 * var(--s));
+  border-radius: calc(19.2 * var(--s));
+  background: #f5f5f5;
+}
+
+.count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(36 * var(--s));
+  height: calc(36 * var(--s));
+  border-radius: calc(10.4 * var(--s));
+  background: #fff;
+  font: 500 calc(16 * var(--s)) / 1 "CS Melange", sans-serif;
+  text-box: trim-both cap alphabetic;
+}
+
+.trialCopy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6.4 * var(--s));
+  white-space: nowrap;
+}
+
+.trialCopy b,
+.paper b {
+  font: 500 calc(12.8 * var(--s)) / 1.1 "CS Melange", sans-serif;
+  letter-spacing: -0.03em;
+  text-box: trim-both cap alphabetic;
+}
+
+.trialCopy small {
+  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  color: rgb(0 0 0 / 0.5);
+  text-box: trim-both cap alphabetic;
+}
+
+.trialCopy em {
+  font-style: normal;
+  color: #0090f8;
+}
+
+/* Research found: where from and when, the source, the study, and what it found. */
+.paper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(8 * var(--s));
+  padding: calc(16 * var(--s)) calc(16 * var(--s)) calc(17.6 * var(--s));
+  border-radius: calc(19.2 * var(--s));
+  background: #f5f5f5;
+}
+
+.paper small {
+  font: 500 calc(8 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  letter-spacing: 0.02em;
+  color: #0090f8;
+  text-box: trim-both cap alphabetic;
+}
+
+.paper .link {
+  margin-top: calc(10 * var(--s));
+}
+
+.paper p {
+  margin: 0;
+  font: 500 calc(11.2 * var(--s)) / 1.3 "CS Melange", sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* Research under way: the question, quoted, then each step of it. */
+.research {
+  gap: calc(22.4 * var(--s));
+}
+
+.researchTop {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14.4 * var(--s));
+}
+
+.quote {
+  margin: 0;
+  padding: 0 calc(19.2 * var(--s));
+  line-height: 1.2;
+  text-indent: -0.45em;
+  text-wrap: balance;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(7.509 * var(--s));
+  font: 500 calc(9.762 * var(--s)) / 1.25 "CS Melange", sans-serif;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+
+.steps li > span {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--s));
+}
+
+.steps small {
+  font: inherit;
+  color: rgb(0 0 0 / 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps li[data-step="waiting"] {
+  color: rgb(0 0 0 / 0.4);
+}
+
+.stepIcon {
+  position: relative;
+  flex: none;
+  width: calc(10.513 * var(--s));
+  height: calc(10.513 * var(--s));
+  margin-top: calc(0.4 * var(--s));
+  background: url(/case-story/chat/step-waiting.svg) center / 100% 100% no-repeat;
+}
+
+.steps li[data-step="working"] .stepIcon {
+  background-image: url(/case-story/chat/step-working.svg);
+  animation: spin 900ms linear infinite;
+}
+
+.steps li[data-step="done"] .stepIcon {
+  background-image: url(/case-story/chat/check.svg);
+  animation: tick 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tick {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6.4 * var(--s));
+}
+
+/* Coming in: words a word at a time, cards rising with their rows after, the question popping up from its tail. */
+.content [data-beat] {
+  transition: opacity 450ms ease, transform 550ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+.content [data-beat]:not([data-in]) {
+  transition: none;
+}
+
+.content [data-w] {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(calc(2 * var(--s)));
+  transform: translateY(calc(2 * var(--s)));
+}
+
+.content [data-in] [data-w] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 380ms ease calc(var(--i) * 32ms),
+    filter 380ms ease calc(var(--i) * 32ms),
+    transform 380ms ease calc(var(--i) * 32ms);
+}
+
+.content [data-beat="card"]:not([data-in]),
+.content [data-beat="research"]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(calc(10 * var(--s)));
+}
+
+.content [data-row] {
+  transition: opacity 400ms ease calc(150ms + var(--i) * 110ms), transform 450ms cubic-bezier(0.25, 0.9, 0.3, 1) calc(150ms + var(--i) * 110ms);
+}
+
+.content [data-beat]:not([data-in]) [data-row] {
+  opacity: 0;
+  transform: translateY(calc(5 * var(--s)));
+  transition: none;
+}
+
+.content [data-beat="bubble"] {
+  transform-origin: 100% 100%;
+}
+
+.content [data-beat="bubble"]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(calc(8 * var(--s))) scale(0.7);
+}
+
+.content [data-beat="bubble"][data-in] {
+  transition: opacity 250ms ease, transform 500ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .content * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

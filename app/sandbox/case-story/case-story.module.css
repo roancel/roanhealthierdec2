@@ -183,22 +183,26 @@
   text-decoration: none;
 }
 
-.csNavEnd a:hover {
-  opacity: 0.6;
+/* Hovered, underlined rather than faded, so over the blue it stays white. */
+.csNavEnd a:not(.csStart):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
+/* Blue with white words, roomier than the mark is tall: it overflows the row evenly, so it stays on the menu's middle line (Caliper). */
 .csNavEnd .csStart {
   display: flex;
   align-items: center;
-  height: 100%;
-  padding: 0 calc(16 * var(--u));
+  flex: none;
+  height: calc(42 * var(--u));
+  padding: 0 calc(22 * var(--u));
   border-radius: 999px;
-  background: #000;
+  background: var(--blue);
   color: #fff;
 }
 
 .csNavEnd .csStart:hover {
-  opacity: 0.8;
+  opacity: 0.88;
 }
 
 /* Over the blue band: white, the pill white with blue words. */
@@ -477,18 +481,33 @@
   height: 100svh;
 }
 
-/* The lockup: "How it works:" in blue, then the step's title, each line trimmed to its capitals, 24 apart. */
-.csHowLockup {
+/* A step's headline and its two points: one lockup, its middle on the middle of the step's screen, so each step starts centred and then scrolls on as the page does (Caliper). */
+.csHowGroup {
   position: absolute;
-  margin: 0;
-  font-size: inherit;
   left: calc(32 * var(--u));
-  top: calc(50% - 170 * var(--u));
-  width: calc(766 * var(--u));
+  top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: calc(24 * var(--u));
+  /* Headline to points, closer than drawn (Caliper). */
+  gap: calc(64 * var(--u));
+}
+
+/* The lockup: "How it works:" in blue, then the step's title, each line trimmed to its capitals, 18 apart (Caliper). */
+.csHowLockup {
+  margin: 0;
+  font-size: inherit;
+  width: calc(766 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+}
+
+/* The two points, one under the other. */
+.csHowPoints {
+  display: flex;
+  flex-direction: column;
+  gap: calc(36 * var(--u));
 }
 
 .csHowLine {
@@ -507,11 +526,8 @@
 
 /* A point: the icon, and beside it its title over its words. */
 .csHowPoint {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(50% + var(--y) * var(--u));
+  position: relative;
   width: calc(var(--w) * var(--u));
-  transform: translateY(-50%);
   display: flex;
   align-items: flex-start;
   gap: calc(16 * var(--u));
@@ -555,6 +571,8 @@
   line-height: 1.2;
   color: #1e1e1e;
   opacity: 0.5;
+  /* Balanced rags (Caliper). */
+  text-wrap: balance;
   text-box: trim-both cap alphabetic;
 }
 
@@ -605,14 +623,6 @@
     0 calc(4 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / 0.03),
     0 calc(12 * var(--u)) calc(24 * var(--u)) rgb(0 0 0 / 0.035),
     0 calc(32 * var(--u)) calc(64 * var(--u)) rgb(0 0 0 / 0.045);
-}
-
-.csHowPhone img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.015);
 }
 
 /* Kerned type: every letter its own span, the font's pair kerning put back by hand, so none is applied twice. */

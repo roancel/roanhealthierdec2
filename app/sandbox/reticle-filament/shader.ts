@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGlossSoft, uWobble, uWobbleScale, uWobbleStretch, uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform float uDispersionEdge, uGlossSoft, uWobble, uWobbleScale, uWobbleStretch, uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
   uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
@@ -1108,7 +1108,8 @@ export const fragment = /* glsl */ `
         // Each color spread over a range of bends, overlapping its neighbours, as real glass does: the fringes blend instead of standing as three hard copies.
         float seen_ = 0.0;
         for (int sp = 0; sp < 5; sp++) {
-          float spread = (float(i) - 1.0) + (float(sp) - 2.0) * 0.35;
+          // Toward the rim only, if wanted (Orb gradient › dispersionEdge): the middle kept sharp and true, the fringes where the glass is steep.
+          float spread = ((float(i) - 1.0) + (float(sp) - 2.0) * 0.35) * mix(1.0, smoothstep(0.3, 0.95, r) * 1.6, uDispersionEdge);
           seen_ += backdropThrough(nw, o.xy + shift, o.z, uIor + spread * uEnvDispersion, i);
         }
         // Kept to the outside, if wanted: from uGradInner out, rising to full well before the rim; plain glass in the middle.

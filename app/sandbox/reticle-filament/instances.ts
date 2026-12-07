@@ -483,7 +483,7 @@ export const INSTANCES: Instance[] = [
           ...(bold.set.backdrop ?? {}),
           // The gradient still all of what the glass shows (0.92), so the glass stays clear and sharp, not washed over; calmer by bending less instead.
           depth: 1.5 /* how far the glass bends the gradient (2): the strip less squeezed into the rim */,
-          gradientDispersion: 0.015 /* (0.022) */,
+          gradientDispersion: 0.015, dispersionEdge: 1 /* a bit more color split at the rim (about 1.6x what it was there), less in the middle */,
         },
         day: { ...(bold.set.day ?? {}), page: "#f1f4f9" /* the glass's own inside near the white of the page (Pyrex's near black greyed it all, once the gradient was less of it) */ },
         glass: {

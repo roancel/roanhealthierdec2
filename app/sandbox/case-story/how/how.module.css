@@ -62,7 +62,8 @@
 }
 
 .partners p {
-  margin: 0 0 calc(37 * var(--u));
+  /* Closer to the logos than Figma's 37 (Caliper). */
+  margin: 0 0 calc(20 * var(--u));
   font-size: calc(19.204 * var(--u));
   font-weight: 600;
   line-height: 1.25;

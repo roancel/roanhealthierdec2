@@ -476,12 +476,14 @@ export const INSTANCES: Instance[] = [
     // Pyrex white inverse: Pyrex white with its gradient turned back over, Glass strip's own (a white strip, black about it), right through the glass.
     const white = INSTANCES[at + 2];
     INSTANCES.splice(at + 3, 0, { name: "Pyrex white inverse", set: { ...white.set, backdrop: { ...(strip.set.backdrop ?? {}), gradientRim: 0, gradientInner: 0 } } });
-    INSTANCES.splice(at + 4, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
+    // Pyrex cast: Pyrex white in uneven, hand-blown glass (after the amber bottle): the surface rippled, so light bends in odd streaks of light and dark.
+    INSTANCES.splice(at + 4, 0, { name: "Pyrex cast", set: { ...white.set, glass: { ...(white.set.glass ?? {}), wobble: 0.28, wobbleScale: 1.8, wobbleStretch: 2.5 } } });
+    INSTANCES.splice(at + 5, 0, { name: "Petri dish", set: { ...inverse.set, petri: { on: true }, roll: { ...(inverse.set.roll ?? {}), snapBand: false } } });
   }
 }
 
 // In the bar: One orb, Glass strip, its inverse, Pyrex, Pyrex white and its inverse. The rest (Petri dish too) archived.
-const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse"];
+const IN_BAR = ["One orb", "Glass strip", "Glass strip inverse", "Pyrex", "Pyrex white", "Pyrex white inverse", "Pyrex cast"];
 for (const instance of INSTANCES) if (!IN_BAR.includes(instance.name)) instance.archived = true;
 
 export function applyInstance(dials: Dials, instance: Instance) {

@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform float uWobble, uWobbleScale, uWobbleStretch, uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
   uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
@@ -494,6 +494,9 @@ export const fragment = /* glsl */ `
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
                mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  }
+  float smoothLumps(vec3 x) {
+    return 0.7 * noise3(x) + 0.3 * noise3(x * 1.9 + 3.1);
   }
   float fbm3(vec3 x) {
     return 0.5 * noise3(x) + 0.28 * noise3(x * 2.03 + 3.1) + 0.14 * noise3(x * 4.11 + 7.7) + 0.08 * noise3(x * 8.3 + 1.3);
@@ -1047,6 +1050,20 @@ export const fragment = /* glsl */ `
     // What the field highlights, through the glass: the accent, a little deeper where the glass is light.
     vec3 marked = mix(uAccent * 0.8, uAccent * 0.72, smoothstep(0.13, 0.27, lum));
     float solid = mix(uSolid, 1.0, clamp(lum * 1.1 - 0.2, 0.0, 1.0));
+    // Cast glass, not perfect glass (Glass › wobble): the surface rippled, slow lumps in it (stretched one way, as blown glass runs),
+    // so light bends a little more here and less there, and what is behind breaks into odd streaks of light and dark.
+    // Held in the glass (turned as it rolls), stronger toward the rim, where the surface is steep. Only the bending: the outline stays round.
+    vec3 nw = n;
+    vec2 wob = vec2(0.0);
+    if (uWobble > 0.0) {
+      vec3 q = transpose(uSpin[self]) * n;
+      q = vec3(q.x, q.y * uWobbleStretch, q.z) * uWobbleScale;
+      // Broad, smooth lumps only (two octaves): finer ones tear small type into squiggles, where blown glass flows.
+      vec3 w = vec3(smoothLumps(q) - 0.5, smoothLumps(q + vec3(5.2, 1.3, 2.8)) - 0.5, smoothLumps(q + vec3(1.7, 9.2, 4.1)) - 0.5) * 1.5;
+      w = uSpin[self] * w;
+      nw = normalize(n + w * uWobble * 1.6 * mix(0.35, 1.0, r));
+      wob = (nw.xy - n.xy) * o.z * 1.5;
+    }
     // The research as the glass bends it (the middle color's way), kept to draw back over the gradient (Glass › inkOver).
     vec2 overInk = vec2(0.0);
     float overRead = 0.0;
@@ -1058,7 +1075,7 @@ export const fragment = /* glsl */ `
       // Through a glass ring, a little more for blue than red, so its edges fringe.
       vec2 shift = vec2(0.0);
       if (tubeCover > 0.0) shift = (refract(tubeView, tubeNormal, 1.0 / (1.5 + (float(i) - 1.0) * 0.025)) - tubeView).xy * uHexBend * 4.0 * o.z * tubeCover * tubeFace;
-      vec2 foot = o.xy + along * f * o.z + shift;
+      vec2 foot = o.xy + along * f * o.z + shift + wob * (1.0 + (float(i) - 1.0) * 0.08);
       vec2 there = charts(foot, along * radial * px, across * round_ * px, uReveal);
       // In front of the phone, the phone is what is seen through it.
       float d = phone(foot);
@@ -1092,7 +1109,7 @@ export const fragment = /* glsl */ `
         float seen_ = 0.0;
         for (int sp = 0; sp < 5; sp++) {
           float spread = (float(i) - 1.0) + (float(sp) - 2.0) * 0.35;
-          seen_ += backdropThrough(n, o.xy + shift, o.z, uIor + spread * uEnvDispersion, i);
+          seen_ += backdropThrough(nw, o.xy + shift, o.z, uIor + spread * uEnvDispersion, i);
         }
         // Kept to the outside, if wanted: from uGradInner out, rising to full well before the rim; plain glass in the middle.
         float outer = uGradInner > 0.0 ? smoothstep(uGradInner, mix(uGradInner, 0.9, 0.65), r) : 1.0;

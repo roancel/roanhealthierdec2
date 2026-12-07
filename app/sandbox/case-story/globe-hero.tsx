@@ -61,7 +61,7 @@ export default function GlobeHero() {
       const menu = () => [...document.querySelectorAll<HTMLElement>("[data-story-nav] > *")];
       globes = createGlobes({
         stage, field: () => stage.clientHeight * 0.52, over: overRef.current!, sharp: sharpRef.current!, faint: faintRef.current!, planes, glass: glassRef.current!,
-        keepOff: () => [askRef.current!, partnersRef.current!, ...menu()],
+        keepOff: () => [askRef.current, partnersRef.current!, ...menu()].filter((el): el is HTMLElement => !!el),
       }, dials);
       stage.dataset.ready = "true";
     });
@@ -76,12 +76,13 @@ export default function GlobeHero() {
      * Once, the first time the band lands at the peek: "Built in collaboration with" fades in, then the three logos fade in one by one, left to right.
      * Once they are in, the way in shows as a circle locked to the bottom right corner, and stretches out into its pill as its words type in.
      */
-    const ask = askRef.current!;
-    const askWords = ask.querySelector<HTMLElement>("[data-ask]")!;
+    // The way in is commented out for now (Caliper): everything it did is skipped while it is away.
+    const ask = askRef.current;
+    const askWords = ask?.querySelector<HTMLElement>("[data-ask]") ?? null;
     const credit = partners.querySelector<HTMLElement>("p")!;
     const logos = [...partners.querySelectorAll<HTMLElement>("[data-logo]")];
     const pace = (el: HTMLElement) => Math.min(1.3, Math.max(0.35, el.querySelectorAll("[data-ch]").length * 0.028));
-    typeTo(askWords, 0);
+    if (askWords) typeTo(askWords, 0);
     let introAt = -1;
     let edges: number[] = [];
     let blank: boolean[] = [];
@@ -92,6 +93,8 @@ export default function GlobeHero() {
       if (introAt < 0) {
         if (track.getBoundingClientRect().top > innerHeight * 0.48 + 4) return;
         introAt = now;
+      }
+      if (introAt === now && ask && askWords) {
         // At its full width, where each letter ends, and the room after the last; then closed to a circle.
         ask.style.width = "";
         // Measured on screen while it is still scaled down out of sight, so taken back to its own size.
@@ -109,6 +112,7 @@ export default function GlobeHero() {
       // The line fades in; then each logo, one at a time, left to right; then the way in, a circle that stretches out into its pill as its words type in.
       credit.toggleAttribute("data-in", t > 0.1);
       logos.forEach((logo, k) => logo.toggleAttribute("data-in", t > LOGOS_AT + k * LOGO_GAP));
+      if (!ask || !askWords) return;
       const after = LOGOS_AT + (logos.length - 1) * LOGO_GAP + 0.5;
       const typed = (t - after - 0.55) / (pace(askWords) * 1.3);
       const stage = t < after ? "hidden" : typed <= 0 ? "dot" : "open";
@@ -173,9 +177,11 @@ export default function GlobeHero() {
         <div className={flat.plane} style={{ width: SHEET.width, height: SHEET.height }}><ResearchSheet /></div>
       </div>
       <div ref={overRef} className={flat.layer} aria-hidden="true" />
+      {/* The way in, commented out for now (Caliper).
       <a ref={askRef} href="/landing#case" className={styles.csAsk} data-pill="" data-intro="hidden" aria-label="Tell us about your case.">
         <span data-ask=""><Kerned runs={[["Tell us about your case.", -1]]} /></span>
       </a>
+      */}
       {/* The logos all white, as drawn: each pixel white, its brightness its strength. Their own, not a blend, so it holds however they are layered or faded. */}
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <filter id="cs-white" colorInterpolationFilters="sRGB">

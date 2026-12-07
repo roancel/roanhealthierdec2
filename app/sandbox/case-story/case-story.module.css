@@ -68,6 +68,50 @@
   background: #fff;
 }
 
+/* A progressive blur under the menu's left side, over how it works' white half only: stacked layers, each blurrier one masked to less of the height, so the blur deepens towards the top. */
+.csNavBlur {
+  position: absolute;
+  inset: 0 50% auto 0;
+  height: calc(126 * var(--u));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.csNav[data-end="blue"] .csNavBlur {
+  opacity: 1;
+}
+
+.csNavBlur i {
+  position: absolute;
+  inset: 0;
+}
+
+.csNavBlur i:nth-child(1) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  mask: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+}
+
+.csNavBlur i:nth-child(2) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  mask: linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%);
+}
+
+.csNavBlur i:nth-child(3) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  mask: linear-gradient(to bottom, #000 0%, #000 20%, transparent 55%);
+}
+
+.csNavBlur i:nth-child(4) {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 0.35);
+  mask: linear-gradient(to bottom, #000 0%, transparent 40%);
+}
+
 /* The links in the top left, just after the mark and centred on it: as far from the mark as from each other (the page margin, 32). */
 .csNav nav {
   position: absolute;

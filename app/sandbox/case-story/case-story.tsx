@@ -263,6 +263,8 @@ export default function CaseStory() {
   return (
     <div ref={rootRef} className={styles.csStory}>
       <header ref={navRef} className={styles.csNav} data-story-nav="" data-tone="light" data-links="false">
+        {/* Over how it works, a blur under the menu's left side, strongest at the top and gone by its foot (Caliper). */}
+        <div className={styles.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>
         <Link href="/" aria-label="Healthier home" className={styles.csMark} />
         <nav aria-label="Main">
           <a href="/landing">How it works</a>

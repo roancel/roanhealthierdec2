@@ -330,8 +330,9 @@ function ChatScreen({ full = false }: { full?: boolean }) {
   <Full.Provider value={full}>
   <div className={s.screen} data-on="">
     <i className={s.island} aria-hidden="true" />
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className={s.status} src="/case-story/chat/status.png" alt="" />
+    {/* The status bar in its two halves, the time and the battery, each smaller and further in from its side (Caliper). */}
+    <i className={`${s.status} ${s.statusTime}`} aria-hidden="true" />
+    <i className={`${s.status} ${s.statusIcons}`} aria-hidden="true" />
     <div className={s.head} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={s.back} src="/case-story/chat/back.svg" alt="" />

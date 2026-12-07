@@ -84,19 +84,33 @@
   background: #000;
 }
 
+/* The status bar, drawn as one image (1024 by 158) and shown in two halves: each at 88%, its contents 40 in from the phone's side, centred on the island,
+   the image's top rows (where its corners are marked) cut off. */
 .status {
+  --k: 0.88;
   position: absolute;
   z-index: 3;
-  /* Centred on the phone (where it was, 0.19 in, at its own size), so if the chat is drawn larger than its phone it crops evenly from both ends. */
-  left: calc(50% + 0.2345 * var(--s));
-  translate: -50%;
-  top: 0;
-  width: calc(301.689 * var(--s));
-  height: calc(50.111 * var(--s));
-  object-fit: cover;
-  object-position: bottom;
+  top: calc((15.85 + 12.05 - 90 / 158 * 50.111 * var(--k) + 20 / 158 * 50.111 * var(--k)) * var(--s));
+  width: calc(301.689 / 2 * var(--k) * var(--s));
+  height: calc(138 / 158 * 50.111 * var(--k) * var(--s));
+  background: url(/case-story/chat/status.png) no-repeat;
+  background-size: calc(301.689 * var(--k) * var(--s)) auto;
+  /* Its near-white ground lifted to white, so no box shows round either half; the black stays black. */
+  filter: brightness(1.06);
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* The time starts 118 px into the image (34.8 at full size). */
+.statusTime {
+  left: calc((40 - 34.8 * var(--k)) * var(--s));
+  background-position: left bottom;
+}
+
+/* The battery ends 89 px from the image's right (26.2 at full size). */
+.statusIcons {
+  right: calc((40 - 26.2 * var(--k)) * var(--s));
+  background-position: right bottom;
 }
 
 /* Back, and the patient's initials. */

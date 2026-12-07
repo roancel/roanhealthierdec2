@@ -207,10 +207,10 @@
 
 /* The selector, small (85%), 24 under the phone, centred. */
 .tabs {
-  --u: calc(min(100vw / 1512, 100svh / 982) * 0.85);
+  --u: calc(var(--pu) * 0.85);
   position: absolute;
   left: 50%;
-  top: calc(50% + (335 + 24) * min(100vw / 1512, 100svh / 982));
+  top: calc(50% + (335 + 24) * var(--pu));
   translate: -50%;
 }
 
@@ -312,6 +312,8 @@
 /* Behind the phone, the radial gradient from Figma: dark at the top middle, through browns and tans to cream at the foot. Its centre just above the top (2.5%), reaching
    121% of the height down and 160% of the width across. The stops as variables, for when the colours change. */
 .panel {
+  /* The phone's scale: as the page's, but on a window wider than the design (a laptop's) up to 12% larger, as there's room across; the same at 1512 by 982. */
+  --pu: min(100vw / 1512, 100svh / 982 * 1.12);
   --g0: #000000;
   --g1: #885720;
   --g2: #d4964e;
@@ -327,7 +329,7 @@
 
 /* The phone, 311 by 670, centred in the blue; rounded in Beside's proportion as on the case story (56 on 340, 16.47% of its width: 51.22 here, not Figma's 48.662) (Caliper). The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */
 .phone {
-  --u: calc(min(100vw / 1512, 100svh / 982) * 311 / (377 * 0.85));
+  --u: calc(var(--pu) * 311 / (377 * 0.85));
   position: absolute;
   left: 50%;
   top: 50%;
@@ -341,7 +343,7 @@
 
 /* Everything in the phone 5% larger, the phone itself as drawn (Caliper): the chat's unit scaled up inside it. */
 .phone > * {
-  --u: calc(min(100vw / 1512, 100svh / 982) * 311 / (377 * 0.85) * 1.05);
+  --u: calc(var(--pu) * 311 / (377 * 0.85) * 1.05);
 }
 
 /* ── The report instance's second step ───────────────────────────────────────────────────────────────── */

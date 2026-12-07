@@ -68,13 +68,16 @@
   background: #fff;
 }
 
+/* The links in the top left, just after the mark and centred on it: as far from the mark as from each other (the page margin, 32). */
 .csNav nav {
   position: absolute;
-  left: calc(555 * var(--u));
-  top: calc(56 * var(--u));
+  left: calc((32 + 58.87 + 32) * var(--u));
+  top: calc(32 * var(--u));
+  height: calc(34 * var(--u));
   display: flex;
-  gap: calc(69 * var(--u));
-  font-size: max(13px, calc(19.204 * var(--u)));
+  align-items: center;
+  gap: calc(32 * var(--u));
+  font-size: max(12px, calc(15 * var(--u)));
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1;

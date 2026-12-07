@@ -469,7 +469,7 @@ export const INSTANCES: Instance[] = [
       // Nothing about the orb on the white: no shadow under it, no glow round it (the words lose theirs too, as on any light page).
       day: { ...(pyrex.set.day ?? {}), shadow: 0 },
       roll: { ...(pyrex.set.roll ?? {}), size: 242 /* 5% smaller than the others' 255 */ },
-      glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0 },
+      glass: { ...(pyrex.set.glass ?? {}), edgeGlow: 0, gloss: 0.5, glossSoft: 0.7 /* the studio light softer and quieter (0.9, a hard disk, on Pyrex) */ },
       backdrop: { ...(pyrex.set.backdrop ?? {}), gradientDispersion: 0.022 /* a touch of the colors splitting in the gradient too, not only the words (0.012 on the others) */,
         // The white between the strips 7% taller, the strip as it was: the repeat longer (300 to 310.6), the strip's shares of it smaller to match.
         gradientScale: 310.6, stripCore: 0.0805, stripReach: 0.2463, stripSliverWidth: 0.0062 } } });

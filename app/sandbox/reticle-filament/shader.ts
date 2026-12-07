@@ -28,7 +28,7 @@ export const fragment = /* glsl */ `
   // The glass as seen: saturation and brightness; and the glow round its edge.
   uniform float uOrbSat, uOrbBright, uEdgeGlow, uEdgeGlowWidth;
   uniform float uGloss, uGlossSize, uGlossAngle, uGlossOut, uGlossRim;
-  uniform float uWobble, uWobbleScale, uWobbleStretch, uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
+  uniform float uGlossSoft, uWobble, uWobbleScale, uWobbleStretch, uGradPhase, uGradInner, uInkOver, uRimShade, uWordsOn, uEdgeHold, uWallEdge, uWallEdgeWidth;
   uniform vec3 uWallEdgeColor;
   uniform vec3 uPageInkColor;
   uniform float uWall, uWallLine, uWallDark, uWallHaze, uSoftbox, uSoftboxSize, uTexture, uTextureScale;
@@ -1233,7 +1233,8 @@ export const fragment = /* glsl */ `
       vec3 key = vec3(cos(ga) * sin(tilt), sin(ga) * sin(tilt), cos(tilt));
       float toKey = max(0.0, dot(m, key));
       float spot = 1.0 - uGlossSize * 0.06;
-      float hot = smoothstep(spot, spot + (1.0 - spot) * 0.55, toKey);
+      // Its edge feathered out from inside the spot (Glass › glossSoft): 0, a hard disk; 1, a soft glow with no edge.
+      float hot = smoothstep(spot - (1.0 - spot) * 2.5 * uGlossSoft, spot + (1.0 - spot) * mix(0.55, 1.0, uGlossSoft), toKey);
       float bloom = pow(toKey, mix(60.0, 8.0, uGlossSize));
       // A faint catch-light low on the other side, as from a fill card.
       vec3 fill = vec3(-key.x, -key.y, key.z);

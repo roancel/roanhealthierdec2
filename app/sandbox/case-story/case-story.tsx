@@ -8,23 +8,15 @@ import GlobeHero from "./globe-hero";
 import { Kerned, kern, typeTo, type Run } from "./kerning";
 import styles from "./case-story.module.css";
 
-/** The three things said first, one screen each: the words in blue are the ones that matter. */
+/** The two things said first, one screen each, two lines each: the words that matter in blue, the rest in black. -4% throughout for now, to be kerned more closely. */
 const STATEMENTS: { width: number; runs: Run[] }[] = [
   {
-    // Two lines in KTF Prima.
-    width: 1130,
-    runs: [["Ev", -4], ["e", -3], ["r", -1], ["y ", -3], ["d", -5], ["a", -4], ["y", -9], [", ", -3], ["1", -7, true], [",", -8, true], ["856", -6, true], [" new m", -3], ["e", -1], ["d", -5], ["ic", -3], ["a", -5], ["l r", -3], ["e", -2], ["se", -3], ["a", -4], ["r", -3], ["c", -4], ["h p", -3], ["a", -5], ["p", -2], ["e", -3], ["r", -2], ["s ", -3], ["a", -4], ["re p", -3], ["ubl", -4], ["i", -3], ["s", -4], ["h", -3], ["e", -2], ["d", -6], [".", -3]],
+    width: 1404,
+    runs: [["The world of medical research is\n", -4, true], ["advancing faster now than ever before.", -4]],
   },
   {
-    width: 998,
-    // "New trials and treatments start every week." The kerning of the words kept from the Figma set; "and" and "start" at the tracking round them.
-    runs: [["N", -5], ["e", -3], ["w ", -4], ["t", -3], ["r", -2], ["i", -4], ["a", -5], ["ls and t", -4], ["reat", -3], ["me", -4], ["n", -3], ["t", -5], ["s ", -4], ["st", -3], ["ar", -4], ["t ", -2], ["eve", -3, true], ["r", -1, true], ["y w", -4, true], ["e", -1, true], ["ek.", -4, true]],
-  },
-  {
-    // Two lines in KTF Prima.
-    width: 1115,
-    // "Healthier puts that world of research to work on your case." Healthier in blue. The kerning of the words kept from the Figma set; "that" and "of" at the tracking round them.
-    runs: [["H", -5, true], ["e", -3, true], ["a", -5, true], ["l", -4, true], ["t", -5, true], ["hier", -4, true], [" p", -4], ["u", -3], ["ts ", -4], ["t", -6], ["hat world of ", -4], ["r", -3], ["e", -1], ["se", -2], ["arch ", -4], ["t", -3], ["o work on your ", -4], ["c", -2], ["a", -3], ["s", -2], ["e", -3], [".", -4]],
+    width: 1404,
+    runs: [["Healthier puts ", -4, true], ["the most advanced\nresearch in the world ", -4], ["to work on your case.", -4, true]],
   },
 ];
 
@@ -78,7 +70,7 @@ const STEPS: { title: Run[][]; points: [string | Run[], string][] }[] = [
   },
 ];
 
-/** The story, top to bottom, scrolling as one page and snapping to each part: three statements stacking on one held screen, the third then over the blue band of globes, which takes the screen and spins; then how it works on another held screen. The menu stays at the top throughout; the way in docks bottom right once the blue band is in. Each part types its words in as it lands. */
+/** The story, top to bottom, scrolling as one page and snapping to each part: two statements stacking on one held screen, the second then over the blue band of globes, which takes the screen and spins; then how it works on another held screen. The menu stays at the top throughout; the way in docks bottom right once the blue band is in. Each part types its words in as it lands. */
 export default function CaseStory() {
   const navRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -86,7 +78,6 @@ export default function CaseStory() {
   const firstRef = useRef<HTMLHeadingElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
-  const secondRef = useRef<HTMLHeadingElement>(null);
   const howRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -100,31 +91,29 @@ export default function CaseStory() {
     const first = firstRef.current!;
     const stack = stackRef.current!;
     const pin = pinRef.current!;
-    const second = secondRef.current!;
     const how = howRef.current!;
     /** Where the held statements settle, set when the window or the type changes, never as it scrolls. */
     /** How far each of the first two goes up to make room for the next, set on resize. */
-    let pushes = [0, 0];
+    let pushes = [0];
     /** Which statement is in: 0, 1 or 2; and when each came in, or -1. */
     let stage = -1;
-    const stageAt = [0, -1, -1];
+    const stageAt = [0, -1];
     const settle = () => {
       const unit = Math.min(innerWidth / 1512, innerHeight / 982);
       // The first, just above the second, as the next line of one paragraph would be: a line's height from its last baseline to the second's capitals.
-      const size = 77.344 * unit;
+      const size = 71 * unit;
       const g = document.createElement("canvas").getContext("2d")!;
       g.font = `800 ${size}px "KTF Prima"`;
       const cap = g.measureText("H").actualBoundingBoxAscent;
       // Between statements, nearly two lines: from one's last baseline to the next's first, 1.9 times the line height.
-      const gap = 1.9 * 72.394 * unit - cap;
-      pushes = [first.offsetHeight + gap, second.offsetHeight + gap];
+      const gap = 1.9 * 71 * 0.936 * unit - cap;
+      pushes = [first.offsetHeight + gap];
       stage = -1;
     };
     settle();
     const sizes = new ResizeObserver(settle);
     sizes.observe(lock);
     sizes.observe(first);
-    sizes.observe(second);
     addEventListener("resize", settle);
     // Once KTF Prima is in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
     Promise.allSettled(['900 121px "KTF Prima"', '700 26px "KTF Prima"', '500 18px "KTF Prima"'].map((font) => document.fonts.load(font))).then(() => kern(root));
@@ -180,11 +169,11 @@ export default function CaseStory() {
       if (Math.abs(scrollY - lastY) > 0.5) lastY = scrollY;
       // The statements: once the page is a third of the way to the next snap, what was said is pushed up and greyed, together, and anything older pushed on up and faded out.
       const into = -stack.getBoundingClientRect().top;
-      const next = into > h * 1.3 ? 2 : into > h * 0.3 ? 1 : 0;
+      const next = into > h * 0.3 ? 1 : 0;
       if (next !== stage) {
-        for (let k = 1; k <= 2; k++) if ((k <= next) !== (stageAt[k] >= 0)) stageAt[k] = k <= next ? now : -1;
+        for (let k = 1; k <= 1; k++) if ((k <= next) !== (stageAt[k] >= 0)) stageAt[k] = k <= next ? now : -1;
         stage = next;
-        [first, second].forEach((el, k) => {
+        [first].forEach((el, k) => {
           const back = Math.max(0, stage - k);
           const up = pushes.slice(k, k + back).reduce((a, b) => a + b, 0);
           el.style.transform = up ? `translateY(${-up.toFixed(1)}px)` : "";
@@ -192,8 +181,8 @@ export default function CaseStory() {
           el.toggleAttribute("data-pushed", back > 0);
         });
       }
-      // Once the page leaves the third for the band, the first two go, quickly.
-      pin.toggleAttribute("data-gone", into > h * 2.04);
+      // Once the page leaves the second for the band, the first goes, quickly.
+      pin.toggleAttribute("data-gone", into > h * 1.04);
       if (rushAt >= 0) {
         for (const part of parts) if (part.started >= 0 && rushAt - part.started > 400) part.skip += 1000;
         rushAt = -1;
@@ -201,7 +190,7 @@ export default function CaseStory() {
       for (const part of parts) {
         const r = part.part.getBoundingClientRect();
         // Landed: most of it in view. Gone: none of it, so its headline types again next time.
-        // The second and third land only once what was said has been pushed into place, and are gone as soon as it comes back.
+        // The second lands only once the first has been pushed into place, and is gone as soon as it comes back.
         const shown = part.gate ? (stageAt[part.gate] >= 0 ? (now - stageAt[part.gate] > PUSH ? h : 0.5) : 0) : Math.min(r.bottom, h) - Math.max(r.top, 0);
         if (part.started < 0 && shown > Math.min(part.gate ? h : r.height, h) * 0.8) {
           part.started = now;
@@ -248,7 +237,7 @@ export default function CaseStory() {
         pill.toggleAttribute("data-away", below < h - 24 && how.getBoundingClientRect().top > h * 0.5);
       }
 
-      // The menu: light or dark for whatever is under it, and its links in from the third statement on.
+      // The menu: light or dark for whatever is under it, and its links in from the second statement on.
       const edge = nav.querySelector("nav")!.getBoundingClientRect().bottom;
       // Only the page's own tones: the research drawn in the band (hidden from readers) marks its own colours with data-tone too.
       const under = [...root.querySelectorAll<HTMLElement>("[data-tone='light'], [data-tone='blue']")].filter((el) => {
@@ -257,7 +246,7 @@ export default function CaseStory() {
         return r.top <= edge && r.bottom > edge;
       }).at(-1);
       nav.dataset.tone = under?.dataset.tone ?? "light";
-      nav.dataset.links = String(into > h * 1.5);
+      nav.dataset.links = String(into > h * 0.5);
     };
     frame = requestAnimationFrame(tick);
     return () => {
@@ -285,27 +274,22 @@ export default function CaseStory() {
         </div>
       </header>
 
-      {/* The three statements on one held screen, three snaps long. Each snap pushes what was said up and greys it, all in one move, and the next types in where it was.
-          The third is on its own layer, sticky, so the blue band coming up under it pushes it up; the first two fade as that starts. */}
-      <div ref={stackRef} className={styles.csTrack} data-tone="light" style={{ height: "300svh" }}>
+      {/* The two statements on one held screen, two snaps long. The snap pushes the first up and greys it, and the second types in where it was.
+          The second is on its own layer, sticky, so the blue band coming up under it pushes it up; the first fades as that starts. */}
+      <div ref={stackRef} className={styles.csTrack} data-tone="light" style={{ height: "200svh" }}>
         <div ref={pinRef} className={styles.csPin} data-tone="light">
           <div className={styles.csLayer} data-part="">
             <h2 ref={firstRef} className={styles.csStatement} data-type="" style={{ width: `calc(${STATEMENTS[0].width} * var(--u))` }}>
               <Kerned runs={STATEMENTS[0].runs} />
             </h2>
           </div>
-          <div className={styles.csLayer} data-part="" data-gate="1">
-            <h2 ref={secondRef} className={styles.csStatement} data-type="" style={{ width: `calc(${STATEMENTS[1].width} * var(--u))` }}>
-              <Kerned runs={STATEMENTS[1].runs} />
-            </h2>
-          </div>
         </div>
-        <div className={styles.csThirdLayer} data-part="" data-gate="2">
-          <h2 ref={lockRef} className={`${styles.csStatement} ${styles.csThird}`} data-type="" style={{ width: `calc(${STATEMENTS[2].width} * var(--u))` }}>
-            <Kerned runs={STATEMENTS[2].runs} />
+        <div className={styles.csThirdLayer} data-part="" data-gate="1">
+          <h2 ref={lockRef} className={`${styles.csStatement} ${styles.csThird}`} data-type="" style={{ width: `calc(${STATEMENTS[1].width} * var(--u))` }}>
+            <Kerned runs={STATEMENTS[1].runs} />
           </h2>
         </div>
-        {[0, 1, 2].map((i) => <div key={i} className={styles.csStop} style={{ top: `${i * 100}svh` }} />)}
+        {[0, 1].map((i) => <div key={i} className={styles.csStop} style={{ top: `${i * 100}svh` }} />)}
       </div>
 
       <GlobeHero />

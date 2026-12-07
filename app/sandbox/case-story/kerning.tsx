@@ -4,20 +4,20 @@ import type { ReactNode } from "react";
  * The headlines as kerned in Figma: runs of text, each with its letter spacing in percent of the type size, and blue where marked.
  * "\n" is a line break as set there.
  */
-export type Run = [text: string, tracking: number, blue?: true];
+export type Run = [text: string, tracking: number, mark?: true | "dim"];
 
 /**
  * Every letter its own span, so each can carry its own spacing and be typed in on its own.
  * A browser drops the font's pair kerning wherever one span meets another, so once the font is in, kern() measures each pair as the font sets it and adds that back.
  */
 export function Kerned({ runs }: { runs: Run[] }) {
-  const letters = runs.flatMap(([text, tracking, blue]) => [...text].map((c) => ({ c, tracking, blue: !!blue })));
+  const letters = runs.flatMap(([text, tracking, mark]) => [...text].map((c) => ({ c, tracking, blue: mark === true, dim: mark === "dim" })));
   const out: ReactNode[] = [];
-  letters.forEach(({ c, tracking, blue }, i) => {
+  letters.forEach(({ c, tracking, blue, dim }, i) => {
     if (c === "\n") out.push(<br key={i} />);
     else
       out.push(
-        <span key={i} data-ch="" data-t={tracking} data-blue={blue || undefined} style={{ letterSpacing: `${tracking / 100}em` }}>
+        <span key={i} data-ch="" data-t={tracking} data-blue={blue || undefined} data-dim={dim || undefined} style={{ letterSpacing: `${tracking / 100}em` }}>
           {c}
         </span>,
       );

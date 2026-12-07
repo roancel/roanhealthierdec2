@@ -483,7 +483,7 @@ export function mountReticleControls(onReplay: () => void) {
     bevel: [0.035, 0, 0.2, 0.005] as Dial,
     ior: [1.5, 1, 2.3, 0.01] as Dial,
     /** The field: its research faint, bright under the lens, magnified there, and its size on the plane. */
-    faint: [0.07, 0, 0.4, 0.005] as Dial,
+    faint: [0.11, 0, 0.4, 0.005] as Dial,
     reveal: [0.85, 0, 1, 0.01] as Dial,
     magnify: [1.25, 1, 3, 0.01] as Dial,
     fieldScale: [1, 0.3, 3, 0.01] as Dial,

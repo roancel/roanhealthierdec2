@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
+import Link from "next/link";
+import PhoneScreens from "../phone-screens";
+import { Kerned, kern, type Run } from "../kerning";
+import cs from "../case-story.module.css";
+import s from "./how.module.css";
+
+/** "How it works:", in grey, its letter spacing as set in Figma (2084:8300): px at 133, given here in percent of the size. */
+const LABEL: Run[] = [["How ", -8], ["i", -6], ["t w", -8], ["o", -7], ["rks", -6], [":", -6]];
+
+/**
+ * Each step's headline under the label. The first as kerned in Figma; the other two at the headline's own -7%.
+ * "\n" is a line break as set there.
+ */
+const TITLES: Run[][] = [
+  [["T", -12], ["e", -7], ["l", -9], ["l ", -7], ["u", -7], ["s ", -7], ["a", -8], ["b", -5], ["o", -7], ["u", -6], ["t\ny", -7], ["o", -7], ["u", -9], ["r ", -7], ["c", -5], ["as", -7], ["e", -8], [".", -7]],
+  // Two lines each, as the first: at 133 only two fit over the cards, so their words cut down to what fits the headline's 807.8.
+  [["Your report,\nin 24 hours.", -7]],
+  [["We guide you\nevery step.", -7]],
+];
+
+/** The two cards under each headline: their heading and what's said under it. Icons as drawn for the first step, kept for all three. */
+const CARDS: [string, string][][] = [
+  [
+    ["Link your EHR.", "You can sign in through portals like MyChart, or upload files and photos."],
+    ["Understand your case.", "We’ll deliver you a plain language summary of your care timeline, with any relevant callouts."],
+  ],
+  [
+    ["See new options.", "Your whole record is researched against the latest studies, treatments, trials, and guidance."],
+    ["Checked for safety.", "Every report is vetted and checked against your records before it reaches you."],
+  ],
+  [
+    ["Clear guidance.", "We’ll give you plain language questions to ask your clinician, and help you understand your case."],
+    ["Up-to-date research.", "Every week, Healthier updates you with new relevant research, trials, and clinical guidance."],
+  ],
+];
+
+/** Each card's icon as exported from Figma (at its own size), and the space under its heading, as set there: 126 in the first, 124 in the second. */
+const CARD_AT = [
+  { icon: "/case-story/how/user-follow.svg", width: 31.6145, gap: 126 },
+  { icon: "/case-story/how/document-multiple.svg", width: 32, gap: 124 },
+];
+
+/**
+ * How it works, a screen per step on the left, snapping, each its headline and two cards; the phone held in the blue on the right, its chat moving on with the step.
+ * As in Figma (2084:8208), but for the headline, which sits under the menu rather than at the top.
+ */
+export default function HowItWorks() {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    html.style.scrollSnapType = "y mandatory";
+    // Once the head's faces are in, each pair of letters kerned as the font sets it, on top of the spacing from Figma.
+    Promise.allSettled(['900 133px "HIW Head"', '700 28px "Circular XX"'].map((font) => document.fonts.load(font, "How:’"))).then(() => kern(rootRef.current!));
+    return () => {
+      html.style.removeProperty("scroll-snap-type");
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className={`${cs.csStory} ${s.how}`}>
+      <header className={cs.csNav} data-tone="light" data-links="true" data-end="blue">
+        <div className={cs.csNavBlur} aria-hidden="true"><i /><i /><i /><i /></div>
+        <Link href="/" aria-label="Healthier home" className={cs.csMark} />
+        <nav aria-label="Main">
+          <a href="/landing">How it works</a>
+          <a href="/landing">What you get</a>
+          <a href="/landing">FAQ</a>
+        </nav>
+        <div className={cs.csNavEnd}>
+          <a href="/landing">Log in</a>
+          <a href="/landing#case" className={cs.csStart}>Get started</a>
+        </div>
+      </header>
+
+      <main className={s.grid} aria-label="How it works">
+        <div className={s.steps}>
+          {TITLES.map((title, i) => (
+            <section key={i} className={s.step} data-how-step="">
+              <h2 className={s.head}>
+                <span className={s.label}>
+                  <Kerned runs={LABEL} />
+                </span>
+                <br />
+                <Kerned runs={title} />
+              </h2>
+              <div className={s.cards}>
+                {CARDS[i].map(([heading, body], c) => (
+                  <article key={c} className={s.card} style={{ "--gap": CARD_AT[c].gap } as CSSProperties}>
+                    <div className={s.cardTop}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={CARD_AT[c].icon} alt="" width={CARD_AT[c].width} height={32} className={s.icon} style={{ "--w": CARD_AT[c].width } as CSSProperties} />
+                      <h3>{heading}</h3>
+                    </div>
+                    <p>{body}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className={s.panelCol}>
+          <div className={s.panel}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/case-story/how/bg.png" alt="" className={s.bg} />
+            <div className={s.phone}>
+              <PhoneScreens />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

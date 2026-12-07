@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Document--multiple-01">
+<g id="Vector">
+<path d="M4 6H2V26H4V6Z" fill="black"/>
+<path d="M8 4H6V28H8V4Z" fill="black"/>
+<path d="M26 22H14V24H26V22Z" fill="black"/>
+<path d="M26 16H14V18H26V16Z" fill="black"/>
+<path d="M29.7 9.3L22.7 2.3C22.5 2.1 22.3 2 22 2H12C10.9 2 10 2.9 10 4V28C10 29.1 10.9 30 12 30H28C29.1 30 30 29.1 30 28V10C30 9.7 29.9 9.5 29.7 9.3ZM22 4.4L27.6 10H22V4.4ZM28 28H12V4H20V10C20 11.1 20.9 12 22 12H28V28Z" fill="black"/>
+</g>
+</g>
+</svg>

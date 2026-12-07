@@ -1,0 +1,168 @@
+/* The headline's face: Circular XX ExtraBlack, its colon from ABC Diatype Rounded as in Figma (the trial has none), any other mark it lacks from Circular Std Black.
+   Declared in that order: the later a face, the sooner it's chosen for its characters. */
+@font-face {
+  font-family: "HIW Head";
+  src: url("/fonts/CircularXXTrial-ExtraBlack.otf") format("opentype");
+  font-weight: 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "HIW Head";
+  src: url("/fonts/CircularStd-Black.otf") format("opentype");
+  font-weight: 900;
+  font-display: block;
+  unicode-range: U+21-2B, U+3B-40, U+5B-60, U+7B-7E, U+A1-BF, U+2013-2014, U+2018, U+201A-201E, U+2020-2022, U+2030;
+}
+
+@font-face {
+  font-family: "HIW Head";
+  src: url("/fonts/ABCDiatypeRoundedPlusVariable-Trial.ttf") format("truetype");
+  /* 900 exactly, as the others: a face given a range of weights is matched apart from them, and never reached. */
+  font-weight: 900;
+  font-variation-settings: "wght" 900;
+  font-display: block;
+  unicode-range: U+3A;
+}
+
+/* Everything in Figma's px at 1512 by 982, by --u (from the case story: one px there, scaled to fit the window). */
+.how {
+  min-height: 100svh;
+}
+
+/* The steps on the left; the blue half, 595 wide, on the right. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr calc(595 * var(--u));
+}
+
+.steps {
+  grid-area: 1 / 1;
+}
+
+.step {
+  position: relative;
+  height: 100svh;
+  scroll-snap-align: start;
+}
+
+/* The headline: 133 ExtraBlack, leading 0.8, trimmed to its capitals and baseline as in Figma; "How it works:" in grey, the rest in black.
+   At 32 from the left as there; its capitals 32 under the menu's mark (32 + 34 + 32), where Figma had them at 39. */
+.head {
+  position: absolute;
+  left: calc(32 * var(--u));
+  top: calc(98 * var(--u));
+  width: calc(807.819 * var(--u));
+  margin: 0;
+  font: 900 calc(133 * var(--u)) / 0.8 "HIW Head", sans-serif;
+  letter-spacing: -0.07em;
+  color: #000;
+  text-box: trim-both cap alphabetic;
+  word-break: break-word;
+}
+
+.label {
+  color: #8f8e83;
+}
+
+/* The two cards, side by side, 24 apart, at 651 from the top: as tall as the taller one. */
+.cards {
+  position: absolute;
+  left: calc(32 * var(--u));
+  top: calc(651 * var(--u));
+  width: calc(742 * var(--u));
+  display: flex;
+  align-items: stretch;
+  gap: calc(24 * var(--u));
+}
+
+.card {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--gap) * var(--u));
+  padding: calc(24 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #f5f5f5;
+  overflow: clip;
+}
+
+.cardTop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+  width: 100%;
+}
+
+.icon {
+  display: block;
+  width: calc(var(--w) * var(--u));
+  height: calc(32 * var(--u));
+}
+
+/* Heading: Circular XX Bold 28, leading 1, -1.12 (-4%). */
+.card h3 {
+  width: 100%;
+  margin: 0;
+  font: 700 calc(28 * var(--u)) / 1 "Circular XX", sans-serif;
+  letter-spacing: -0.04em;
+  color: #000;
+  text-box: trim-both cap alphabetic;
+  word-break: break-word;
+}
+
+/* Under it: Circular XX Book 18, leading 1.2, -0.36 (-2%), black at 60%. */
+.card p {
+  width: 100%;
+  margin: 0;
+  font: 400 calc(18 * var(--u)) / 1.2 "Circular XX", sans-serif;
+  letter-spacing: -0.02em;
+  color: #000;
+  opacity: 0.6;
+  text-box: trim-both cap alphabetic;
+  word-break: break-word;
+}
+
+/* The blue half: #1f84ff under the photograph, blurred as there, held while the steps scroll by. */
+.panelCol {
+  grid-area: 1 / 2;
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: #1f84ff;
+}
+
+/* The photograph, 884.29 by 1184.32, centred 41.65 left of the middle and 0.32 above it, blurred 15.697. */
+.bg {
+  position: absolute;
+  left: calc(50% - 41.65 * var(--u));
+  top: calc(50% - 0.32 * var(--u));
+  width: calc(884.291 * var(--u));
+  height: calc(1184.318 * var(--u));
+  max-width: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  filter: blur(calc(15.697 * var(--u)));
+  pointer-events: none;
+}
+
+/* The phone, 311 by 670, rounded 48.662, centred in the blue. The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */
+.phone {
+  --u: calc(min(100vw / 1512, 100svh / 982) * 311 / (377 * 0.85));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(377 * 0.85 * var(--u));
+  height: calc(670 * 377 * 0.85 / 311 * var(--u));
+  transform: translate(-50%, -50%);
+  border-radius: calc(48.662 * 377 * 0.85 / 311 * var(--u));
+  overflow: hidden;
+  background: #fff;
+}

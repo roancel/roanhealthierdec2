@@ -221,7 +221,8 @@
   width: calc(742 * var(--u));
   display: flex;
   align-items: stretch;
-  gap: calc(24 * var(--u));
+  /* 16 apart (Caliper). */
+  gap: calc(16 * var(--u));
 }
 
 .card {

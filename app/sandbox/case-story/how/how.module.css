@@ -630,6 +630,11 @@
   opacity: 0;
 }
 
+/* Its second half, qualify for a clinical trial., in the dim brown (Figma 2110:10443). */
+.aliceHead [data-dim] {
+  color: var(--dim);
+}
+
 .alice:not([data-step="0"]) .aliceHead:not(.aliceShort) {
   opacity: 0;
 }

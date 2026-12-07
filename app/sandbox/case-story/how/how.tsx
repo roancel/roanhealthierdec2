@@ -37,12 +37,12 @@ const HERO: Run[][] = [
   ],
 ];
 
-/** Alice's headline, as kerned in Figma: whole (2110:10327), then cut to its first words, dimmed, once her story starts (2110:10364). */
+/** Alice's headline, as kerned in Figma: whole, its second half in the dim brown (2110:10443), then cut to its first words, dimmed, once her story starts (2110:10364). */
 const ALICE_HEAD: Run[] = [
   ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],
   ["he", -7], ["l", -9], ["p", -6], ["e", -5], ["d ", -8], ["A", -5], ["l", -8], ["i", -7], ["c", -6], ["e\n", -8],
-  ["q", -8], ["u", -7], ["al", -8], ["i", -6], ["f", -1], ["y ", -7], ["f", -6], ["or\n", -7],
-  ["a c", -7], ["lin", -8], ["i", -7], ["c", -5], ["al t", -7], ["r", -5], ["ial.", -7],
+  ["q", -8, "dim"], ["u", -7, "dim"], ["al", -8, "dim"], ["i", -6, "dim"], ["f", -1, "dim"], ["y ", -7, "dim"], ["f", -6, "dim"], ["or\n", -7, "dim"],
+  ["a c", -7, "dim"], ["lin", -8, "dim"], ["i", -7, "dim"], ["c", -5, "dim"], ["al t", -7, "dim"], ["r", -5, "dim"], ["ial.", -7, "dim"],
 ];
 const ALICE_SHORT: Run[] = [
   ["H", -8], ["e", -6], ["a", -8], ["l", -6], ["t", -7], ["h", -8], ["ie", -7], ["r\n", -8],

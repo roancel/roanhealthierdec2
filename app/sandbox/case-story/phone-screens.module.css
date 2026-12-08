@@ -1,28 +1,28 @@
 /* The phone's screens, as built in Figma (2077:482) at 301.6 wide: every length here in its px, scaled to the phone (320.45 wide at --u). */
 
 @font-face {
-  font-family: "Circular XX";
+  font-family: var(--phone-face, "Circular XX");
   src: url("/fonts/KMRMelangeGrotesk-Regular.otf") format("opentype");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Circular XX";
+  font-family: var(--phone-face, "Circular XX");
   src: url("/fonts/KMRMelangeGrotesk-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Circular XX";
+  font-family: var(--phone-face, "Circular XX");
   src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Circular XX";
+  font-family: var(--phone-face, "Circular XX");
   src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
@@ -141,9 +141,9 @@
   width: calc(41.302 * var(--s));
   height: calc(41.302 * var(--s));
   border-radius: 50%;
-  background: rgb(0 144 248 / 0.2);
-  color: #0090f8;
-  font: 500 calc(12.8 * var(--s)) / 1 "Circular XX", sans-serif;
+  background: rgb(from var(--phone-accent, #0090f8) r g b / 0.2);
+  color: var(--phone-accent, #0090f8);
+  font: 500 calc(12.8 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
@@ -185,7 +185,7 @@
 .headline {
   margin: 0;
   width: calc(264.8 * var(--s));
-  font: 700 calc(25.6 * var(--s)) / 1.05 "Circular XX", sans-serif;
+  font: 700 calc(25.6 * var(--s)) / 1.05 var(--phone-face, "Circular XX"), sans-serif;
   /* -1% tighter than it was (Caliper). */
   letter-spacing: -0.04em;
   /* Lines in a balanced rag (Caliper). */
@@ -194,7 +194,7 @@
 }
 
 .blue {
-  color: #0090f8;
+  color: var(--phone-ink, #0090f8);
 }
 
 .dim {
@@ -206,7 +206,7 @@
   position: relative;
   width: calc(222.277 * var(--s));
   /* 1.2, tighter than Figma's 1.3 (Caliper). */
-  font: 400 calc(12.766 * var(--s)) / 1.2 "Circular XX", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.2 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
 }
@@ -289,18 +289,18 @@
 
 .cardHead b,
 .quote {
-  font: 500 calc(12.8 * var(--s)) / 1 "Circular XX", sans-serif;
+  font: 500 calc(12.8 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
 
 /* A card's title the size of the brief's, Your treatment options (Caliper). */
 .cardHead b {
-  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
 }
 
 .cardHead small {
-  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   opacity: 0.5;
   text-box: trim-both cap alphabetic;
 }
@@ -328,7 +328,7 @@
   display: flex;
   align-items: center;
   gap: calc(7.509 * var(--s));
-  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   white-space: nowrap;
 }
 
@@ -347,7 +347,7 @@
   border-radius: calc(38.4 * var(--s));
   background: #000;
   color: #fff;
-  font: 500 calc(12.766 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(12.766 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -388,9 +388,9 @@
   padding: calc(10.4 * var(--s));
   text-box: trim-both cap alphabetic;
   border-radius: calc(16 * var(--s));
-  background: #0090f8;
+  background: var(--phone-accent, #0090f8);
   color: #fff;
-  font: 400 calc(11.2 * var(--s)) / 1.2 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.2 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: 0.02em;
   max-width: calc(220 * var(--s));
   text-wrap: balance;
@@ -428,7 +428,7 @@
   height: calc(36 * var(--s));
   border-radius: calc(10.4 * var(--s));
   background: #fff;
-  font: 500 calc(16 * var(--s)) / 1 "Circular XX", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
@@ -441,20 +441,20 @@
 
 .trialCopy b,
 .paper b {
-  font: 500 calc(12.8 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(12.8 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
 
 .trialCopy small {
-  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   color: rgb(0 0 0 / 0.5);
   text-box: trim-both cap alphabetic;
 }
 
 .trialCopy em {
   font-style: normal;
-  color: #0090f8;
+  color: var(--phone-ink, #0090f8);
 }
 
 /* Research found: where from and when, the source, the study, and what it found. */
@@ -469,9 +469,9 @@
 }
 
 .paper small {
-  font: 500 calc(8 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: 0.02em;
-  color: #0090f8;
+  color: var(--phone-ink, #0090f8);
   text-box: trim-both cap alphabetic;
 }
 
@@ -481,7 +481,7 @@
 
 .paper p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -514,7 +514,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(7.509 * var(--s));
-  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   white-space: nowrap;
   transition: color 200ms ease;
 }
@@ -686,7 +686,7 @@
   background: none;
   /* Those not showing: a lighter blue, lower in contrast. */
   color: rgb(255 255 255 / 0.55);
-  font: 600 max(12px, calc(14 * var(--u))) / 1 "Circular XX", sans-serif;
+  font: 600 max(12px, calc(14 * var(--u))) / 1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
@@ -766,7 +766,7 @@
 
 /* Send: an arrow up on blue, faint until there's something to send. */
 .barSend {
-  background: #0090f8;
+  background: var(--phone-accent, #0090f8);
   opacity: 0.35;
   transition: opacity 150ms var(--ease-out);
 }
@@ -788,7 +788,7 @@
   flex: 1 0 0;
   min-width: 0;
   overflow: hidden;
-  font: 400 calc(11.2 * var(--s)) / 1.2 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.2 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: 0.02em;
   color: #000;
   white-space: nowrap;
@@ -814,7 +814,7 @@
   height: 1.1em;
   margin-left: calc(1 * var(--s));
   vertical-align: -0.2em;
-  background: #0090f8;
+  background: var(--phone-accent, #0090f8);
 }
 
 /* ------------------------------------------------------------ the one chat */
@@ -858,12 +858,12 @@
 }
 
 .file b {
-  font: 500 calc(9.762 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   text-box: trim-both cap alphabetic;
 }
 
 .file small {
-  font: 500 calc(8 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   color: rgb(0 0 0 / 0.5);
   text-box: trim-both cap alphabetic;
 }
@@ -875,16 +875,16 @@
   width: calc(22.4 * var(--s));
   height: calc(27.2 * var(--s));
   border-radius: calc(4.8 * var(--s));
-  background: rgb(0 144 248 / 0.14);
-  color: #0090f8;
-  font: 500 calc(6.4 * var(--s)) / 1 "Circular XX", sans-serif;
+  background: rgb(from var(--phone-accent, #0090f8) r g b / 0.14);
+  color: var(--phone-accent, #0090f8);
+  font: 500 calc(6.4 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   font-style: normal;
   letter-spacing: 0.04em;
 }
 
 /* The blue button, and the press on it. */
 .pillBlue {
-  background: #0090f8;
+  background: var(--phone-accent, #0090f8);
 }
 
 /* A button Janet taps: its press, released snappily; a touch under her thumb; a ring as it goes; its words swapped for what it's doing, then that it's done. */
@@ -982,7 +982,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 calc(2 * var(--s)) rgb(0 144 248 / 0.45);
+  box-shadow: 0 0 0 calc(2 * var(--s)) rgb(from var(--phone-accent, #0090f8) r g b / 0.45);
   opacity: 0;
   pointer-events: none;
 }
@@ -1015,7 +1015,7 @@
 .lab > div {
   display: flex;
   justify-content: space-between;
-  font: 500 calc(9.762 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(9.762 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
 }
 
 .lab dt,
@@ -1029,14 +1029,14 @@
 }
 
 .lab dd.flag {
-  color: #0090f8;
+  color: var(--phone-accent, #0090f8);
 }
 
 .labNote {
   width: 100%;
   margin: calc(4 * var(--s)) 0 calc(6.4 * var(--s));
   padding: 0 calc(19.2 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1059,14 +1059,14 @@
 
 .kicker,
 .brief li small {
-  font: 500 calc(8 * var(--s)) / 1.25 "Circular XX", sans-serif;
+  font: 500 calc(8 * var(--s)) / 1.25 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: 0.02em;
-  color: #0090f8;
+  color: var(--phone-ink, #0090f8);
   text-box: trim-both cap alphabetic;
 }
 
 .brief > b {
-  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
@@ -1091,7 +1091,7 @@
 
 .brief li p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -1120,7 +1120,7 @@
 
 .question p {
   margin: 0;
-  font: 500 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 500 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -1135,7 +1135,7 @@
 /* The size of the brief's title, Your treatment options (Caliper). */
 .share .quote {
   width: 100%;
-  font: 500 calc(16 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(16 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.03em;
 }
 
@@ -1143,7 +1143,7 @@
   width: 100%;
   padding: 0 calc(19.2 * var(--s));
   margin-bottom: calc(6.4 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1157,7 +1157,7 @@
   display: flex;
   justify-content: center;
   padding: 80px 24px 120px;
-  background: #209ef7;
+  background: var(--phone-accent, #209ef7);
 }
 
 /* The phone grown to hold all of it: nothing clipped, nothing waiting to come in. */
@@ -1197,9 +1197,9 @@
   content: attr(data-label);
   align-self: stretch;
   padding-top: calc(8 * var(--s));
-  border-top: 1px dashed rgb(0 144 248 / 0.5);
-  color: #0090f8;
-  font: 500 calc(8 * var(--s)) / 1 "Circular XX", sans-serif;
+  border-top: 1px dashed rgb(from var(--phone-accent, #0090f8) r g b / 0.5);
+  color: var(--phone-accent, #0090f8);
+  font: 500 calc(8 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1217,7 +1217,7 @@
 
 .trace .quote {
   padding: 0;
-  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
 }
@@ -1276,7 +1276,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(8 * var(--s));
-  font: 400 calc(12.766 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
   text-wrap: balance;
@@ -1330,7 +1330,7 @@
 }
 
 .connectTitle {
-  font: 500 calc(19.2 * var(--s)) / 1.1 "Circular XX", sans-serif;
+  font: 500 calc(19.2 * var(--s)) / 1.1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.03em;
   text-box: trim-both cap alphabetic;
 }
@@ -1344,7 +1344,7 @@
   border-radius: calc(12.8 * var(--s));
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
   color: rgb(0 0 0 / 0.45);
-  font: 400 calc(11.2 * var(--s)) / 1 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -1518,7 +1518,7 @@
 .briefNote {
   margin-top: 0;
   margin-bottom: calc(9.6 * var(--s));
-  font: 400 calc(11.2 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(11.2 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: rgb(30 30 30 / 0.6);
   text-wrap: balance;
@@ -1581,16 +1581,16 @@
 /* The brief's section heads, larger and in Circular, as the page's card heads (Bold, -4%) (Caliper). */
 .reportFound b,
 .report .brief > b {
-  font: 700 calc(19.2 * var(--s)) / 1 "Circular XX", sans-serif;
+  font: 700 calc(19.2 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.04em;
   text-box: trim-both cap alphabetic;
   /* In the brief's blue (Caliper). */
-  color: #0090f8;
+  color: var(--phone-ink, #0090f8);
 }
 
 /* The brief's headline: black only, larger, ExtraBlack (Caliper); Circular XX at its heaviest where the head face isn't loaded. */
 .report .headline {
-  font: 900 calc(32 * var(--s)) / 0.95 "HIW Head", "Circular XX", sans-serif;
+  font: 900 calc(32 * var(--s)) / 0.95 var(--phone-head, "HIW Head", "Circular XX"), sans-serif;
   letter-spacing: -0.05em;
   color: #000;
 }
@@ -1602,7 +1602,7 @@
 
 .reportFound p {
   margin: 0;
-  font: 400 calc(12.766 * var(--s)) / 1.3 "Circular XX", sans-serif;
+  font: 400 calc(12.766 * var(--s)) / 1.3 var(--phone-face, "Circular XX"), sans-serif;
   letter-spacing: -0.01em;
   color: #1e1e1e;
   text-wrap: pretty;
@@ -1611,8 +1611,8 @@
 /* A source cited: its number raised, small, in the blue. */
 .cite {
   margin-left: calc(1.5 * var(--s));
-  font: 500 calc(7.6 * var(--s)) / 1 "Circular XX", sans-serif;
-  color: #0090f8;
+  font: 500 calc(7.6 * var(--s)) / 1 var(--phone-face, "Circular XX"), sans-serif;
+  color: var(--phone-ink, #0090f8);
   vertical-align: super;
 }
 

@@ -6,10 +6,37 @@
   font-display: block;
 }
 
+/* The phone in ABC Diatype: Regular, Medium, and Bold for anything bolder. */
+@font-face {
+  font-family: "Phone Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phone Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phone Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-display: swap;
+}
+
 /* Everything in Figma's px at 1512 by 982, by --u (from the case story: one px there, scaled to fit the window). */
 .how {
   /* The headlines' size: English Egyptian, all capitals and wide, at 82 rather than Circular's 133, so its widest lines keep to their columns as there; its lines a little more open (0.9), as capitals fill them. */
   --head: calc(82 * var(--u));
+  /* The phone in Diatype, its headline too, and in black and grey alone: what was blue, black where it's filled or flagged, grey where it's the lighter half of a two-tone line; its tints grey. */
+  --phone-face: "Phone Diatype";
+  --phone-head: "Phone Diatype";
+  --phone-accent: #000;
+  --phone-ink: #8c8c8c;
   min-height: 100svh;
 }
 

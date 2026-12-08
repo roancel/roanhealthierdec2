@@ -1,8 +1,8 @@
-/* This instance's headlines in English Egyptian, its one cut (Regular) given as the weight they ask for, so none is made bolder than drawn. */
+/* The site's one face: English Egyptian (trial), its one cut, all capitals. */
 @font-face {
-  font-family: "HIE Head";
+  font-family: "English Egyptian";
   src: url("/fonts/EnglishEgyptianTRIAL-Regular.otf") format("opentype");
-  font-weight: 900;
+  font-weight: 400;
   font-display: block;
 }
 
@@ -28,624 +28,224 @@
   font-display: swap;
 }
 
-/* Everything in Figma's px at 1512 by 982, by --u (from the case story: one px there, scaled to fit the window). */
-.how {
-  /* The headlines' size: English Egyptian, all capitals and wide, at 82 rather than Circular's 133, so its widest lines keep to their columns as there; its lines a little more open (0.9), as capitals fill them. */
-  --head: calc(82 * var(--u));
-  /* The phone in Diatype, its headline too, and in black and grey alone: what was blue, black where it's filled or flagged, grey where it's the lighter half of a two-tone line; its tints grey. */
+/* As laid out in Figma (2131:331): each screen 1512 by 834.7 there, so a px there is --u here, the screen scaled to fit the window.
+   Every word in English Egyptian, black, tracked 1%, at 1.25, trimmed to its capitals and baseline. */
+.site {
+  --u: min(100vw / 1512, 100svh / 834.7);
+  /* The phone in Diatype, black and grey alone. */
   --phone-face: "Phone Diatype";
   --phone-head: "Phone Diatype";
   --phone-accent: #000;
   --phone-ink: #8c8c8c;
-  min-height: 100svh;
+  background: #f2f2f2;
+  color: #000;
+  font-family: "English Egyptian", sans-serif;
 }
 
-/* Each statement a screen, snapping, set as on the case story. */
-.statement {
-  position: relative;
-  height: 100svh;
-  scroll-snap-align: start;
-}
-
-/* The menu: the hamburger and the mark in their square (white at 30%, as exported), fixed top right, 32 in. */
-.navMark {
-  position: fixed;
-  top: calc(32 * var(--u));
-  right: calc(32 * var(--u));
-  z-index: 10;
-  display: block;
-}
-
-.navMark img {
-  display: block;
-  width: calc(97.3822 * var(--u));
-  height: calc(50 * var(--u));
-}
-
-/* Over the drawing, each half its own: the hamburger (to 45.6, halfway between it and the mark) and the mark. */
-.navMenu,
-.navHome {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.navMenu {
-  left: 0;
-  width: calc(45.6 * var(--u));
-}
-
-.navHome {
-  left: calc(45.6 * var(--u));
-  right: 0;
-}
-
-/* Over the globes, top left at the page's margin, level with the steps' headlines: the line, then the three logos 120 wide, 40 apart (Figma 2110:10055).
-   White, added onto the still. */
-.partners {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(32 * var(--u));
-  color: #fff;
-}
-
-.partners p {
-  /* Closer to the logos than Figma's 37 (Caliper). */
-  margin: 0 0 calc(20 * var(--u));
-  font-size: calc(19.204 * var(--u));
-  font-weight: 600;
+.site h1,
+.site h2,
+.site p,
+.site blockquote,
+.site figcaption {
+  margin: 0;
+  font-weight: 400;
   line-height: 1.25;
-  white-space: nowrap;
-  opacity: 0.8;
-  mix-blend-mode: plus-lighter;
+  letter-spacing: 0.01em;
   text-box: trim-both cap alphabetic;
 }
 
-.partners div {
-  display: flex;
-  align-items: center;
-  gap: calc(40 * var(--u));
-}
-
-/* All three the same height, their ink edge to edge (Caliper): OpenAI cropped to its wordmark, Mayo already tight, Stanford's lockup as drawn. */
-.openai,
-.mayo,
-.stanford {
-  display: block;
-  height: calc(28 * var(--u));
-  width: auto;
-  filter: url(#how-white);
-  mix-blend-mode: plus-lighter;
-}
-
-.openai {
-  opacity: 0.5;
-}
-
-.stanford {
-  position: relative;
-  width: calc(28 * 120 / 32.955 * var(--u));
-}
-
-.stanford img {
-  position: absolute;
-  max-width: none;
-}
-
-.mayo {
-  opacity: 0.5;
-}
-
-/* The hero's headlines, as in Figma (2110:9956): Circular XX ExtraBlack 133, leading 0.8, trimmed to its capitals and baseline, 1445 wide;
-   the lead in the grey, the rest black. At the page's margin, in the middle of the screen. Each letter's spacing as set there (kern() puts the font's pairs back on top). */
-.hero {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: 50%;
-  translate: 0 -50%;
-  width: calc(1445 * var(--u));
-  margin: 0;
-  font: 900 var(--head) / 0.9 "HIE Head", sans-serif;
-  color: #000;
-  white-space: nowrap;
-  text-box: trim-both cap alphabetic;
-}
-
-.hero [data-blue] {
-  color: var(--tone);
-}
-
-
-/* The band of globes, a screen, as a still for now: the glass globes on grey (a test render). */
-.orbs {
-  position: relative;
-  height: 100svh;
-  scroll-snap-align: start;
-  overflow: clip;
-  background: #a7aeb8;
-}
-
-.orbs > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The steps on the left; the phone's half on the right, 595 of the design's 1512 across, taken from the window's width: so a window wider than the design
-   (a laptop's, say) keeps the split as designed, rather than the half shrinking with the height and leaving a gap beside the steps. */
-.grid {
-  display: grid;
-  /* The steps' column never wider than its share, though the report instance's middle step runs the whole width over the blue. */
-  grid-template-columns: minmax(0, 1fr) calc(595 / 1512 * 100vw);
-}
-
-.steps {
-  grid-area: 1 / 1;
-}
-
-.step {
-  position: relative;
-  height: 100svh;
-  scroll-snap-align: start;
-}
-
-/* The headline: 133 ExtraBlack, leading 0.8, trimmed to its capitals and baseline as in Figma; "How it works:" in grey, the rest in black.
-   In the corner, its capitals 32 from the top as from the left (the menu gone for now). */
-.head {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(32 * var(--u));
-  /* Its lines broken as set, never by the box: up to the blue, less the margin, so our three-line headlines (widest about 851) fit. */
-  width: calc(853 * var(--u));
-  white-space: nowrap;
-  margin: 0;
-  font: 900 var(--head) / 0.9 "HIE Head", sans-serif;
-  letter-spacing: -0.07em;
-  color: #000;
-  text-box: trim-both cap alphabetic;
-  word-break: break-word;
-}
-
-.label {
-  color: var(--tone);
-}
-
-/* The selector, small (85%), 24 under the phone, centred. */
-.tabs {
-  --u: calc(var(--pu) * 0.85);
-  position: absolute;
-  left: 50%;
-  top: calc(50% + (335 + 24) * var(--pu));
-  translate: -50%;
-}
-
-/* The two cards, side by side, 24 apart, at 651 from the top: as tall as the taller one. */
-.cards {
-  position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(651 * var(--u));
-  /* The share of the steps' half they have in the design (742 of 917), so they fill it as there on a wider window too. */
-  width: calc(742 / 917 * 100%);
-  display: flex;
-  align-items: stretch;
-  /* 16 apart (Caliper). */
-  gap: calc(16 * var(--u));
-}
-
-.card {
-  flex: 1 0 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(var(--gap) * var(--u));
-  padding: calc(24 * var(--u));
-  border-radius: calc(16 * var(--u));
-  background: #f5f5f5;
-  overflow: clip;
-  position: relative;
-}
-
-/* Along the card's top, no margin: a stroke that fills, left to right, as the phone plays the card's part; there only while it does, gone once it's full (Caliper). */
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(3 * var(--u));
-  background: rgb(0 0 0 / 0.06);
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-
-.progress[data-on] {
-  opacity: 1;
-}
-
-.progress i {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.cardTop {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(16 * var(--u));
-  width: 100%;
-}
-
-.icon {
-  display: block;
-  width: calc(var(--w) * var(--u));
-  height: calc(32 * var(--u));
-}
-
-/* Heading: Circular XX Bold 28, leading 1, -1.12 (-4%). */
-.card h3 {
-  width: 100%;
-  margin: 0;
-  font: 700 calc(28 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.04em;
-  color: #000;
-  text-box: trim-both cap alphabetic;
-  word-break: break-word;
-}
-
-/* Under it: Circular XX Book 18, leading 1.2, -0.36 (-2%), black at 60%. */
-.card p {
-  width: 100%;
-  margin: 0;
-  font: 400 calc(18 * var(--u)) / 1.2 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-  color: #000;
-  opacity: 0.6;
-  text-box: trim-both cap alphabetic;
-  word-break: break-word;
-  /* Its lines balanced, no ragged last word (Caliper). */
-  text-wrap: balance;
-}
-
-/* The blue half: #1f84ff under the photograph, blurred as there, held while the steps scroll by. */
-.panelCol {
-  grid-area: 1 / 2;
-}
-
-/* Behind the phone, the radial gradient from Figma: dark at the top middle, through browns and tans to cream at the foot. Its centre just above the top (2.5%), reaching
-   121% of the height down and 160% of the width across. The stops as variables, for when the colours change. */
-.panel {
-  /* The phone's scale: as the page's, but on a window wider than the design (a laptop's) up to 12% larger, as there's room across; the same at 1512 by 982. */
-  --pu: min(100vw / 1512, 100svh / 982 * 1.12);
-  --g0: #000000;
-  --g1: #885720;
-  --g2: #d4964e;
-  --g3: #e2b680;
-  --g4: #f1dbc0;
-  --g5: #ffffff;
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: clip;
-  background: radial-gradient(160% 121% at 50% -2.5%, var(--g0) 0%, var(--g1) 30%, var(--g2) 58%, var(--g3) 80%, var(--g4) 90%, var(--g5) 100%);
-}
-
-/* The phone, 311 by 670, centred in the blue; rounded in Beside's proportion as on the case story (56 on 340, 16.47% of its width: 51.22 here, not Figma's 48.662) (Caliper). The chat inside is drawn for a phone 377 × 0.85 wide, so its unit is scaled to fit 311. */
-.phone {
-  --u: calc(var(--pu) * 311 / (377 * 0.85));
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(377 * 0.85 * var(--u));
-  height: calc(670 * 377 * 0.85 / 311 * var(--u));
-  transform: translate(-50%, -50%);
-  border-radius: calc(311 * 56 / 340 * 377 * 0.85 / 311 * var(--u));
-  overflow: hidden;
-  background: #fff;
-}
-
-/* Everything in the phone 5% larger, the phone itself as drawn (Caliper): the chat's unit scaled up inside it. */
-.phone > * {
-  --u: calc(var(--pu) * 311 / (377 * 0.85) * 1.05);
-}
-
-/* ── The report instance's second step ───────────────────────────────────────────────────────────────── */
-
-/* The whole width, in a gradient from light at its top to blue at its foot: the headline in it, then the stage, a screen tall, snapping on its own. The left kept for orbs. */
-.reportStep {
-  position: relative;
-  padding-top: calc(440 * var(--u));
-  scroll-snap-align: start;
-  background: linear-gradient(180deg, #d8e7fd 0%, #b9d3fc 35%, #3474f6 100%);
-}
-
-.reportHead {
-  width: auto;
-}
-
-.stage {
-  position: relative;
-  height: 100svh;
-  scroll-snap-align: start;
-  overflow: clip;
-}
-
-/* The report: 487 by 635, centred, 133 down. */
-.report {
-  position: absolute;
-  left: 50%;
-  top: calc(133 * var(--u));
-  width: calc(487 * var(--u));
-  min-height: calc(635 * var(--u));
-  translate: -50%;
-  display: flex;
-  flex-direction: column;
-  gap: calc(28 * var(--u));
-  padding: calc(32 * var(--u));
-  border-radius: calc(8 * var(--u));
-  background: #fff;
-  color: #000;
-}
-
-/* The button at the card's foot, as the phone's: black, the full width, round-ended. */
-.reportRead {
-  display: grid;
-  place-items: center;
-  height: calc(56 * var(--u));
-  margin-top: auto;
-  border-radius: 999px;
-  background: #000;
-  color: #fff;
-  text-decoration: none;
-  font: 500 calc(18 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-  transition: transform 160ms var(--ease-out, ease-out), background-color 200ms var(--ease-out, ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .reportRead:hover {
-    background: #1e1e1e;
-  }
-}
-
-.reportRead:active {
-  transform: scale(0.98);
-}
-
-.reportTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-/* Smaller than it was (64), so the three lines sit in the card's head (Caliper). */
-.reportTop h3 {
-  margin: 0 0 calc(8 * var(--u));
-  font: 900 calc(44 * var(--u)) / 0.92 "HIE Head", sans-serif;
-  letter-spacing: -0.06em;
-  text-box: trim-both cap alphabetic;
-}
-
-.reportTop h3 span {
-  color: var(--tone);
-}
-
-/* Smaller (was 56) (Caliper). */
-.reportMark {
-  flex: none;
-  width: calc(36 * var(--u));
-  height: calc(36 * 34 / 58.8691 * var(--u));
-  background: var(--accent);
-  -webkit-mask: url(/case-story/mark.svg) center / contain no-repeat;
-  mask: url(/case-story/mark.svg) center / contain no-repeat;
-}
-
-
-.report section {
-  display: flex;
-  flex-direction: column;
-  gap: calc(16 * var(--u));
-}
-
-.report h4 {
-  margin: 0;
-  font: 700 calc(22 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.04em;
-  text-box: trim-both cap alphabetic;
-}
-
-.found,
-.options {
+.site ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: calc(12 * var(--u));
 }
 
-.found li {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(10 * var(--u));
-  font: 400 calc(16 * var(--u)) / 1.25 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-  /* Each point's lines as even as they'll go (Caliper). */
-  text-wrap: balance;
-}
-
-.found img {
-  flex: none;
-  width: calc(14 * var(--u));
-  height: calc(14 * var(--u));
-  margin-top: calc(3 * var(--u));
-}
-
-.options li {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--u));
-  padding-top: calc(12 * var(--u));
-  border-top: 1px solid rgb(0 0 0 / 0.08);
-}
-
-.options p {
-  margin: 0;
-  font: 500 calc(16 * var(--u)) / 1.25 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-}
-
-.options p span {
-  color: var(--tone);
-}
-
-.options small {
-  font: 400 calc(14 * var(--u)) / 1.25 "Circular XX", sans-serif;
-  letter-spacing: -0.01em;
-  color: rgb(0 0 0 / 0.5);
-}
-
-/* On the right, 356 wide, 24 in from the side and the foot: two pills, then a card. */
-.callouts {
-  position: absolute;
-  right: calc(24 * var(--u));
-  bottom: calc(24 * var(--u));
-  width: calc(356 * var(--u));
-  display: flex;
-  flex-direction: column;
-  gap: calc(17 * var(--u));
-  color: #fff;
-}
-
-.callPill {
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--u));
-  height: calc(78 * var(--u));
-  padding: 0 calc(32 * var(--u));
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.2);
-  color: inherit;
-  text-decoration: none;
-  font: 500 calc(18 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.02em;
-  transition: background-color 200ms var(--ease-out, ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .callPill:hover {
-    background: rgb(255 255 255 / 0.28);
-  }
-}
-
-.callPill span {
-  flex: 1;
-  text-box: trim-both cap alphabetic;
-}
-
-.callIcon {
-  flex: none;
-  width: calc(25 * var(--u));
-  height: calc(25 * 32 / 31.6145 * var(--u));
-  background: currentColor;
-  -webkit-mask: url(/case-story/user-follow.svg) center / contain no-repeat;
-  mask: url(/case-story/user-follow.svg) center / contain no-repeat;
-}
-
-.callArrow {
-  flex: none;
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10h13M11 4.5 16.5 10 11 15.5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10h13M11 4.5 16.5 10 11 15.5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.callCard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: calc(24 * var(--u));
-  border-radius: calc(16 * var(--u));
-  background: rgb(255 255 255 / 0.18);
-}
-
-.callCard small {
-  margin-bottom: calc(46 * var(--u));
-  font: 400 calc(15 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  opacity: 0.7;
-  text-box: trim-both cap alphabetic;
-}
-
-.callCard b {
-  margin: calc(14 * var(--u)) 0 calc(46 * var(--u));
-  font: 700 calc(26 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.04em;
-  text-box: trim-both cap alphabetic;
-}
-
-.callCard p {
-  margin: 0;
-  font: 400 calc(15 * var(--u)) / 1.3 "Circular XX", sans-serif;
-  letter-spacing: -0.01em;
-  opacity: 0.75;
-  text-box: trim-both cap alphabetic;
-}
-
-/* ── Alice's case: a screen each, snapping, dark brown with white type. First her headline and photo (Figma 2110:10327, 2110:10443). ── */
-.alice {
+/* A screen each, snapping. */
+.screen {
   position: relative;
   height: 100svh;
   overflow: clip;
   scroll-snap-align: start;
-  background: #231608;
-  color: #fff;
-  --dim: #574e46;
 }
 
-/* The headline: ExtraBlack 133 at 0.8, 32 in from the top and left, 861 wide; its second half in the dim brown. */
-.aliceHead {
+/* ── The promise ── */
+.hero {
+  background: #f2f2f2;
+}
+
+/* The mark, 40 from the top, in the middle. */
+.mark {
   position: absolute;
-  left: calc(32 * var(--u));
-  top: calc(32 * var(--u));
-  width: calc(861 * var(--u));
-  margin: 0;
-  font: 900 var(--head) / 0.9 "HIE Head", sans-serif;
-  white-space: nowrap;
-  text-box: trim-both cap alphabetic;
+  left: 50%;
+  top: calc(40 * var(--u));
+  width: calc(27.7822 * var(--u));
+  height: calc(18 * var(--u));
+  translate: -50% 0;
 }
 
-/* Lit a part at a time: Healthier helped Alice first, the rest dim; a screen's scroll on, the other way round. */
-.aliceHead [data-ch] {
-  transition: color 450ms cubic-bezier(0.22, 1, 0.36, 1);
+/* A small orb, blurred, above the line: 112 by 101, 181.5 above the middle. */
+.heroOrb {
+  position: absolute;
+  left: calc(50% + (686.55 - 756) * var(--u));
+  top: calc(50% + (235.82 - 417.35) * var(--u));
+  width: calc(112.302 * var(--u));
+  height: calc(101.453 * var(--u));
+  border-radius: 999px;
+  object-fit: fill;
+  object-position: bottom;
+  filter: blur(calc(4.75 * var(--u)));
 }
 
-.aliceHead [data-dim],
-.alice[data-step="1"] .aliceHead [data-blue] {
-  color: var(--dim);
+/* The line, 19.2, in the middle, 822 wide. */
+.heroLine {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 6.35 * var(--u));
+  width: calc(822 * var(--u));
+  translate: -50% 0;
+  font-size: calc(19.204 * var(--u));
+  text-align: center;
 }
 
-.alice[data-step="1"] .aliceHead [data-dim] {
-  color: #fff;
+/* Who it was built with: 12, a warm grey, over the logos, 32 apart, 48 from the foot. */
+.partners {
+  position: absolute;
+  left: 50%;
+  bottom: calc(47.93 * var(--u));
+  width: calc(461 * var(--u));
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32 * var(--u));
 }
 
-/* Her headline's screen held through two screens' scroll, snapping to each. */
-.alice.aliceHeld {
-  height: 200svh;
-  overflow: visible;
-  scroll-snap-align: none;
+.partners p {
+  width: 100%;
+  font-size: calc(12 * var(--u));
+  color: #c0bbb5;
+  text-align: center;
 }
 
-.aliceStop {
+.partners img {
+  width: calc(313.073 * var(--u));
+  height: calc(25.7688 * var(--u));
+}
+
+/* ── The platform ── */
+.platform {
+  background: #c4cdd7;
+}
+
+/* Its orbs, each where Figma has it, measured from the middle of the screen's height. */
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  object-fit: fill;
+  object-position: bottom;
+  pointer-events: none;
+}
+
+.orbRight {
+  right: calc(-560 * var(--u));
+  top: calc(50% + (-343.7 - 417.35) * var(--u));
+  width: calc(1024 * var(--u));
+  height: calc(1007 * var(--u));
+}
+
+.orbLow {
+  left: calc(50% + (175 - 756) * var(--u));
+  top: calc(50% + (621.3 - 417.35) * var(--u));
+  width: calc(383 * var(--u));
+  height: calc(346 * var(--u));
+}
+
+.orbLeft {
+  left: calc(50% + (-272 - 756) * var(--u));
+  top: calc(50% + (125.3 - 417.35) * var(--u));
+  width: calc(662 * var(--u));
+  height: calc(625 * var(--u));
+}
+
+/* A ring over a headline: 20, then 32, then the headline, 24, 468 wide, centred on its point. */
+.statement {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32 * var(--u));
+}
+
+.statement h2 {
+  width: calc(468 * var(--u));
+  font-size: calc(24 * var(--u));
+  text-align: center;
+}
+
+.dot,
+.dotSmall {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.dot {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  /* Figma's ring, r 8 and stroke 4 in 20, reaches the edge: a 4 border. */
+  border: calc(4 * var(--u)) solid #000;
+}
+
+.dotSmall {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  border: calc(3 * var(--u)) solid #000;
+}
+
+/* Points under a headline: 278 wide, 40 apart, each a small ring, 22, then its line, 14. */
+.points {
+  position: absolute;
+  left: 50%;
+  width: calc(278 * var(--u));
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+}
+
+.point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(22 * var(--u));
+}
+
+.point p {
+  width: 100%;
+  font-size: calc(14 * var(--u));
+  text-align: center;
+  text-wrap: balance;
+}
+
+.platform .statement {
+  top: calc(50% + (3.95 - 119.55) * var(--u));
+}
+
+.platformPoints {
+  top: calc(50% + (3.95 + 105.95) * var(--u));
+}
+
+/* ── How it works: three screens' scroll, the stage held through them ── */
+.steps {
+  position: relative;
+  height: 300svh;
+  background: #f2f2f2;
+}
+
+.stop {
   position: absolute;
   left: 0;
   width: 1px;
@@ -653,71 +253,157 @@
   scroll-snap-align: start;
 }
 
-.aliceStage {
+/* The stage: the step's headline, 152 over the phone, the two together in the middle of the screen; scaled so the two fit with room over and under (1060 tall). */
+.stage {
+  --su: min(100vw / 1512, 100svh / 1060);
   position: sticky;
   top: 0;
   height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(152 * var(--su));
   overflow: clip;
 }
 
-/* Her photo: 588 by 596, against the right edge, in the middle of the screen; the picture 836 by 642 within it, centred, from its top. */
-.alicePhoto {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: calc(588 * var(--u));
-  height: calc(596 * var(--u));
-  overflow: clip;
+/* The headlines, one over another, the step's shown: 24, then its line, 12, 32 under it. */
+.heads {
+  display: grid;
+  justify-items: center;
+}
+
+.stepHead {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32 * var(--u));
+  text-align: center;
+  opacity: 0;
+  translate: 0 calc(12 * var(--u));
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1), translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stepHead h2 {
+  font-size: calc(24 * var(--u));
+}
+
+.stepHead p {
+  font-size: calc(12 * var(--u));
+}
+
+.steps[data-step="0"] [data-at="0"],
+.steps[data-step="1"] [data-at="1"],
+.steps[data-step="2"] [data-at="2"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The phone, 311 by 670, white, as on /how; the chat inside drawn for a phone 377 × 0.85 wide, so its unit scaled to fit. */
+.phone {
+  --pu: var(--su);
+  --u: calc(var(--pu) * 311 / (377 * 0.85));
+  position: relative;
+  flex: none;
+  width: calc(311 * var(--pu));
+  height: calc(670 * var(--pu));
+  border-radius: calc(311 * 56 / 340 * var(--pu));
+  overflow: hidden;
   background: #fff;
 }
 
-.alicePhoto img {
+.phone > * {
+  --u: calc(var(--pu) * 311 / (377 * 0.85) * 1.05);
+}
+
+/* ── Robert's case: his photo on the left half, what Healthier did on the right ── */
+.robert {
+  display: flex;
+}
+
+.robertPhoto {
+  position: relative;
+  flex: 1 0 0;
+  overflow: clip;
+  background: #d8e4e5;
+}
+
+/* The photo 1099 by 1363, as framed there: 50.5 right of the half's middle, its top 299 above the half's. */
+.robertPhoto img {
   position: absolute;
-  left: 50%;
-  top: 0;
-  translate: -50% 0;
-  width: calc(836 * var(--u));
-  height: calc(642 * var(--u));
+  left: calc(50% + 50.5 * var(--u));
+  top: calc(-299 * var(--u));
+  width: calc(1099 * var(--u));
+  height: calc(1363 * var(--u));
   max-width: none;
+  translate: -50% 0;
   object-fit: cover;
 }
 
-/* Then her story, its own screen held through four (Figma 2110:10549 for its layout): Bold 48, leading 1, -4%, 768 wide, centred, its parts 72 apart.
-   A part comes in with each screen's scroll, rising into its place; the newest, at the foot, in white, those before it fainter (Caliper). */
-.aliceParts {
+.robertCase {
+  position: relative;
+  flex: 1 0 0;
+  background: #d1c9bd;
+}
+
+.robertCase .statement {
+  top: calc(50% - 207.25 * var(--u));
+}
+
+.robertPoints {
+  top: calc(50% + 106.25 * var(--u));
+}
+
+/* ── His words: 19.2, then who and where, 12, 37 under; three pairs of grey dots over and under, the whole 332 tall, 822 wide, in the middle ── */
+.quote {
+  background: #f2f2f2;
+}
+
+.quoteBox {
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: calc(768 * var(--u));
+  width: calc(822 * var(--u));
+  height: calc(332 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: calc(72 * var(--u));
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
 }
 
-.aliceParts p {
+.quoteBox figure {
   margin: 0;
-  font: 700 calc(48 * var(--u)) / 1 "Circular XX", sans-serif;
-  letter-spacing: -0.04em;
-  text-box: trim-both cap alphabetic;
-  opacity: 0;
-  translate: 0 calc(24 * var(--u));
-  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  gap: calc(37 * var(--u));
 }
 
-/* In so far: faint; the newest, white. */
-.aliceStory[data-step="0"] [data-part="0"],
-.aliceStory[data-step="1"] :is([data-part="0"], [data-part="1"]),
-.aliceStory[data-step="2"] :is([data-part="0"], [data-part="1"], [data-part="2"]),
-.aliceStory[data-step="3"] [data-part] {
-  opacity: 0.3;
-  translate: 0 0;
+.quoteBox blockquote {
+  font-size: calc(19.204 * var(--u));
 }
 
-.aliceStory[data-step="0"] [data-part="0"],
-.aliceStory[data-step="1"] [data-part="1"],
-.aliceStory[data-step="2"] [data-part="2"],
-.aliceStory[data-step="3"] [data-part="3"] {
-  opacity: 1;
+.quoteBox figcaption {
+  font-size: calc(12 * var(--u));
+}
+
+.dashes {
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+.dashes i {
+  width: calc(12 * var(--u));
+  height: calc(4 * var(--u));
+  background: url("/case-story/site/dash.svg") center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepHead {
+    translate: none;
+    transition: opacity 300ms linear;
+  }
 }

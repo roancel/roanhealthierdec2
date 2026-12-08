@@ -37,6 +37,8 @@
   --phone-head: "Phone Diatype";
   --phone-accent: #000;
   --phone-ink: #8c8c8c;
+  /* The orbs' images lifted as in Figma, an exposure of +0.18 (two to that power, so 13% brighter). */
+  --exposure: brightness(1.13);
   background: #f2f2f2;
   color: #000;
   font-family: "English Egyptian", sans-serif;
@@ -140,6 +142,7 @@
 /* Its orbs, each where Figma has it, measured from the middle of the screen's height. */
 .orb {
   position: absolute;
+  filter: var(--exposure);
   border-radius: 999px;
   object-fit: fill;
   object-position: bottom;
@@ -196,13 +199,13 @@
   width: calc(20 * var(--u));
   height: calc(20 * var(--u));
   /* Figma's ring, r 8 and stroke 4 in 20, reaches the edge: a 4 border. */
-  border: calc(4 * var(--u)) solid #000;
+  border: calc(4 * var(--u)) solid currentColor;
 }
 
 .dotSmall {
   width: calc(16 * var(--u));
   height: calc(16 * var(--u));
-  border: calc(3 * var(--u)) solid #000;
+  border: calc(3 * var(--u)) solid currentColor;
 }
 
 /* Points under a headline: 278 wide, 40 apart, each a small ring, 22, then its line, 14. */
@@ -399,6 +402,136 @@
   width: calc(12 * var(--u));
   height: calc(4 * var(--u));
   background: url("/case-story/site/dash.svg") center / 100% 100% no-repeat;
+}
+
+/* ── Their records: black, white words, the orbs blurred and taken to grey (their luminosity alone), each where Figma has it from the middle ── */
+.privacy {
+  background: #000;
+  color: #fff;
+}
+
+/* Each orb taken to its luminosity over the black (so grey), and blurred progressively: a sharp copy and one blurred (Figma's 21.2, a deviation of 10.6) crossfaded
+   along Figma's line, each in a box 32 larger all round so the blur's halo isn't cut at the orb's edge. */
+.blendOrb {
+  position: absolute;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+}
+
+.orbSharp,
+.orbBlurred {
+  position: absolute;
+  inset: calc(-32 * var(--u));
+  padding: calc(32 * var(--u));
+}
+
+.orbSharp {
+  mask: linear-gradient(var(--angle), #000 var(--from), transparent var(--to));
+}
+
+.orbBlurred {
+  mask: linear-gradient(var(--angle), transparent var(--from), #000 var(--to));
+}
+
+.orbSharp img,
+.orbBlurred img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: fill;
+  filter: var(--exposure);
+}
+
+.orbBlurred img {
+  filter: var(--exposure) blur(calc(10.6 * var(--u)));
+}
+
+.privacyRight {
+  right: calc(-576 * var(--u));
+  top: calc(50% + (-344.1 - 406) * var(--u));
+  width: calc(1024 * var(--u));
+  height: calc(1007 * var(--u));
+}
+
+.privacyLow {
+  left: calc(50% + (199 - 756) * var(--u));
+  top: calc(50% + (620.9 - 406) * var(--u));
+  width: calc(383 * var(--u));
+  height: calc(346 * var(--u));
+}
+
+.privacyLeft {
+  left: calc(50% + (-248 - 756) * var(--u));
+  top: calc(50% + (124.9 - 406) * var(--u));
+  width: calc(662 * var(--u));
+  height: calc(625 * var(--u));
+}
+
+.privacy .statement {
+  top: calc(50% + (0.4 - 164.6) * var(--u));
+}
+
+.privacy .statement h2 {
+  width: calc(620 * var(--u));
+}
+
+.privacyPoints {
+  top: calc(50% + (0.4 + 60.9) * var(--u));
+}
+
+/* ── The ask: the dots over the line, 19.2, 37 apart, in the middle; the button 74 under, 214 by 36, white, its arrow 20; the mark 40 from the foot ── */
+.ask {
+  background: #f2f2f2;
+}
+
+.askLine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(822 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(37 * var(--u));
+}
+
+.askLine h2 {
+  width: 100%;
+  font-size: calc(19.204 * var(--u));
+  text-align: center;
+}
+
+.askButton {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 73.9 * var(--u));
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: calc(214 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: calc(20 * var(--u));
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.askButton:hover {
+  background: #fafafa;
+}
+
+.markFoot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(40.1 * var(--u));
+  width: calc(27.7822 * var(--u));
+  height: calc(18 * var(--u));
+  translate: -50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

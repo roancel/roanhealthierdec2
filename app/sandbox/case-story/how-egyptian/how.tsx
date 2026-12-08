@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import PhoneScreens from "../phone-screens";
 import cs from "../case-story.module.css";
 import s from "./how.module.css";
@@ -28,6 +28,13 @@ const ROBERT = [
   "Healthier caught this possibility only 4 days into treatment window.",
 ];
 
+/** What happens to her records, in the dark (Figma 2128:1715). */
+const PRIVATE = [
+  "Your records and passwords are always encrypted.",
+  "Your information is never shared with humans or AI.",
+  "We cannot modify or delete your records.",
+];
+
 /** A screen held through so many screens' scroll, snapping to each: which of them it's at, as data-step on the section. */
 function useHeldStep(count: number) {
   const ref = useRef<HTMLElement>(null);
@@ -43,6 +50,27 @@ function useHeldStep(count: number) {
     return () => cancelAnimationFrame(frame);
   }, [count]);
   return ref;
+}
+
+/**
+ * An orb as Figma's privacy orbs are: taken to its luminosity over what's behind, and blurred progressively, sharp from one point to fully blurred (21.2) at another.
+ * There's no progressive blur in CSS, so it's two copies, a sharp one and a blurred one, crossfaded along that line; each copy in a box 32 larger all round, so the blur's halo isn't cut.
+ * The line, from Figma's start and end offsets, as a gradient's angle and the two stops along it, in that larger box.
+ */
+function ProgressiveOrb({ className, src, angle, from, to }: { className: string; src: string; angle: number; from: number; to: number }) {
+  const line = { "--angle": `${angle}deg`, "--from": `${from}%`, "--to": `${to}%` } as CSSProperties;
+  return (
+    <div className={`${s.blendOrb} ${className}`} style={line} aria-hidden="true">
+      <div className={s.orbSharp}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" />
+      </div>
+      <div className={s.orbBlurred}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" />
+      </div>
+    </div>
+  );
 }
 
 /** A dot over a line, as the stats and Robert's points are set. */
@@ -87,8 +115,9 @@ export default function HowItWorks() {
       <section className={`${s.screen} ${s.hero}`} aria-label="Healthier">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.mark} src="/case-story/site/mark.svg" alt="Healthier" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* The small orb over the line, out for now (Caliper).
         <img className={s.heroOrb} src="/case-story/site/orb-a.png" alt="" />
+        */}
         <h1 className={s.heroLine}>Put the whole world of frontier medicine to work on your case.</h1>
         <div className={s.partners}>
           <p>Built in collaboration with frontier clinical researchers.</p>
@@ -169,6 +198,35 @@ export default function HowItWorks() {
           </figure>
           <Dashes />
         </div>
+      </section>
+
+      {/* Their records: in black, among the orbs, blurred and grey, what's kept and never done (Figma 2128:1715). */}
+      <section className={`${s.screen} ${s.privacy}`} aria-label="Your records">
+        <ProgressiveOrb className={s.privacyRight} src="/case-story/site/orb-b.png" angle={166.99} from={49.05} to={77.45} />
+        <ProgressiveOrb className={s.privacyLow} src="/case-story/site/orb-a.png" angle={124.58} from={28.21} to={66.35} />
+        <ProgressiveOrb className={s.privacyLeft} src="/case-story/site/orb-c.png" angle={112.99} from={49.24} to={74.96} />
+        <div className={s.statement}>
+          <i className={s.dot} aria-hidden="true" />
+          <h2>Your health records always stay yours.</h2>
+        </div>
+        <ul className={`${s.points} ${s.privacyPoints}`}>
+          {PRIVATE.map((text) => (
+            <Point key={text}>{text}</Point>
+          ))}
+        </ul>
+      </section>
+
+      {/* The ask: tell us about your case, a white button with its arrow, and the mark at the foot (Figma 2128:1765). */}
+      <section className={`${s.screen} ${s.ask}`} aria-label="Get started">
+        <div className={s.askLine}>
+          <Dashes />
+          <h2>Tell us about your case.</h2>
+        </div>
+        <a className={s.askButton} href="/landing#case" aria-label="Tell us about your case">
+          <span aria-hidden="true">➔</span>
+        </a>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={s.markFoot} src="/case-story/site/mark.svg" alt="Healthier" />
       </section>
     </div>
   );

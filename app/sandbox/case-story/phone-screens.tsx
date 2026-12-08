@@ -80,7 +80,7 @@ function Ask({ children, files }: { children: string; files?: [string, string][]
         {children}
       </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.tail} src="/case-story/chat/tail.svg" alt="" />
+      <i className={s.tail} aria-hidden="true" />
     </div>
   );
 }

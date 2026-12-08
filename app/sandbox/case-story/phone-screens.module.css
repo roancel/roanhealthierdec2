@@ -396,10 +396,13 @@
   text-wrap: balance;
 }
 
+/* Its tail: the drawn shape as a mask, filled with the bubble's colour, so it follows it on a page that sets another (Caliper). */
 .tail {
   display: block;
   width: calc(19.2 * var(--s));
   height: calc(11.2 * var(--s));
+  background: var(--phone-accent, #0090f8);
+  mask: url("/case-story/chat/tail.svg") center / 100% 100% no-repeat;
 }
 
 /* Trials, each its own small grey card: its number, then what and where. */

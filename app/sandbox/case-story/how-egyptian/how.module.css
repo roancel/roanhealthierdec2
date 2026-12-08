@@ -256,17 +256,18 @@
   scroll-snap-align: start;
 }
 
-/* The stage: the step's headline, 152 over the phone, the two together in the middle of the screen; scaled so the two fit with room over and under (1060 tall). */
+/* The stage: the phone toward the foot, 80 above it; the step's headline centred in the room between the top of the screen and the top of the phone (Caliper).
+   Scaled so the phone fits with room over it (1060 tall). */
 .stage {
   --su: min(100vw / 1512, 100svh / 1060);
   position: sticky;
   top: 0;
   height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(152 * var(--su));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding-bottom: calc(80 * var(--su));
+  box-sizing: border-box;
   overflow: clip;
 }
 
@@ -274,11 +275,12 @@
 .heads {
   display: grid;
   justify-items: center;
+  align-self: center;
 }
 
 .stepHead {
   grid-area: 1 / 1;
-  align-self: end;
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
